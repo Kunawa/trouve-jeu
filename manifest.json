@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Trouvé — Téléphone Perdu",
+  "short_name": "Trouvé",
+  "description": "Jeu mobile d'enquête et d'histoire à choix dans un téléphone retrouvé après un concert.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" />
+  <title>Trouvé — Téléphone Perdu (Démo)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles/ios.css" />
+</head>
+<body>
+  <div class="stage-bg">
+    <!-- Main iPhone Chassis -->
+    <div class="iphone-shell" id="iphone-shell">
+      <div class="hw-btn hw-mute"></div>
+      <div class="hw-btn hw-vol-up"></div>
+      <div class="hw-btn hw-vol-down"></div>
+      <button class="hw-btn hw-power" id="hw-power-btn" title="Verrouiller / Réveiller l'écran" aria-label="Verrouiller l'écran"></button>
+
+      <div class="iphone-screen" id="iphone-screen">
+        <!-- Global Status Bar -->
+        <header class="status-bar" id="status-bar">
+          <div class="sb-left">
+            <span class="sb-time" id="sb-time">00:19</span>
+          </div>
+
+          <div class="dynamic-island" id="dynamic-island">
+            <div class="di-camera"></div>
+            <div class="di-content" id="di-content"></div>
+          </div>
+
+          <div class="sb-right">
+            <!-- Signal Bars -->
+            <svg class="sb-icon" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+              <rect x="0" y="8" width="3" height="4" rx="1"/>
+              <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
+              <rect x="9" y="3" width="3" height="9" rx="1"/>
+              <rect x="13.5" y="0.5" width="3" height="11.5" rx="1" opacity="0.35"/>
+            </svg>
+            <span class="sb-5g">5G</span>
+            <!-- Real Battery Indicator -->
+            <div class="sb-battery" id="sb-battery" title="Batterie synchronisée">
+              <div class="sb-bat-body">
+                <div class="sb-bat-fill" id="sb-bat-fill" style="width: 74%;"></div>
+                <span class="sb-bat-pct" id="sb-bat-pct">74</span>
+              </div>
+              <div class="sb-bat-cap"></div>
+              <svg class="sb-bat-bolt hidden" id="sb-bat-bolt" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true">
+                <path d="M7.5 0L1 9h4.5L4.5 16 11 7H6.5L7.5 0z"/>
+              </svg>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic iOS Notification Banner -->
+        <div class="ios-banner hidden" id="ios-banner" role="button" tabindex="0">
+          <div class="banner-icon" id="banner-icon">💬</div>
+          <div class="banner-body">
+            <div class="banner-head">
+              <span class="banner-app" id="banner-app">Messages</span>
+              <span class="banner-time">maintenant</span>
+            </div>
+            <div class="banner-title" id="banner-title">Léo</div>
+            <div class="banner-text" id="banner-text">T'es où mec ?</div>
+          </div>
+        </div>
+
+        <!-- Intro Narrative Overlay (First Launch) -->
+        <div class="intro-overlay" id="intro-overlay">
+          <div class="intro-card">
+            <div class="intro-badge">DÉMO INTERACTIVE • HISTOIRE À CHOIX</div>
+            <h1>00h19 — Sortie du Hangar</h1>
+            <p>
+              Le concert de <strong>NEON PULSE</strong> vient de se terminer sous une pluie fine.
+              En coupant par la ruelle près du parking, une lueur bleutée attire votre regard sur le bitume mouillé.
+            </p>
+            <p class="intro-sub">
+              Un pPhone verrouillé, l’écran encore allumé. Quelqu’un l’a sûrement fait tomber en partant…
+              Essayez de découvrir à qui il appartient.
+            </p>
+            <button class="intro-start-btn" id="intro-start-btn">Ramasser le téléphone</button>
+          </div>
+        </div>
+
+        <!-- Screen 1: Lock Screen -->
+        <section class="screen lock-screen active" id="lock-screen">
+          <div class="lock-wallpaper"></div>
+          <div class="lock-scrim"></div>
+
+          <div class="lock-top" id="lock-top">
+            <div class="lock-faceid-status" id="lock-faceid-status">
+              <span class="lock-padlock" id="lock-padlock">🔒</span>
+              <span class="lock-faceid-msg" id="lock-faceid-msg">Visage ID…</span>
+            </div>
+            <div class="lock-date" id="lock-date">samedi 23 mai</div>
+            <div class="lock-clock" id="lock-clock">00:19</div>
+          </div>
+
+          <!-- Keep middle clear so the child's birthday drawing "BON ANNIVERSAIRE 18 / 05" shines! -->
+          <div class="lock-bottom-stack">
+            <div class="lock-notifs" id="lock-notifs">
+              <div class="lock-notif" data-open-passcode="true">
+                <div class="ln-icon ln-msg">💬</div>
+                <div class="ln-content">
+                  <div class="ln-row"><strong>Messages</strong><span>il y a 21 min</span></div>
+                  <div class="ln-preview">3 nouveaux messages (verrouillé)</div>
+                </div>
+              </div>
+              <div class="lock-notif" data-open-passcode="true">
+                <div class="ln-icon ln-phone">📞</div>
+                <div class="ln-content">
+                  <div class="ln-row"><strong>Maman ❤️</strong><span>il y a 7 min</span></div>
+                  <div class="ln-preview">2 appels manqués</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lock-quick-actions">
+              <button class="lock-circle-btn" id="lock-torch-btn" aria-label="Lampe torche" title="Lampe torche">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10v3l-2 3v14H9V8L7 5V2zm4 9v3h2v-3h-2z"/></svg>
+              </button>
+
+              <button class="lock-emergency-pill" id="lock-emergency-btn">
+                <span class="sos-dot">SOS</span> Urgence
+              </button>
+
+              <button class="lock-circle-btn" id="lock-cam-btn" aria-label="Appareil photo" title="Appareil photo">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4L7.17 6H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-3.17L15 4H9zm3 13a4 4 0 110-8 4 4 0 010 8z"/></svg>
+              </button>
+            </div>
+
+            <div class="lock-swipe-zone" id="lock-swipe-zone">
+              <span class="lock-swipe-hint">Glisser vers le haut pour déverrouiller</span>
+              <div class="home-bar"></div>
+            </div>
+          </div>
+
+          <!-- Passcode Overlay (slides up over Lock Screen) -->
+          <div class="passcode-sheet hidden" id="passcode-sheet">
+            <div class="pc-faceid-fail" id="pc-faceid-fail">
+              <span class="pc-face-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M7 3H5a2 2 0 00-2 2v2m14-4h2a2 2 0 012 2v2M3 17v2a2 2 0 002 2h2m14-4v2a2 2 0 01-2 2h-2"/>
+                  <path d="M9 9v1m6-1v1m-3 0v3h-1m-2 3c1.5 1 4.5 1 6 0"/>
+                </svg>
+              </span>
+              <span>Visage ID non reconnu</span>
+            </div>
+            <div class="pc-title" id="pc-title">Saisir le code</div>
+            <div class="pc-dots" id="pc-dots">
+              <span class="pc-dot"></span>
+              <span class="pc-dot"></span>
+              <span class="pc-dot"></span>
+              <span class="pc-dot"></span>
+            </div>
+
+            <div class="pc-keypad" id="pc-keypad">
+              <button class="pc-key" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
+              <button class="pc-key" data-digit="2"><strong>2</strong><span>ABC</span></button>
+              <button class="pc-key" data-digit="3"><strong>3</strong><span>DEF</span></button>
+              <button class="pc-key" data-digit="4"><strong>4</strong><span>GHI</span></button>
+              <button class="pc-key" data-digit="5"><strong>5</strong><span>JKL</span></button>
+              <button class="pc-key" data-digit="6"><strong>6</strong><span>MNO</span></button>
+              <button class="pc-key" data-digit="7"><strong>7</strong><span>PQRS</span></button>
+              <button class="pc-key" data-digit="8"><strong>8</strong><span>TUV</span></button>
+              <button class="pc-key" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
+              <div class="pc-key-empty"></div>
+              <button class="pc-key" data-digit="0"><strong>0</strong><span>&nbsp;</span></button>
+              <div class="pc-key-empty"></div>
+            </div>
+
+            <div class="pc-footer">
+              <button class="pc-text-btn" id="pc-emergency-btn">Urgence</button>
+              <button class="pc-text-btn" id="pc-cancel-btn">Annuler</button>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+
+          <!-- Emergency Contacts / Medical ID Overlay -->
+          <div class="emergency-sheet hidden" id="emergency-sheet">
+            <div class="em-header">
+              <button class="em-back-btn" id="em-close-btn">Annuler</button>
+              <div class="em-badge">FICHE MÉDICALE • URGENCE</div>
+              <div style="width:60px"></div>
+            </div>
+
+            <div class="em-hero">
+              <div class="em-sos-icon">✱</div>
+              <h2>Contacts d’urgence</h2>
+              <p>Seuls les contacts d’urgence enregistrés peuvent être appelés sans déverrouiller le pPhone.</p>
+            </div>
+
+            <div class="em-list" id="em-contacts-list">
+              <!-- Populated by JS: ONLY Maman ❤️ -->
+            </div>
+
+            <div class="em-footer-note">
+              Appuyez sur un contact pour lancer l’appel immédiatement.
+            </div>
+          </div>
+        </section>
+
+        <!-- Screen 2: Home Screen -->
+        <section class="screen home-screen hidden" id="home-screen">
+          <div class="home-wallpaper"></div>
+
+          <div class="home-content">
+            <!-- Top iOS Widgets row -->
+            <div class="widgets-row">
+              <div class="ios-widget widget-weather" data-open-app="weather">
+                <div class="w-city">Le Hangar</div>
+                <div class="w-temp">11°</div>
+                <div class="w-cond">🌧️ Pluie fine</div>
+                <div class="w-hl">Max. 15° Min. 9°</div>
+              </div>
+              <div class="ios-widget widget-calendar" data-open-app="calendar">
+                <div class="w-cal-day">SAMEDI</div>
+                <div class="w-cal-num">23</div>
+                <div class="w-cal-evt">
+                  <span class="w-cal-bar"></span>
+                  <div>
+                    <strong>NEON PULSE</strong>
+                    <small>21:00 – Le Hangar</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- App Grid -->
+            <div class="app-grid" id="app-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Dock -->
+          <div class="home-dock" id="home-dock">
+            <!-- Populated by JS: Phone, Messages, Safari, Music -->
+          </div>
+        </section>
+
+        <!-- Screen 3: Active App Container -->
+        <section class="screen app-viewport hidden" id="app-viewport">
+          <div class="app-container" id="app-container"></div>
+          <button class="home-indicator-hitbox" id="app-home-btn" aria-label="Retour à l'écran d'accueil" title="Retour à l'accueil">
+            <div class="home-bar dark-adaptive"></div>
+          </button>
+        </section>
+
+        <!-- Screen 4: Full-screen Call Overlay (works from Lock Screen OR Phone App!) -->
+        <section class="screen call-screen hidden" id="call-screen">
+          <div class="call-bg"></div>
+          <div class="call-top">
+            <div class="call-avatar" id="call-avatar">M</div>
+            <div class="call-name" id="call-name">Maman ❤️</div>
+            <div class="call-status" id="call-status">appel en cours…</div>
+          </div>
+
+          <div class="call-voicemail-box hidden" id="call-voicemail-box">
+            <div class="vm-tag">🔊 MESSAGERIE VOCALE</div>
+            <p id="call-voicemail-text"></p>
+          </div>
+
+          <div class="call-controls">
+            <div class="call-grid">
+              <button class="call-action-btn" id="call-mute-btn">
+                <span class="ca-circle">🎙️</span>
+                <span>Silence</span>
+              </button>
+              <button class="call-action-btn" id="call-keypad-btn">
+                <span class="ca-circle">⌨️</span>
+                <span>Clavier</span>
+              </button>
+              <button class="call-action-btn" id="call-speaker-btn">
+                <span class="ca-circle">🔊</span>
+                <span>Audio</span>
+              </button>
+            </div>
+            <div class="call-bottom-row">
+              <button class="call-retry-btn hidden" id="call-retry-btn">Rappeler</button>
+              <button class="call-hangup-btn" id="call-hangup-btn" aria-label="Raccrocher">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 010-1.36C3.36 8.68 7.45 7 12 7s8.64 1.68 11.71 4.72c.38.38.38 1 0 1.36l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Demo Ending Modal -->
+        <div class="ending-overlay hidden" id="ending-overlay">
+          <div class="ending-card">
+            <div class="intro-badge">FIN DE LA DÉMO — CHAPITRE 1</div>
+            <h2>Ce téléphone n’a pas été perdu.</h2>
+            <p id="ending-summary"></p>
+            <div class="ending-stats" id="ending-stats"></div>
+            <div class="ending-actions">
+              <button class="intro-start-btn" id="ending-continue-btn">Continuer à explorer le téléphone</button>
+              <button class="ending-secondary-btn" id="ending-reset-btn">Rejouer la démo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashlight Glow Effect -->
+        <div class="torch-overlay hidden" id="torch-overlay"></div>
+      </div>
+    </div>
+
+    <!-- Discreet Desktop Companion Panel (Journal d'enquête & Contrôles Démo) -->
+    <aside class="companion-panel" id="companion-panel">
+      <div class="cp-header">
+        <div>
+          <div class="cp-eyebrow">PROTOTYPE JOUABLE</div>
+          <h2 class="cp-title">Trouvé — Démo</h2>
+        </div>
+        <button class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son">🔊</button>
+      </div>
+
+      <p class="cp-desc">
+        Explorez le pPhone retrouvé après le concert pour découvrir l’identité du propriétaire… et ce qui lui est vraiment arrivé.
+      </p>
+
+      <div class="cp-section">
+        <div class="cp-section-head">
+          <span>Indices découverts</span>
+          <span class="cp-count" id="cp-clue-count">0 / 12</span>
+        </div>
+        <ul class="cp-clues" id="cp-clues-list">
+          <li class="cp-empty">Déverrouillez le téléphone pour commencer votre enquête…</li>
+        </ul>
+      </div>
+
+      <div class="cp-section">
+        <div class="cp-section-head">
+          <span>Vos choix narratifs</span>
+        </div>
+        <ul class="cp-choices" id="cp-choices-list">
+          <li class="cp-empty">Aucun choix effectué pour le moment.</li>
+        </ul>
+      </div>
+
+      <div class="cp-controls">
+        <button class="cp-btn" id="cp-lock-btn">🔒 Reverrouiller</button>
+        <button class="cp-btn" id="cp-reset-btn">↺ Réinitialiser</button>
+      </div>
+
+      <details class="cp-spoiler">
+        <summary>🔑 Codes de test (Démo)</summary>
+        <div class="cp-spoiler-body">
+          <p><strong>Code téléphone :</strong> <code>1805</code> (date d’anniversaire sur le dessin du fond d’écran)</p>
+          <p><strong>Code app Photos :</strong> <code>1234</code> (temporaire pour la démo)</p>
+          <p><strong>Batterie :</strong> <span id="cp-battery-info">Synchronisation…</span></p>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <script defer src="./app.js"></script>
+</body>
+</html>
