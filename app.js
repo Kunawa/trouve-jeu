@@ -7180,10 +7180,7 @@ const els = {
   rvCount: $('rv-count'),
   rvCards: $('rv-cards'),
   rvCloseAllBtn: $('rv-close-all-btn'),
-  navBar3: $('nav-bar-3'),
-  navRecentsBtn: $('nav-recents-btn'),
-  navHomeBtn: $('nav-home-btn'),
-  navBackBtn: $('nav-back-btn'),
+  homePillHitbox: $('home-pill-hitbox'),
   virtualKeyboard: $('virtual-keyboard'),
   vkbPreview: $('vkb-preview'),
   vkbDoneBtn: $('vkb-done-btn'),
@@ -8087,7 +8084,7 @@ function unlockPhone() {
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.add('hidden');
   els.homeScreen.classList.remove('hidden');
-  els.navBar3.classList.remove('hidden');
+  els.homePillHitbox.classList.remove('hidden');
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
   renderHomeGrid();
   updateCompanionPanel();
@@ -8128,7 +8125,7 @@ function lockPhone() {
   state.emergencyOpen = false;
   state.editMode = false;
   state.openFolderId = null;
-  els.navBar3.classList.add('hidden');
+  els.homePillHitbox.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
@@ -9575,7 +9572,7 @@ function resetGame() {
   els.controlCenter.classList.add('hidden');
   els.recentsView.classList.add('hidden');
   els.virtualKeyboard.classList.add('hidden');
-  els.navBar3.classList.add('hidden');
+  els.homePillHitbox.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
@@ -9684,12 +9681,8 @@ els.folderNameInput.addEventListener('input', () => {
   }
 });
 
-// 3-Button Navigation Bar + Multitâche + Virtual Keyboard Done
-els.navRecentsBtn.addEventListener('click', () => {
-  if (state.recentsOpen) closeRecentsView();
-  else openRecentsView();
-});
-els.navHomeBtn.addEventListener('click', () => {
+// Sleek Bottom Home Bar: Tap or Swipe UP = Accueil, HOLD (~340ms) = Applications ouvertes (Multitâche)
+function goHomeAction() {
   closeVirtualKeyboard(true);
   closeControlCenter(true);
   closeNotifCenter(true);
@@ -9700,8 +9693,88 @@ els.navHomeBtn.addEventListener('click', () => {
   }
   if (state.activeApp) closeActiveApp();
   else if (state.editMode) exitEditMode();
-});
-els.navBackBtn.addEventListener('click', handleNavBack);
+}
+
+(function initHomePillGestures() {
+  const pill = els.homePillHitbox;
+  if (!pill) return;
+  let holdTimer = null;
+  let holdTriggered = false;
+  let startY = null;
+  let active = false;
+
+  pill.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const cancelHold = () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    pill.classList.remove('holding');
+  };
+
+  const onDown = (y) => {
+    active = true;
+    holdTriggered = false;
+    startY = y;
+    pill.classList.add('holding');
+    holdTimer = setTimeout(() => {
+      if (!active) return;
+      holdTriggered = true;
+      pill.classList.remove('holding');
+      if (navigator.vibrate) try { navigator.vibrate(24); } catch (_) {}
+      if (state.recentsOpen) closeRecentsView();
+      else openRecentsView();
+    }, 340);
+  };
+
+  const onMove = (y) => {
+    if (!active || holdTriggered || startY === null) return;
+    // Fast upward swipe (> 38px) triggers Home immediately!
+    if (startY - y > 38) {
+      cancelHold();
+      active = false;
+      goHomeAction();
+    }
+  };
+
+  const onUp = (isCancel) => {
+    if (!active) return;
+    const wasHeld = holdTriggered;
+    active = false;
+    startY = null;
+    cancelHold();
+    if (!isCancel && !wasHeld) {
+      goHomeAction();
+    }
+  };
+
+  let lastTouchTs = 0;
+  pill.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    lastTouchTs = Date.now();
+    onDown(e.touches[0].clientY);
+  }, { passive: true });
+  pill.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    if (e.cancelable) e.preventDefault();
+    onMove(e.touches[0].clientY);
+  }, { passive: false });
+  pill.addEventListener('touchend', () => onUp(false));
+  pill.addEventListener('touchcancel', () => onUp(true));
+
+  pill.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || Date.now() - lastTouchTs < 600) return;
+    onDown(e.clientY);
+    const onMM = (ev) => onMove(ev.clientY);
+    const onMU = () => {
+      window.removeEventListener('mousemove', onMM);
+      window.removeEventListener('mouseup', onMU);
+      onUp(false);
+    };
+    window.addEventListener('mousemove', onMM);
+    window.addEventListener('mouseup', onMU);
+  });
+})();
+
 els.rvCloseAllBtn.addEventListener('click', closeAllRecentApps);
 els.vkbDoneBtn.addEventListener('click', () => {
   const cb = vkbOnSubmit;

@@ -390,18 +390,10 @@
           </div>
         </section>
 
-        <!-- Persistent 3-Button Bottom Navigation Bar (Recents / Home / Back) -->
-        <nav class="nav-bar-3 liquid-glass hidden" id="nav-bar-3" aria-label="Navigation du téléphone">
-          <button type="button" class="nav3-btn" id="nav-recents-btn" title="Applications ouvertes" aria-label="Applications ouvertes">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M9 19h9a2 2 0 002-2V9"/></svg>
-          </button>
-          <button type="button" class="nav3-btn nav3-home" id="nav-home-btn" title="Accueil" aria-label="Accueil">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="7.5"/></svg>
-          </button>
-          <button type="button" class="nav3-btn" id="nav-back-btn" title="Retour" aria-label="Retour">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-          </button>
-        </nav>
+        <!-- Sleek Classic Bottom Home Bar (Tap/Swipe Up = Accueil, Hold = Applications ouvertes) -->
+        <div class="home-pill-hitbox hidden" id="home-pill-hitbox" role="button" tabindex="0" aria-label="Accueil (maintenir pour les applications ouvertes)">
+          <div class="home-pill-bar"></div>
+        </div>
 
         <!-- Liquid Glass In-Game Virtual Keyboard (prevents real Samsung keyboard from opening!) -->
         <div class="virtual-keyboard liquid-glass hidden" id="virtual-keyboard">

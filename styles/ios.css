@@ -3624,65 +3624,57 @@ html, body {
    3-BUTTON NAV BAR, MULTITÂCHE (RECENTS), VIRTUAL KEYBOARD & FLUID EXIT ANIMS
    ========================================================================== */
 
-/* Make room for the sleek 3-button navigation bar at bottom */
+/* Sleek bottom Home Bar (tap/swipe up = Home, hold = Multitâche) */
 .home-screen {
-  padding-bottom: 58px !important;
+  padding-bottom: 26px !important;
   gap: 8px;
 }
 .home-screen .home-content {
-  padding-bottom: 18px;
+  padding-bottom: 14px;
 }
 .home-screen .home-dock {
   flex-shrink: 0;
 }
 .app-container {
-  padding-bottom: 52px !important;
+  padding-bottom: 26px !important;
 }
 
-.nav-bar-3 {
+.home-pill-hitbox {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 8px;
-  height: 42px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
   z-index: 95;
-  border-radius: 99px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: center;
-  justify-items: center;
-  padding: 0 8px;
-  animation: navBarUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes navBarUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.nav3-btn {
-  width: 64px;
-  height: 36px;
-  border-radius: 99px;
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.92);
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: 8px;
   cursor: pointer;
-  touch-action: manipulation;
-  transition: background 0.14s ease, transform 0.12s ease;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.nav3-btn:active {
-  background: rgba(255, 255, 255, 0.22);
-  transform: scale(0.9);
-}
-.iphone-screen.light-mode .nav-bar-3 {
+.home-pill-bar {
+  width: 134px;
+  height: 5px;
+  border-radius: 99px;
   background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, width 0.16s ease;
 }
-.iphone-screen.light-mode .nav3-btn {
-  color: #0f172a;
+.home-pill-hitbox.holding .home-pill-bar {
+  width: 158px;
+  transform: scaleY(1.35) translateY(-2px);
+  background: #fff;
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.85);
+}
+.iphone-screen.light-mode .home-pill-bar {
+  background: rgba(15, 23, 42, 0.58);
+}
+.iphone-screen.light-mode .home-pill-hitbox.holding .home-pill-bar {
+  background: #0f172a;
 }
 
 /* ==================== MULTITÂCHE / RECENT APPS SWITCHER ==================== */

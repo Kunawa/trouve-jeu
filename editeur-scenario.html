@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éditeur de Scénario — Trouvé</title>
+  <style>
+    :root {
+      --bg: #0b0e18;
+      --panel: rgba(24, 29, 46, 0.85);
+      --card: rgba(34, 41, 64, 0.72);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #6366f1;
+      --green: #22c55e;
+      --danger: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.18), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: rgba(12, 16, 28, 0.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); border-color: transparent; }
+    .btn-green:hover { filter: brightness(1.08); background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; }
+    .btn-blue:hover { filter: brightness(1.08); background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 0;
+    }
+    .sidebar {
+      background: rgba(15, 19, 32, 0.72);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 13px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #fff;
+    }
+    .side-section-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px;
+    }
+    .item-list {
+      display: flex; flex-direction: column; gap: 6px;
+      overflow-y: auto; flex: 1;
+    }
+    .side-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 11px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid transparent;
+      color: #fff; cursor: pointer; text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .side-item:hover { background: rgba(255, 255, 255, 0.08); }
+    .side-item.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+    .side-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .side-item-info { min-width: 0; flex: 1; }
+    .side-item-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-item-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Main editor pane */
+    .main {
+      padding: 24px 28px 60px;
+      overflow-y: auto;
+      max-width: 980px;
+      width: 100%;
+    }
+    .empty-state {
+      background: var(--panel); border: 1px dashed var(--border);
+      border-radius: 20px; padding: 48px 28px; text-align: center;
+      color: var(--muted);
+    }
+    .empty-state h2 { color: #fff; margin: 0 0 8px; font-size: 20px; }
+    .empty-state p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: rgba(10, 13, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .field textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.14); }
+
+    .quick-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .qpill {
+      padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+      color: #e2e8f0; cursor: pointer;
+    }
+    .qpill:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); }
+
+    /* Message bubbles list */
+    .msg-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 90px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+    .msg-row.is-me { border-left: 3px solid #38bdf8; }
+    .msg-row.is-other { border-left: 3px solid #94a3b8; }
+
+    /* Stage cards */
+    .stage-box {
+      background: var(--card);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stage-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px;
+      background: rgba(99, 102, 241, 0.25); color: #c7d2fe;
+      font-size: 12px; font-weight: 800;
+    }
+    .stage-start-tag {
+      background: rgba(34, 197, 94, 0.22); color: #86efac;
+      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    }
+
+    .choice-card {
+      background: rgba(11, 14, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+    .choice-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px; font-weight: 800; color: var(--accent);
+    }
+    .reply-line {
+      display: grid; grid-template-columns: 1fr 125px auto; gap: 8px;
+      align-items: center; margin-bottom: 6px;
+    }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 6px 0;
+    }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 200;
+      padding: 12px 18px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #fff; font-size: 13.5px; font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0; transform: translateY(14px); pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
+
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div>
+        <h1>Éditeur Visuel de Scénario</h1>
+        <small>Crée tes discussions Messages & appels 5 secondes sans coder</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-green" id="btn-save">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Enregistrer
+      </button>
+      <button type="button" class="btn btn-blue" id="btn-publish">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Publier sur mon Samsung
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="messages">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          Discussions Messages
+        </button>
+        <button type="button" class="tab-btn" data-tab="appels">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          Appels Interactifs (5s)
+        </button>
+        <button type="button" class="tab-btn" data-tab="config">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Codes & Profil
+        </button>
+      </div>
+
+      <div id="side-list-wrap" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+        <div class="side-section-title">
+          <span id="side-list-label">Mes discussions</span>
+          <button type="button" class="btn btn-sm btn-blue" id="btn-new-item">+ Nouveau</button>
+        </div>
+        <div class="item-list" id="side-item-list"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-editor"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const AVATAR_COLORS = [
+      'linear-gradient(135deg, #0ea5e9, #6366f1)',
+      'linear-gradient(135deg, #22c55e, #16a34a)',
+      'linear-gradient(135deg, #ff6b8b, #e84393)',
+      'linear-gradient(135deg, #f97316, #ea580c)',
+      'linear-gradient(135deg, #a855f7, #6366f1)',
+      'linear-gradient(135deg, #ef4444, #b91c1c)',
+      'linear-gradient(135deg, #475569, #1e293b)',
+    ];
+
+    let appData = { messages: [], appels: [], config: {}, callAudios: [] };
+    let activeTab = 'messages';
+    let selectedIndex = 0;
+    let currentDraft = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function slugify(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'etape';
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('err', isErr);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    async function loadData(keepSelection = false) {
+      const res = await fetch('/api/data');
+      appData = await res.json();
+      if (!keepSelection) selectTab(activeTab, 0);
+      else {
+        renderSidebar();
+        renderEditor();
+      }
+    }
+
+    function selectTab(tab, idx = 0) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      const sideWrap = document.getElementById('side-list-wrap');
+      sideWrap.style.display = tab === 'config' ? 'none' : 'flex';
+      document.getElementById('side-list-label').textContent = tab === 'messages' ? 'Mes discussions' : 'Mes appels (5s)';
+
+      const list = tab === 'messages' ? appData.messages : tab === 'appels' ? appData.appels : [];
+      if (tab === 'config') {
+        currentDraft = JSON.parse(JSON.stringify(appData.config || {}));
+      } else if (list.length > 0) {
+        selectedIndex = Math.min(idx, list.length - 1);
+        currentDraft = JSON.parse(JSON.stringify(list[selectedIndex]));
+        currentDraft._oldFilename = list[selectedIndex]._filename || null;
+      } else {
+        selectedIndex = -1;
+        currentDraft = null;
+      }
+      renderSidebar();
+      renderEditor();
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById('side-item-list');
+      const list = activeTab === 'messages' ? appData.messages : appData.appels;
+      if (!list || list.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:12px 4px;">Aucun élément personnalisé. Clique sur <strong>+ Nouveau</strong> !</div>`;
+        return;
+      }
+      listEl.innerHTML = list.map((it, i) => `
+        <button type="button" class="side-item ${i === selectedIndex ? 'active' : ''}" data-pick="${i}">
+          <div class="side-avatar" style="background:${esc(it.avatarCouleur || AVATAR_COLORS[i % AVATAR_COLORS.length])}">
+            ${esc(it.avatarLettre || String(it.nom || '?').charAt(0).toUpperCase())}
+          </div>
+          <div class="side-item-info">
+            <div class="side-item-name">${esc(it.nom || it.id || it.contactId)}</div>
+            <div class="side-item-sub">${esc(it._filename || '')}</div>
+          </div>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('[data-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedIndex = parseInt(btn.dataset.pick, 10);
+          currentDraft = JSON.parse(JSON.stringify(list[selectedIndex]));
+          currentDraft._oldFilename = list[selectedIndex]._filename || null;
+          renderSidebar();
+          renderEditor();
+        });
+      });
+    }
+
+    function createNewItem() {
+      if (activeTab === 'messages') {
+        currentDraft = {
+          _oldFilename: null,
+          id: 'nouveau_' + (appData.messages.length + 1),
+          nom: 'Nouveau Contact',
+          avatarLettre: 'N',
+          avatarCouleur: AVATAR_COLORS[0],
+          nonLus: 1,
+          heure: '23:45',
+          estSms: false,
+          messagesInitiaux: [
+            { qui: 'autre', texte: 'Salut, tu es là ?', heure: '23:45' }
+          ],
+          etapeDepart: 'debut',
+          etapes: {
+            debut: [
+              {
+                texte: 'Bonjour, j’ai trouvé ce téléphone par terre.',
+                delaiLecture: 2400,
+                reponses: [{ texte: 'Attends quoi ?! Tu l’as trouvé où ?', tempsEcriture: 2000 }],
+                suivant: null
+              }
+            ]
+          }
+        };
+        selectedIndex = -1;
+      } else if (activeTab === 'appels') {
+        currentDraft = {
+          _oldFilename: null,
+          contactId: 'contact_' + (appData.appels.length + 1),
+          nom: 'Nouveau Contact',
+          numero: '06 12 34 56 78',
+          relation: 'Contact',
+          avatarLettre: 'N',
+          avatarCouleur: AVATAR_COLORS[1],
+          sonneriesMs: 2600,
+          etapeDepart: 'debut',
+          etapes: {
+            debut: {
+              texte: 'Allô ? Qui est à l’appareil ?',
+              audio: '',
+              dureeSecondes: 3.0,
+              tempsReponse: 5,
+              choix: [
+                { texte: 'J’ai trouvé ce téléphone !', suivant: 'suite_1' },
+                { texte: 'Ne raccroche pas, c’est urgent.', suivant: 'suite_1' }
+              ],
+              siTempsEcoule: 'silence'
+            },
+            suite_1: {
+              texte: 'Quoi ?! Garde-le bien avec toi, j’arrive !',
+              audio: '',
+              dureeSecondes: 3.0,
+              fin: true,
+              messageFin: 'Appel terminé'
+            },
+            silence: {
+              texte: 'Allô ? Tu réponds pas ? Bon je raccroche…',
+              audio: '',
+              dureeSecondes: 2.8,
+              fin: true,
+              messageFin: 'L’interlocuteur a raccroché'
+            }
+          }
+        };
+        selectedIndex = -1;
+      }
+      renderSidebar();
+      renderEditor();
+    }
+
+    function renderEditor() {
+      const main = document.getElementById('main-editor');
+      if (activeTab === 'config') {
+        renderConfigEditor(main);
+        return;
+      }
+      if (!currentDraft) {
+        main.innerHTML = `
+          <div class="empty-state">
+            <h2>${activeTab === 'messages' ? 'Crée ta première discussion Messages' : 'Crée ton premier appel interactif (5s)'}</h2>
+            <p>${activeTab === 'messages'
+              ? 'Écris les messages déjà présents, tes propres choix de réponse et les réactions du contact sans toucher une seule ligne de code.'
+              : 'Définis ce que dit la personne quand elle décroche, ajoute les choix de 5 secondes et la réaction si le joueur ne répond pas à temps.'}</p>
+            <button type="button" class="btn btn-blue" id="empty-new-btn">+ Créer maintenant</button>
+          </div>
+        `;
+        document.getElementById('empty-new-btn').addEventListener('click', createNewItem);
+        return;
+      }
+      if (activeTab === 'messages') renderMessageEditor(main);
+      else renderCallEditor(main);
+    }
+
+    /* ==================== MESSAGES EDITOR ==================== */
+    function renderMessageEditor(main) {
+      const d = currentDraft;
+      d.messagesInitiaux = d.messagesInitiaux || [];
+      d.etapes = d.etapes || {};
+      const stageNames = Object.keys(d.etapes);
+
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Identité du contact</h2>
+              <p class="card-sub">Utilise un ID existant (leo, maman, clara, k) pour modifier sa discussion, ou un nouveau nom pour créer un contact.</p>
+            </div>
+            ${d._oldFilename ? `<button type="button" class="btn btn-sm btn-danger" id="btn-del-cur">Supprimer</button>` : ''}
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Prénom / Nom affiché</label>
+              <input id="f-nom" value="${esc(d.nom)}" />
+            </div>
+            <div class="field">
+              <label>ID unique (sans espaces)</label>
+              <input id="f-id" value="${esc(d.id)}" />
+              <div class="quick-pills">
+                <button type="button" class="qpill" data-qid="leo">leo</button>
+                <button type="button" class="qpill" data-qid="maman">maman</button>
+                <button type="button" class="qpill" data-qid="clara">clara</button>
+                <button type="button" class="qpill" data-qid="k">k</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Lettre avatar</label>
+              <input id="f-avatar" maxlength="2" value="${esc(d.avatarLettre || '')}" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Heure affichée dans la liste</label>
+              <input id="f-heure" value="${esc(d.heure || '23:45')}" />
+            </div>
+            <div class="field">
+              <label>Messages non lus (badge rouge)</label>
+              <input id="f-nonlus" type="number" min="0" max="99" value="${Number(d.nonLus || 0)}" />
+            </div>
+            <div class="field">
+              <label>Couleur de l'avatar</label>
+              <div class="color-row">
+                ${AVATAR_COLORS.map((c) => `<button type="button" class="swatch ${d.avatarCouleur === c ? 'active' : ''}" data-color="${esc(c)}" style="background:${c}"></button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="f-sms" ${d.estSms ? 'checked' : ''} />
+            <span>Style SMS vert (au lieu de pMessage bleu)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Historique initial (${d.messagesInitiaux.length} messages)</h2>
+              <p class="card-sub">Les messages déjà présents dans la conversation avant que le joueur commence à répondre.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-init-msg">+ Ajouter un message</button>
+          </div>
+          <div id="init-msgs-list">
+            ${d.messagesInitiaux.map((m, i) => `
+              <div class="msg-row ${m.qui === 'moi' ? 'is-me' : 'is-other'}">
+                <select data-im-qui="${i}">
+                  <option value="autre" ${m.qui !== 'moi' ? 'selected' : ''}>Lui / Elle</option>
+                  <option value="moi" ${m.qui === 'moi' ? 'selected' : ''}>Moi (bleu)</option>
+                </select>
+                <input data-im-txt="${i}" value="${esc(m.texte)}" placeholder="Texte du message…" />
+                <input data-im-time="${i}" value="${esc(m.heure || '')}" placeholder="23:45" />
+                <button type="button" class="btn btn-sm btn-danger" data-im-del="${i}">×</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Arbre de choix & réponses (${stageNames.length} étapes)</h2>
+              <p class="card-sub">Chaque étape propose des boutons de réponse au joueur, puis renvoie les messages du contact et passe à l'étape suivante.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-stage">+ Nouvelle étape</button>
+          </div>
+
+          <div class="field" style="max-width:320px;">
+            <label>Étape de départ (premiers choix proposés)</label>
+            <select id="f-start-stage">
+              <option value="">Aucune (discussion sans choix)</option>
+              ${stageNames.map((sn) => `<option value="${esc(sn)}" ${d.etapeDepart === sn ? 'selected' : ''}>${esc(sn)}</option>`).join('')}
+            </select>
+          </div>
+
+          ${stageNames.map((sn) => {
+            const choices = d.etapes[sn] || [];
+            return `
+              <div class="stage-box">
+                <div class="stage-top">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="stage-badge">Étape : ${esc(sn)}</span>
+                    ${d.etapeDepart === sn ? `<span class="stage-start-tag">DÉPART</span>` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm btn-blue" data-add-choice="${esc(sn)}">+ Ajouter un choix</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del-stage="${esc(sn)}">Supprimer l'étape</button>
+                  </div>
+                </div>
+                ${choices.map((ch, ci) => `
+                  <div class="choice-card">
+                    <div class="choice-head">
+                      <span>CHOIX #${ci + 1} (ce que le joueur envoie)</span>
+                      <button type="button" class="btn btn-sm btn-danger" data-del-choice="${esc(sn)}:${ci}">Supprimer</button>
+                    </div>
+                    <div class="field">
+                      <textarea data-ch-txt="${esc(sn)}:${ci}" placeholder="Phrase que le joueur clique pour envoyer…">${esc(ch.texte)}</textarea>
+                    </div>
+                    <div class="grid-2">
+                      <div class="field">
+                        <label>Étape suivante après sa réponse</label>
+                        <select data-ch-next="${esc(sn)}:${ci}">
+                          <option value="">Fin de la discussion</option>
+                          ${stageNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Aller à → ${esc(opt)}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label>Délai avant "Lu" (secondes)</label>
+                        <input type="number" step="0.5" min="0.5" max="15" data-ch-read="${esc(sn)}:${ci}" value="${((ch.delaiLecture || 2400) / 1000).toFixed(1)}" />
+                      </div>
+                    </div>
+                    <div style="margin-top:6px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <strong style="font-size:12px;color:#cbd5e1;">Réponses que le contact renvoie :</strong>
+                        <button type="button" class="btn btn-sm" data-add-rep="${esc(sn)}:${ci}">+ Bulle de réponse</button>
+                      </div>
+                      ${(ch.reponses || []).map((r, ri) => `
+                        <div class="reply-line">
+                          <input data-rep-txt="${esc(sn)}:${ci}:${ri}" value="${esc(r.texte || '')}" placeholder="Message renvoyé par le contact…" />
+                          <input type="number" step="0.5" min="0.5" max="10" data-rep-ms="${esc(sn)}:${ci}:${ri}" value="${((r.tempsEcriture || 2000) / 1000).toFixed(1)}" title="Temps d'écriture (secondes)" />
+                          <button type="button" class="btn btn-sm btn-danger" data-del-rep="${esc(sn)}:${ci}:${ri}">×</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // Bindings
+      main.querySelector('#f-nom').oninput = (e) => { d.nom = e.target.value; };
+      main.querySelector('#f-id').oninput = (e) => { d.id = e.target.value; };
+      main.querySelector('#f-avatar').oninput = (e) => { d.avatarLettre = e.target.value; };
+      main.querySelector('#f-heure').oninput = (e) => { d.heure = e.target.value; };
+      main.querySelector('#f-nonlus').oninput = (e) => { d.nonLus = parseInt(e.target.value || '0', 10); };
+      main.querySelector('#f-sms').onchange = (e) => { d.estSms = e.target.checked; };
+      main.querySelector('#f-start-stage').onchange = (e) => { d.etapeDepart = e.target.value || null; renderEditor(); };
+
+      main.querySelectorAll('[data-qid]').forEach((b) => {
+        b.onclick = () => { d.id = b.dataset.qid; renderEditor(); };
+      });
+      main.querySelectorAll('[data-color]').forEach((b) => {
+        b.onclick = () => { d.avatarCouleur = b.dataset.color; renderEditor(); };
+      });
+      main.querySelector('#btn-del-cur')?.addEventListener('click', deleteCurrentItem);
+
+      main.querySelector('#btn-add-init-msg').onclick = () => {
+        d.messagesInitiaux.push({ qui: 'autre', texte: '', heure: d.heure || '23:45' });
+        renderEditor();
+      };
+      main.querySelectorAll('[data-im-qui]').forEach((s) => { s.onchange = () => { d.messagesInitiaux[s.dataset.imQui].qui = s.value; renderEditor(); }; });
+      main.querySelectorAll('[data-im-txt]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTxt].texte = i.value; }; });
+      main.querySelectorAll('[data-im-time]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTime].heure = i.value; }; });
+      main.querySelectorAll('[data-im-del]').forEach((b) => { b.onclick = () => { d.messagesInitiaux.splice(parseInt(b.dataset.imDel, 10), 1); renderEditor(); }; });
+
+      main.querySelector('#btn-add-stage').onclick = () => {
+        const raw = prompt("Nom de la nouvelle étape (ex: suite_honnete, colere, fin) :");
+        if (!raw) return;
+        const key = slugify(raw);
+        if (!d.etapes[key]) d.etapes[key] = [];
+        if (!d.etapeDepart) d.etapeDepart = key;
+        renderEditor();
+      };
+      main.querySelectorAll('[data-del-stage]').forEach((b) => {
+        b.onclick = () => {
+          const sn = b.dataset.delStage;
+          if (!confirm(`Supprimer l'étape "${sn}" ?`)) return;
+          delete d.etapes[sn];
+          if (d.etapeDepart === sn) d.etapeDepart = Object.keys(d.etapes)[0] || null;
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-add-choice]').forEach((b) => {
+        b.onclick = () => {
+          d.etapes[b.dataset.addChoice].push({
+            texte: '',
+            delaiLecture: 2400,
+            reponses: [{ texte: '', tempsEcriture: 2000 }],
+            suivant: null,
+          });
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-del-choice]').forEach((b) => {
+        b.onclick = () => {
+          const [sn, ci] = b.dataset.delChoice.split(':');
+          d.etapes[sn].splice(parseInt(ci, 10), 1);
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-ch-txt]').forEach((t) => {
+        t.oninput = () => {
+          const [sn, ci] = t.dataset.chTxt.split(':');
+          d.etapes[sn][ci].texte = t.value;
+        };
+      });
+      main.querySelectorAll('[data-ch-next]').forEach((s) => {
+        s.onchange = () => {
+          const [sn, ci] = s.dataset.chNext.split(':');
+          d.etapes[sn][ci].suivant = s.value || null;
+        };
+      });
+      main.querySelectorAll('[data-ch-read]').forEach((i) => {
+        i.oninput = () => {
+          const [sn, ci] = i.dataset.chRead.split(':');
+          d.etapes[sn][ci].delaiLecture = Math.round(parseFloat(i.value || '2') * 1000);
+        };
+      });
+      main.querySelectorAll('[data-add-rep]').forEach((b) => {
+        b.onclick = () => {
+          const [sn, ci] = b.dataset.addRep.split(':');
+          d.etapes[sn][ci].reponses = d.etapes[sn][ci].reponses || [];
+          d.etapes[sn][ci].reponses.push({ texte: '', pauseAvant: 800, tempsEcriture: 2000 });
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-del-rep]').forEach((b) => {
+        b.onclick = () => {
+          const [sn, ci, ri] = b.dataset.delRep.split(':');
+          d.etapes[sn][ci].reponses.splice(parseInt(ri, 10), 1);
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-rep-txt]').forEach((i) => {
+        i.oninput = () => {
+          const [sn, ci, ri] = i.dataset.repTxt.split(':');
+          d.etapes[sn][ci].reponses[ri].texte = i.value;
+        };
+      });
+      main.querySelectorAll('[data-rep-ms]').forEach((i) => {
+        i.oninput = () => {
+          const [sn, ci, ri] = i.dataset.repMs.split(':');
+          d.etapes[sn][ci].reponses[ri].tempsEcriture = Math.round(parseFloat(i.value || '2') * 1000);
+        };
+      });
+    }
+
+    /* ==================== INTERACTIVE 5-SECOND CALL EDITOR ==================== */
+    function renderCallEditor(main) {
+      const d = currentDraft;
+      d.etapes = d.etapes || {};
+      const stageNames = Object.keys(d.etapes);
+
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Contact appelé (Appel interactif 5 secondes)</h2>
+              <p class="card-sub">Quand le joueur appelle ce contact ou compose son numéro, il décroche et les choix chronométrés apparaissent.</p>
+            </div>
+            ${d._oldFilename ? `<button type="button" class="btn btn-sm btn-danger" id="btn-del-cur">Supprimer</button>` : ''}
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Prénom / Nom</label>
+              <input id="c-nom" value="${esc(d.nom)}" />
+            </div>
+            <div class="field">
+              <label>ID du contact</label>
+              <input id="c-id" value="${esc(d.contactId || '')}" />
+              <div class="quick-pills">
+                <button type="button" class="qpill" data-cid="leo">leo</button>
+                <button type="button" class="qpill" data-cid="maman">maman</button>
+                <button type="button" class="qpill" data-cid="clara">clara</button>
+                <button type="button" class="qpill" data-cid="k">k</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Numéro de téléphone</label>
+              <input id="c-num" value="${esc(d.numero || '')}" placeholder="06 12 34 56 78" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Sonneries avant qu'il décroche (secondes)</label>
+              <input id="c-ring" type="number" step="0.5" min="1" max="10" value="${((d.sonneriesMs || 2600) / 1000).toFixed(1)}" />
+            </div>
+            <div class="field">
+              <label>Première réplique quand il décroche</label>
+              <select id="c-start">
+                ${stageNames.map((sn) => `<option value="${esc(sn)}" ${d.etapeDepart === sn ? 'selected' : ''}>${esc(sn)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Étapes de l'appel (${stageNames.length})</h2>
+              <p class="card-sub">Astuce : dépose tes voix .mp3 dans le dossier <strong>media/appels/</strong> pour les choisir dans le menu Audio !</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-cstage">+ Nouvelle étape d'appel</button>
+          </div>
+
+          ${stageNames.map((sn) => {
+            const node = d.etapes[sn];
+            const choices = node.choix || [];
+            return `
+              <div class="stage-box">
+                <div class="stage-top">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="stage-badge">Étape : ${esc(sn)}</span>
+                    ${d.etapeDepart === sn ? `<span class="stage-start-tag">DÉPART</span>` : ''}
+                    ${node.fin ? `<span class="stage-start-tag" style="background:rgba(239,68,68,0.22);color:#fca5a5;">FIN D'APPEL</span>` : ''}
+                  </div>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-cstage="${esc(sn)}">Supprimer</button>
+                </div>
+
+                <div class="field">
+                  <label>Ce que dit la personne au téléphone (affiché en direct)</label>
+                  <textarea data-cn-txt="${esc(sn)}" placeholder="Ex: Allô ?! Qui est à l'appareil ?!">${esc(node.texte || '')}</textarea>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label>Fichier voix (optionnel, dans media/appels/)</label>
+                    <select data-cn-aud="${esc(sn)}">
+                      <option value="">Aucun (texte + durée auto)</option>
+                      ${appData.callAudios.map((af) => `<option value="${esc(af)}" ${node.audio === af ? 'selected' : ''}>${esc(af)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Durée de parole (sec, si pas d'audio)</label>
+                    <input type="number" step="0.2" min="1" max="30" data-cn-dur="${esc(sn)}" value="${Number(node.dureeSecondes || 3.5)}" />
+                  </div>
+                  <div class="field">
+                    <label>Chrono pour répondre (secondes)</label>
+                    <input type="number" step="1" min="2" max="20" data-cn-time="${esc(sn)}" value="${Number(node.tempsReponse || 5)}" />
+                  </div>
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" data-cn-fin="${esc(sn)}" ${node.fin ? 'checked' : ''} />
+                  <span>Fin d'appel : la personne raccroche après cette phrase</span>
+                </label>
+
+                ${node.fin ? `
+                  <div class="field">
+                    <label>Statut affiché à la fin de l'appel</label>
+                    <input data-cn-msgfin="${esc(sn)}" value="${esc(node.messageFin || "L'interlocuteur a raccroché")}" />
+                  </div>
+                ` : `
+                  <div style="margin-top:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <strong style="font-size:12.5px;color:#7dd3fc;">Choix affichés au joueur (${Number(node.tempsReponse || 5)}s) :</strong>
+                      <button type="button" class="btn btn-sm btn-blue" data-add-cchoice="${esc(sn)}">+ Ajouter un choix</button>
+                    </div>
+                    ${choices.map((ch, ci) => `
+                      <div class="reply-line" style="grid-template-columns:1fr 210px auto;">
+                        <input data-cc-txt="${esc(sn)}:${ci}" value="${esc(ch.texte || '')}" placeholder="Réponse du joueur…" />
+                        <select data-cc-next="${esc(sn)}:${ci}">
+                          <option value="raccrocher" ${!ch.suivant || ch.suivant === 'raccrocher' ? 'selected' : ''}>Raccrocher</option>
+                          ${stageNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Réaction → ${esc(opt)}</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-sm btn-danger" data-del-cchoice="${esc(sn)}:${ci}">×</button>
+                      </div>
+                    `).join('')}
+
+                    <div class="field" style="margin-top:10px;max-width:360px;">
+                      <label style="color:#fbbf24;">Si le joueur ne répond pas dans les ${Number(node.tempsReponse || 5)}s (Silence) :</label>
+                      <select data-cn-timeout="${esc(sn)}">
+                        <option value="raccrocher" ${!node.siTempsEcoule || node.siTempsEcoule === 'raccrocher' ? 'selected' : ''}>Raccrocher immédiatement</option>
+                        ${stageNames.map((opt) => `<option value="${esc(opt)}" ${node.siTempsEcoule === opt ? 'selected' : ''}>Aller à → ${esc(opt)}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      main.querySelector('#c-nom').oninput = (e) => { d.nom = e.target.value; };
+      main.querySelector('#c-id').oninput = (e) => { d.contactId = e.target.value; };
+      main.querySelector('#c-num').oninput = (e) => { d.numero = e.target.value; };
+      main.querySelector('#c-ring').oninput = (e) => { d.sonneriesMs = Math.round(parseFloat(e.target.value || '2.6') * 1000); };
+      main.querySelector('#c-start').onchange = (e) => { d.etapeDepart = e.target.value; renderEditor(); };
+      main.querySelectorAll('[data-cid]').forEach((b) => { b.onclick = () => { d.contactId = b.dataset.cid; renderEditor(); }; });
+      main.querySelector('#btn-del-cur')?.addEventListener('click', deleteCurrentItem);
+
+      main.querySelector('#btn-add-cstage').onclick = () => {
+        const raw = prompt("Nom de la nouvelle étape d'appel (ex: reaction_colere, silence_2, fin) :");
+        if (!raw) return;
+        const key = slugify(raw);
+        if (!d.etapes[key]) {
+          d.etapes[key] = { texte: '', audio: '', dureeSecondes: 3.5, tempsReponse: 5, choix: [], siTempsEcoule: 'raccrocher' };
+        }
+        if (!d.etapeDepart) d.etapeDepart = key;
+        renderEditor();
+      };
+      main.querySelectorAll('[data-del-cstage]').forEach((b) => {
+        b.onclick = () => {
+          const sn = b.dataset.delCstage;
+          if (!confirm(`Supprimer l'étape "${sn}" ?`)) return;
+          delete d.etapes[sn];
+          if (d.etapeDepart === sn) d.etapeDepart = Object.keys(d.etapes)[0] || '';
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-cn-txt]').forEach((t) => { t.oninput = () => { d.etapes[t.dataset.cnTxt].texte = t.value; }; });
+      main.querySelectorAll('[data-cn-aud]').forEach((s) => { s.onchange = () => { d.etapes[s.dataset.cnAud].audio = s.value; }; });
+      main.querySelectorAll('[data-cn-dur]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnDur].dureeSecondes = parseFloat(i.value || '3.5'); }; });
+      main.querySelectorAll('[data-cn-time]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnTime].tempsReponse = parseInt(i.value || '5', 10); }; });
+      main.querySelectorAll('[data-cn-fin]').forEach((c) => { c.onchange = () => { d.etapes[c.dataset.cnFin].fin = c.checked; renderEditor(); }; });
+      main.querySelectorAll('[data-cn-msgfin]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnMsgfin].messageFin = i.value; }; });
+      main.querySelectorAll('[data-cn-timeout]').forEach((s) => { s.onchange = () => { d.etapes[s.dataset.cnTimeout].siTempsEcoule = s.value; }; });
+
+      main.querySelectorAll('[data-add-cchoice]').forEach((b) => {
+        b.onclick = () => {
+          const node = d.etapes[b.dataset.addCchoice];
+          node.choix = node.choix || [];
+          node.choix.push({ texte: '', suivant: 'raccrocher' });
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-del-cchoice]').forEach((b) => {
+        b.onclick = () => {
+          const [sn, ci] = b.dataset.delCchoice.split(':');
+          d.etapes[sn].choix.splice(parseInt(ci, 10), 1);
+          renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-cc-txt]').forEach((i) => {
+        i.oninput = () => {
+          const [sn, ci] = i.dataset.ccTxt.split(':');
+          d.etapes[sn].choix[ci].texte = i.value;
+        };
+      });
+      main.querySelectorAll('[data-cc-next]').forEach((s) => {
+        s.onchange = () => {
+          const [sn, ci] = s.dataset.ccNext.split(':');
+          d.etapes[sn].choix[ci].suivant = s.value;
+        };
+      });
+    }
+
+    /* ==================== CONFIG EDITOR ==================== */
+    function renderConfigEditor(main) {
+      const c = currentDraft;
+      c.proprietaire = c.proprietaire || {};
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Codes secrets du téléphone</h2>
+              <p class="card-sub">Change les codes PIN et les identifiants NéoBanque du jeu.</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Code déverrouillage téléphone</label><input id="cfg-tel" maxlength="4" value="${esc(c.codeTelephone || '1805')}" /></div>
+            <div class="field"><label>Code application Photos</label><input id="cfg-pho" maxlength="4" value="${esc(c.codePhotos || '1234')}" /></div>
+            <div class="field"><label>Code application Notes</label><input id="cfg-not" maxlength="4" value="${esc(c.codeNotes || '1234')}" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Identifiant NéoBanque</label><input id="cfg-bid" value="${esc(c.banqueIdentifiant || '48291037')}" /></div>
+            <div class="field"><label>Mot de passe NéoBanque</label><input id="cfg-bpw" value="${esc(c.banqueMotDePasse || '739104')}" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Profil du propriétaire</h2></div>
+          <div class="grid-2">
+            <div class="field"><label>Prénom</label><input id="cfg-fn" value="${esc(c.proprietaire.firstName || 'Lucas')}" /></div>
+            <div class="field"><label>Nom</label><input id="cfg-ln" value="${esc(c.proprietaire.lastName || 'Morel')}" /></div>
+            <div class="field"><label>Email pCloud</label><input id="cfg-em" value="${esc(c.proprietaire.email || 'l.morel99@pcloud.fr')}" /></div>
+            <div class="field"><label>Téléphone</label><input id="cfg-ph" value="${esc(c.proprietaire.phone || '06 78 14 52 90')}" /></div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-replace" ${c.remplacerDiscussionsParDefaut ? 'checked' : ''} />
+            <span>Masquer les discussions de démo par défaut (afficher uniquement mes discussions créées ici)</span>
+          </label>
+        </div>
+      `;
+
+      main.querySelector('#cfg-tel').oninput = (e) => { c.codeTelephone = e.target.value; };
+      main.querySelector('#cfg-pho').oninput = (e) => { c.codePhotos = e.target.value; };
+      main.querySelector('#cfg-not').oninput = (e) => { c.codeNotes = e.target.value; };
+      main.querySelector('#cfg-bid').oninput = (e) => { c.banqueIdentifiant = e.target.value; };
+      main.querySelector('#cfg-bpw').oninput = (e) => { c.banqueMotDePasse = e.target.value; };
+      main.querySelector('#cfg-fn').oninput = (e) => { c.proprietaire.firstName = e.target.value; };
+      main.querySelector('#cfg-ln').oninput = (e) => { c.proprietaire.lastName = e.target.value; };
+      main.querySelector('#cfg-em').oninput = (e) => { c.proprietaire.email = e.target.value; };
+      main.querySelector('#cfg-ph').oninput = (e) => { c.proprietaire.phone = e.target.value; };
+      main.querySelector('#cfg-replace').onchange = (e) => { c.remplacerDiscussionsParDefaut = e.target.checked; };
+    }
+
+    /* ==================== SAVE, DELETE & PUBLISH ==================== */
+    async function saveCurrent() {
+      if (!currentDraft) return;
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true;
+      try {
+        const endpoint =
+          activeTab === 'messages' ? '/api/save-message' :
+          activeTab === 'appels' ? '/api/save-call' : '/api/save-config';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentDraft),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || data.buildOutput || 'Erreur lors de la sauvegarde');
+        showToast('Enregistré et jeu reconstruit !');
+        await loadData(false);
+        if (data.filename && activeTab !== 'config') {
+          const list = activeTab === 'messages' ? appData.messages : appData.appels;
+          const idx = list.findIndex((x) => x._filename === data.filename);
+          if (idx >= 0) selectTab(activeTab, idx);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCurrentItem() {
+      if (!currentDraft || !currentDraft._oldFilename) return;
+      if (!confirm(`Supprimer "${currentDraft.nom || currentDraft._oldFilename}" ?`)) return;
+      const endpoint = activeTab === 'messages' ? '/api/delete-message' : '/api/delete-call';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: currentDraft._oldFilename }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('Supprimé !');
+        await loadData(false);
+      } else {
+        showToast('Erreur de suppression', true);
+      }
+    }
+
+    async function publishToSamsung() {
+      if (currentDraft) await saveCurrent();
+      const btn = document.getElementById('btn-publish');
+      btn.disabled = true;
+      showToast('Envoi sur GitHub en cours…');
+      try {
+        const res = await fetch('/api/publish', { method: 'POST', body: '{}' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Échec de publication');
+        showToast(data.message || 'Publié sur ton Samsung !');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => selectTab(b.dataset.tab, 0));
+    });
+    document.getElementById('btn-new-item').addEventListener('click', createNewItem);
+    document.getElementById('btn-save').addEventListener('click', saveCurrent);
+    document.getElementById('btn-publish').addEventListener('click', publishToSamsung);
+
+    loadData();
+  </script>
+</body>
+</html>
