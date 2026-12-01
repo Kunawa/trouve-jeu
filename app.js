@@ -239,6 +239,8 @@ class SoundEngine {
     this.ringNodes = [];
     this.musicNodes = null;
     this.memoTimer = null;
+    this._majorLoopTimer = null;
+    this._majorLoopStep = 0;
   }
 
   setVolume(v) {
@@ -250,6 +252,7 @@ class SoundEngine {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
+      this.stopMajorChoiceLoop();
     }
   }
 
@@ -941,6 +944,103 @@ class SoundEngine {
       osc.start(now + idx * 0.06);
       osc.stop(now + 2.2);
     });
+  }
+
+  // Continuous tense atmospheric melody while the player is facing a Major Choice
+  startMajorChoiceLoop() {
+    if (this._majorLoopTimer) return;
+    this.playMajorChoiceAppear();
+    this._majorLoopStep = 0;
+
+    // Haunting minor atmospheric pattern (D minor / Fmaj7 / Bb / A tension)
+    const melody = [
+      293.66, 349.23, 440.0, 523.25,
+      440.0, 349.23, 329.63, 440.0,
+      233.08, 349.23, 440.0, 587.33,
+      523.25, 440.0, 329.63, 277.18,
+    ];
+    const bass = [73.42, 73.42, 87.31, 87.31, 58.27, 58.27, 55.0, 55.0];
+
+    const tick = () => {
+      if (!this._majorLoopTimer) return;
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const vol = this.volume || 0.8;
+      const step = this._majorLoopStep;
+      this._majorLoopStep += 1;
+
+      // 1) Delicate echoing pluck note
+      const noteFreq = melody[step % melody.length];
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = step % 4 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(noteFreq, now);
+      // Occasional subtle detuned micro-glitch bend
+      if (step % 7 === 5) {
+        osc.frequency.linearRampToValueAtTime(noteFreq * 0.985, now + 0.09);
+        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.18);
+      }
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(1450, now);
+      lpf.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.055 * vol, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.65);
+
+      // 2) Subtle tense low heartbeat pulse every 2 steps
+      if (step % 2 === 0) {
+        const bFreq = bass[Math.floor(step / 2) % bass.length];
+        const bOsc = ctx.createOscillator();
+        const bG = ctx.createGain();
+        bOsc.type = 'sine';
+        bOsc.frequency.setValueAtTime(bFreq, now);
+        bG.gain.setValueAtTime(0.0001, now);
+        bG.gain.linearRampToValueAtTime(0.085 * vol, now + 0.04);
+        bG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        bOsc.connect(bG);
+        bG.connect(ctx.destination);
+        bOsc.start(now);
+        bOsc.stop(now + 0.75);
+      }
+
+      // 3) Occasional tiny static glitch sparkle
+      if (step % 6 === 4) {
+        const len = Math.floor(ctx.sampleRate * 0.045);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const ns = ctx.createBufferSource();
+        ns.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2800 + Math.random() * 1400;
+        bp.Q.value = 4;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.03 * vol, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(ctx.destination);
+        ns.start(now);
+      }
+    };
+
+    this._majorLoopTimer = setInterval(tick, 440);
+    setTimeout(tick, 320);
+  }
+
+  stopMajorChoiceLoop() {
+    if (this._majorLoopTimer) {
+      clearInterval(this._majorLoopTimer);
+      this._majorLoopTimer = null;
+    }
   }
 
   // Resonant haunting swell when a choice triggers a "This action will have consequences" banner
@@ -4082,6 +4182,7 @@ function esc(str) {
 
 function renderApp(appId, container, ctx) {
   sound.stopMemoAudio();
+  if (appId !== 'messages' && ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
   switch (appId) {
     case 'messages':
       return renderMessagesApp(container, ctx);
@@ -4147,6 +4248,7 @@ function shouldShowTimestamp(prev, cur) {
 function renderMessagesApp(container, ctx) {
   const activeId = ctx.state.activeConversationId;
   if (!activeId) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     const items = ctx.state.conversations
       .map((conv) => {
         const last = conv.messages[conv.messages.length - 1];
@@ -4233,14 +4335,13 @@ function renderMessagesApp(container, ctx) {
 
   let bottomBarHtml = '';
   if (isTyping) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
   } else if (isWaitingReply) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">Message envoyé…</div>`;
   } else if (choices && choices.length > 0) {
-    if (hasMajorChoice && conv.choiceStage && !ctx.state.playedMajorStages.has(conv.choiceStage)) {
-      ctx.state.playedMajorStages.add(conv.choiceStage);
-      sound.playMajorChoiceAppear();
-    }
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(hasMajorChoice);
     bottomBarHtml = `
       <div class="choices-dock">
         ${
@@ -4256,6 +4357,7 @@ function renderMessagesApp(container, ctx) {
       </div>
     `;
   } else {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">${
       conv.id === 'k'
         ? 'Aucune réponse disponible pour le moment… Continuez d’explorer le téléphone.'
@@ -6593,40 +6695,51 @@ function renderPatateBocalApp(container, ctx) {
     const lipLeftX = cx - neckHalfW;
     const lipRightX = cx + neckHalfW;
     const lipY = neckBottomY;
+    const maxBounceSpeed = 8.6;
+    const minWallBounce = 3.8;
 
     for (let s = 0; s < substeps; s++) {
-      // Integrate motion
+      // Integrate motion (zero damping so potatoes bounce infinitely around the jar!)
       for (const b of bodies) {
-        b.vy += gravity;
+        b.vy += gravity * 0.45;
         b.x += b.vx / substeps;
         b.y += b.vy / substeps;
         b.angle += b.omega / substeps;
-        b.vx *= 0.999;
-        b.vy *= 0.999;
-        b.omega *= 0.992;
+        // Mark potato as inside circular jar once it drops past the neck lip
+        if (!b.enteredJar && b.y > lipY + b.r * 0.65) {
+          b.enteredJar = true;
+          if (Math.abs(b.vx) < 1.2) {
+            b.vx += (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.6);
+          }
+        }
+        // Keep velocity bounded so infinite bouncing stays lively & readable
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > maxBounceSpeed) {
+          b.vx = (b.vx / spd) * maxBounceSpeed;
+          b.vy = (b.vy / spd) * maxBounceSpeed;
+        }
       }
 
-      // Jar & Neck boundary collisions
+      // Jar & Neck boundary collisions — INFINITE ELASTIC BOUNCE OFF EVERY WALL!
       for (const b of bodies) {
-        if (b.y < lipY) {
-          // Inside neck: clamp to white vertical walls
+        if (!b.enteredJar && b.y < lipY) {
+          // Inside neck: elastic bounce off vertical white walls
           if (b.x - b.r < lipLeftX) {
             b.x = lipLeftX + b.r;
-            if (b.vx < 0) b.vx = -b.vx * 0.35;
+            if (b.vx < 0) b.vx = Math.max(-b.vx, 2.2);
           }
           if (b.x + b.r > lipRightX) {
             b.x = lipRightX - b.r;
-            if (b.vx > 0) b.vx = -b.vx * 0.35;
+            if (b.vx > 0) b.vx = -Math.max(b.vx, 2.2);
           }
         } else {
-          // Inside round rainbow jar
+          // Inside round rainbow jar: once inside, bounce off ALL 360° of the jar wall infinitely!
           const dx = b.x - cx;
           const dy = b.y - cy;
           const dist = Math.hypot(dx, dy);
           const maxDist = jarR - b.r - 2;
           if (dist > maxDist && dist > 0.001) {
-            // Allow entering smoothly through the top neck opening
-            const inOpening = b.y < cy && Math.abs(dx) < neckHalfW - b.r * 0.35;
+            const inOpening = !b.enteredJar && b.y < cy && Math.abs(dx) < neckHalfW - b.r * 0.35;
             if (!inOpening) {
               const nx = dx / dist;
               const ny = dy / dist;
@@ -6634,33 +6747,44 @@ function renderPatateBocalApp(container, ctx) {
               b.y = cy + ny * maxDist;
               const vn = b.vx * nx + b.vy * ny;
               if (vn > 0) {
-                if (vn > 2.2) sound.playPatateBounce(vn);
-                b.vx -= 1.32 * vn * nx;
-                b.vy -= 1.32 * vn * ny;
-                // Subtle rolling spin
-                b.omega += (b.vx * ny - b.vy * nx) * 0.004;
+                if (vn > 3.6 && s === 0 && Math.random() < 0.35) sound.playPatateBounce(vn);
+                const bounceVn = Math.max(vn, minWallBounce);
+                b.vx -= (vn + bounceVn) * nx;
+                b.vy -= (vn + bounceVn) * ny;
+                // Keep a little tangential energy so it never bounces straight up-down forever in one spot
+                const tx = -ny;
+                const ty = nx;
+                const vt = b.vx * tx + b.vy * ty;
+                if (Math.abs(vt) < 1.1) {
+                  const kick = (Math.random() < 0.5 ? -1 : 1) * 1.4;
+                  b.vx += tx * kick;
+                  b.vy += ty * kick;
+                }
+                b.omega = Math.max(-0.18, Math.min(0.18, b.omega + (b.vx * ny - b.vy * nx) * 0.005));
               }
             }
           }
         }
 
-        // Smooth collision with the 2 lip corners where neck meets circle
-        [lipLeftX, lipRightX].forEach((lx) => {
-          const dx = b.x - lx;
-          const dy = b.y - lipY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < b.r + 2 && dist > 0.001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            b.x = lx + nx * (b.r + 2);
-            b.y = lipY + ny * (b.r + 2);
-            const vn = b.vx * nx + b.vy * ny;
-            if (vn < 0) {
-              b.vx -= 1.25 * vn * nx;
-              b.vy -= 1.25 * vn * ny;
+        // Smooth elastic collision with the 2 lip corners while entering
+        if (!b.enteredJar) {
+          [lipLeftX, lipRightX].forEach((lx) => {
+            const dx = b.x - lx;
+            const dy = b.y - lipY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < b.r + 2 && dist > 0.001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = lx + nx * (b.r + 2);
+              b.y = lipY + ny * (b.r + 2);
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn < 0) {
+                b.vx -= 1.85 * vn * nx;
+                b.vy -= 1.85 * vn * ny;
+              }
             }
-          }
-        });
+          });
+        }
       }
 
       // Circle-circle collisions & merges
@@ -6694,12 +6818,13 @@ function renderPatateBocalApp(container, ctx) {
                 r: def.r,
                 x: mx,
                 y: my,
-                vx: (a.vx + b.vx) * 0.35,
-                vy: Math.min((a.vy + b.vy) * 0.35, -1.8),
+                vx: (a.vx + b.vx) * 0.55 + (Math.random() - 0.5) * 3.5,
+                vy: Math.min((a.vy + b.vy) * 0.55, -3.6),
                 angle: 0,
-                omega: (Math.random() - 0.5) * 0.06,
+                omega: (Math.random() - 0.5) * 0.1,
                 age: 0,
                 scale: 0.45,
+                enteredJar: true,
               });
 
               score += def.pts;
@@ -6743,18 +6868,15 @@ function renderPatateBocalApp(container, ctx) {
             const rvy = b.vy - a.vy;
             const vn = rvx * nx + rvy * ny;
             if (vn < 0) {
-              if (-vn > 2.4) sound.playPatateBounce(-vn);
-              const restitution = 0.24;
+              if (-vn > 3.5 && s === 0 && Math.random() < 0.4) sound.playPatateBounce(-vn);
+              const restitution = 0.96;
               const imp = -(1 + restitution) * vn;
               a.vx -= imp * ratioA * nx;
               a.vy -= imp * ratioA * ny;
               b.vx += imp * ratioB * nx;
               b.vy += imp * ratioB * ny;
-              // Friction damping
-              a.vx *= 0.985;
-              b.vx *= 0.985;
-              a.omega += (rvx * ny - rvy * nx) * 0.002;
-              b.omega -= (rvx * ny - rvy * nx) * 0.002;
+              a.omega += (rvx * ny - rvy * nx) * 0.003;
+              b.omega -= (rvx * ny - rvy * nx) * 0.003;
             }
           }
         }
@@ -7583,7 +7705,19 @@ function showToast(html, isError = false, duration = 2000) {
   }, duration);
 }
 
-// Life is Strange / Telltale Consequence Notification ("Cette action aura des conséquences...")
+// Whole-phone iridescent soap-bubble glow + subtle glitch + continuous tense melody during Major Choices
+function setMajorChoiceFx(active) {
+  if (!els.iphoneScreen) return;
+  if (active) {
+    els.iphoneScreen.classList.add('major-choice-active');
+    sound.startMajorChoiceLoop();
+  } else {
+    els.iphoneScreen.classList.remove('major-choice-active');
+    sound.stopMajorChoiceLoop();
+  }
+}
+
+// Consequence Notification ("Cette action aura des conséquences...")
 function showConsequenceBanner(text = 'Cette action aura des conséquences…', duration = 4300) {
   if (!els.consequenceBanner) return;
   clearTimeout(conseqTimer);
@@ -8283,6 +8417,7 @@ function lockPhone() {
   state.emergencyOpen = false;
   state.editMode = false;
   state.openFolderId = null;
+  setMajorChoiceFx(false);
   els.homePillHitbox.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
@@ -8471,7 +8606,7 @@ function runInteractiveCall(contact, scenario, token) {
     }
 
     const hasMajor = Boolean(node.choixMajeur || choices.some((ch) => ch.majeur));
-    if (hasMajor) sound.playMajorChoiceAppear();
+    setMajorChoiceFx(hasMajor);
 
     els.callWave.classList.remove('speaking');
     els.callSpeechSpeaker.textContent = hasMajor ? 'CHOIX IMPORTANT — RÉPONDS VITE' : `${speakerLabel} ATTEND TA RÉPONSE…`;
@@ -8499,6 +8634,7 @@ function runInteractiveCall(contact, scenario, token) {
     const resolveChoice = (choice, timedOut = false) => {
       if (picked || token !== activeCallToken) return;
       picked = true;
+      setMajorChoiceFx(false);
       clearInterval(callChoiceInterval);
       callChoiceInterval = null;
       hideAnimated(els.callChoicesPanel, 180);
@@ -8735,6 +8871,7 @@ function startCall(contact) {
 function endCall() {
   activeCallToken += 1;
   clearCallTimers();
+  setMajorChoiceFx(false);
   sound.stopRingback();
   sound.stopCustomAudio();
   sound.playTap(0.75);
@@ -9159,6 +9296,7 @@ function closeActiveApp() {
   if (!state.activeApp) return;
   sound.playTap(0.9);
   sound.stopMemoAudio();
+  setMajorChoiceFx(false);
   closeVirtualKeyboard(true);
   runAppCleanup();
   state.activeApp = null;
@@ -9595,6 +9733,7 @@ function selectDialogueChoice(convId, choiceId) {
   if (!choice) return;
 
   sound.playSend();
+  setMajorChoiceFx(false);
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
@@ -9780,6 +9919,7 @@ const appContext = {
   syncControlCenterUi,
   openVirtualKeyboard,
   closeVirtualKeyboard,
+  setMajorChoiceFx,
   showToast,
   setAppCleanup(fn) {
     runAppCleanup();

@@ -548,7 +548,19 @@ function showToast(html, isError = false, duration = 2000) {
   }, duration);
 }
 
-// Life is Strange / Telltale Consequence Notification ("Cette action aura des conséquences...")
+// Whole-phone iridescent soap-bubble glow + subtle glitch + continuous tense melody during Major Choices
+function setMajorChoiceFx(active) {
+  if (!els.iphoneScreen) return;
+  if (active) {
+    els.iphoneScreen.classList.add('major-choice-active');
+    sound.startMajorChoiceLoop();
+  } else {
+    els.iphoneScreen.classList.remove('major-choice-active');
+    sound.stopMajorChoiceLoop();
+  }
+}
+
+// Consequence Notification ("Cette action aura des conséquences...")
 function showConsequenceBanner(text = 'Cette action aura des conséquences…', duration = 4300) {
   if (!els.consequenceBanner) return;
   clearTimeout(conseqTimer);
@@ -1248,6 +1260,7 @@ function lockPhone() {
   state.emergencyOpen = false;
   state.editMode = false;
   state.openFolderId = null;
+  setMajorChoiceFx(false);
   els.homePillHitbox.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
@@ -1436,7 +1449,7 @@ function runInteractiveCall(contact, scenario, token) {
     }
 
     const hasMajor = Boolean(node.choixMajeur || choices.some((ch) => ch.majeur));
-    if (hasMajor) sound.playMajorChoiceAppear();
+    setMajorChoiceFx(hasMajor);
 
     els.callWave.classList.remove('speaking');
     els.callSpeechSpeaker.textContent = hasMajor ? 'CHOIX IMPORTANT — RÉPONDS VITE' : `${speakerLabel} ATTEND TA RÉPONSE…`;
@@ -1464,6 +1477,7 @@ function runInteractiveCall(contact, scenario, token) {
     const resolveChoice = (choice, timedOut = false) => {
       if (picked || token !== activeCallToken) return;
       picked = true;
+      setMajorChoiceFx(false);
       clearInterval(callChoiceInterval);
       callChoiceInterval = null;
       hideAnimated(els.callChoicesPanel, 180);
@@ -1700,6 +1714,7 @@ function startCall(contact) {
 function endCall() {
   activeCallToken += 1;
   clearCallTimers();
+  setMajorChoiceFx(false);
   sound.stopRingback();
   sound.stopCustomAudio();
   sound.playTap(0.75);
@@ -2124,6 +2139,7 @@ function closeActiveApp() {
   if (!state.activeApp) return;
   sound.playTap(0.9);
   sound.stopMemoAudio();
+  setMajorChoiceFx(false);
   closeVirtualKeyboard(true);
   runAppCleanup();
   state.activeApp = null;
@@ -2560,6 +2576,7 @@ function selectDialogueChoice(convId, choiceId) {
   if (!choice) return;
 
   sound.playSend();
+  setMajorChoiceFx(false);
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
@@ -2745,6 +2762,7 @@ const appContext = {
   syncControlCenterUi,
   openVirtualKeyboard,
   closeVirtualKeyboard,
+  setMajorChoiceFx,
   showToast,
   setAppCleanup(fn) {
     runAppCleanup();

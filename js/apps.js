@@ -29,6 +29,7 @@ function esc(str) {
 
 export function renderApp(appId, container, ctx) {
   sound.stopMemoAudio();
+  if (appId !== 'messages' && ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
   switch (appId) {
     case 'messages':
       return renderMessagesApp(container, ctx);
@@ -94,6 +95,7 @@ function shouldShowTimestamp(prev, cur) {
 function renderMessagesApp(container, ctx) {
   const activeId = ctx.state.activeConversationId;
   if (!activeId) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     const items = ctx.state.conversations
       .map((conv) => {
         const last = conv.messages[conv.messages.length - 1];
@@ -180,14 +182,13 @@ function renderMessagesApp(container, ctx) {
 
   let bottomBarHtml = '';
   if (isTyping) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
   } else if (isWaitingReply) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">Message envoyé…</div>`;
   } else if (choices && choices.length > 0) {
-    if (hasMajorChoice && conv.choiceStage && !ctx.state.playedMajorStages.has(conv.choiceStage)) {
-      ctx.state.playedMajorStages.add(conv.choiceStage);
-      sound.playMajorChoiceAppear();
-    }
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(hasMajorChoice);
     bottomBarHtml = `
       <div class="choices-dock">
         ${
@@ -203,6 +204,7 @@ function renderMessagesApp(container, ctx) {
       </div>
     `;
   } else {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
     bottomBarHtml = `<div class="chat-readonly-bar">${
       conv.id === 'k'
         ? 'Aucune réponse disponible pour le moment… Continuez d’explorer le téléphone.'
@@ -2540,40 +2542,51 @@ function renderPatateBocalApp(container, ctx) {
     const lipLeftX = cx - neckHalfW;
     const lipRightX = cx + neckHalfW;
     const lipY = neckBottomY;
+    const maxBounceSpeed = 8.6;
+    const minWallBounce = 3.8;
 
     for (let s = 0; s < substeps; s++) {
-      // Integrate motion
+      // Integrate motion (zero damping so potatoes bounce infinitely around the jar!)
       for (const b of bodies) {
-        b.vy += gravity;
+        b.vy += gravity * 0.45;
         b.x += b.vx / substeps;
         b.y += b.vy / substeps;
         b.angle += b.omega / substeps;
-        b.vx *= 0.999;
-        b.vy *= 0.999;
-        b.omega *= 0.992;
+        // Mark potato as inside circular jar once it drops past the neck lip
+        if (!b.enteredJar && b.y > lipY + b.r * 0.65) {
+          b.enteredJar = true;
+          if (Math.abs(b.vx) < 1.2) {
+            b.vx += (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.6);
+          }
+        }
+        // Keep velocity bounded so infinite bouncing stays lively & readable
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > maxBounceSpeed) {
+          b.vx = (b.vx / spd) * maxBounceSpeed;
+          b.vy = (b.vy / spd) * maxBounceSpeed;
+        }
       }
 
-      // Jar & Neck boundary collisions
+      // Jar & Neck boundary collisions — INFINITE ELASTIC BOUNCE OFF EVERY WALL!
       for (const b of bodies) {
-        if (b.y < lipY) {
-          // Inside neck: clamp to white vertical walls
+        if (!b.enteredJar && b.y < lipY) {
+          // Inside neck: elastic bounce off vertical white walls
           if (b.x - b.r < lipLeftX) {
             b.x = lipLeftX + b.r;
-            if (b.vx < 0) b.vx = -b.vx * 0.35;
+            if (b.vx < 0) b.vx = Math.max(-b.vx, 2.2);
           }
           if (b.x + b.r > lipRightX) {
             b.x = lipRightX - b.r;
-            if (b.vx > 0) b.vx = -b.vx * 0.35;
+            if (b.vx > 0) b.vx = -Math.max(b.vx, 2.2);
           }
         } else {
-          // Inside round rainbow jar
+          // Inside round rainbow jar: once inside, bounce off ALL 360° of the jar wall infinitely!
           const dx = b.x - cx;
           const dy = b.y - cy;
           const dist = Math.hypot(dx, dy);
           const maxDist = jarR - b.r - 2;
           if (dist > maxDist && dist > 0.001) {
-            // Allow entering smoothly through the top neck opening
-            const inOpening = b.y < cy && Math.abs(dx) < neckHalfW - b.r * 0.35;
+            const inOpening = !b.enteredJar && b.y < cy && Math.abs(dx) < neckHalfW - b.r * 0.35;
             if (!inOpening) {
               const nx = dx / dist;
               const ny = dy / dist;
@@ -2581,33 +2594,44 @@ function renderPatateBocalApp(container, ctx) {
               b.y = cy + ny * maxDist;
               const vn = b.vx * nx + b.vy * ny;
               if (vn > 0) {
-                if (vn > 2.2) sound.playPatateBounce(vn);
-                b.vx -= 1.32 * vn * nx;
-                b.vy -= 1.32 * vn * ny;
-                // Subtle rolling spin
-                b.omega += (b.vx * ny - b.vy * nx) * 0.004;
+                if (vn > 3.6 && s === 0 && Math.random() < 0.35) sound.playPatateBounce(vn);
+                const bounceVn = Math.max(vn, minWallBounce);
+                b.vx -= (vn + bounceVn) * nx;
+                b.vy -= (vn + bounceVn) * ny;
+                // Keep a little tangential energy so it never bounces straight up-down forever in one spot
+                const tx = -ny;
+                const ty = nx;
+                const vt = b.vx * tx + b.vy * ty;
+                if (Math.abs(vt) < 1.1) {
+                  const kick = (Math.random() < 0.5 ? -1 : 1) * 1.4;
+                  b.vx += tx * kick;
+                  b.vy += ty * kick;
+                }
+                b.omega = Math.max(-0.18, Math.min(0.18, b.omega + (b.vx * ny - b.vy * nx) * 0.005));
               }
             }
           }
         }
 
-        // Smooth collision with the 2 lip corners where neck meets circle
-        [lipLeftX, lipRightX].forEach((lx) => {
-          const dx = b.x - lx;
-          const dy = b.y - lipY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < b.r + 2 && dist > 0.001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            b.x = lx + nx * (b.r + 2);
-            b.y = lipY + ny * (b.r + 2);
-            const vn = b.vx * nx + b.vy * ny;
-            if (vn < 0) {
-              b.vx -= 1.25 * vn * nx;
-              b.vy -= 1.25 * vn * ny;
+        // Smooth elastic collision with the 2 lip corners while entering
+        if (!b.enteredJar) {
+          [lipLeftX, lipRightX].forEach((lx) => {
+            const dx = b.x - lx;
+            const dy = b.y - lipY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < b.r + 2 && dist > 0.001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = lx + nx * (b.r + 2);
+              b.y = lipY + ny * (b.r + 2);
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn < 0) {
+                b.vx -= 1.85 * vn * nx;
+                b.vy -= 1.85 * vn * ny;
+              }
             }
-          }
-        });
+          });
+        }
       }
 
       // Circle-circle collisions & merges
@@ -2641,12 +2665,13 @@ function renderPatateBocalApp(container, ctx) {
                 r: def.r,
                 x: mx,
                 y: my,
-                vx: (a.vx + b.vx) * 0.35,
-                vy: Math.min((a.vy + b.vy) * 0.35, -1.8),
+                vx: (a.vx + b.vx) * 0.55 + (Math.random() - 0.5) * 3.5,
+                vy: Math.min((a.vy + b.vy) * 0.55, -3.6),
                 angle: 0,
-                omega: (Math.random() - 0.5) * 0.06,
+                omega: (Math.random() - 0.5) * 0.1,
                 age: 0,
                 scale: 0.45,
+                enteredJar: true,
               });
 
               score += def.pts;
@@ -2690,18 +2715,15 @@ function renderPatateBocalApp(container, ctx) {
             const rvy = b.vy - a.vy;
             const vn = rvx * nx + rvy * ny;
             if (vn < 0) {
-              if (-vn > 2.4) sound.playPatateBounce(-vn);
-              const restitution = 0.24;
+              if (-vn > 3.5 && s === 0 && Math.random() < 0.4) sound.playPatateBounce(-vn);
+              const restitution = 0.96;
               const imp = -(1 + restitution) * vn;
               a.vx -= imp * ratioA * nx;
               a.vy -= imp * ratioA * ny;
               b.vx += imp * ratioB * nx;
               b.vy += imp * ratioB * ny;
-              // Friction damping
-              a.vx *= 0.985;
-              b.vx *= 0.985;
-              a.omega += (rvx * ny - rvy * nx) * 0.002;
-              b.omega -= (rvx * ny - rvy * nx) * 0.002;
+              a.omega += (rvx * ny - rvy * nx) * 0.003;
+              b.omega -= (rvx * ny - rvy * nx) * 0.003;
             }
           }
         }

@@ -8,6 +8,8 @@ class SoundEngine {
     this.ringNodes = [];
     this.musicNodes = null;
     this.memoTimer = null;
+    this._majorLoopTimer = null;
+    this._majorLoopStep = 0;
   }
 
   setVolume(v) {
@@ -19,6 +21,7 @@ class SoundEngine {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
+      this.stopMajorChoiceLoop();
     }
   }
 
@@ -710,6 +713,103 @@ class SoundEngine {
       osc.start(now + idx * 0.06);
       osc.stop(now + 2.2);
     });
+  }
+
+  // Continuous tense atmospheric melody while the player is facing a Major Choice
+  startMajorChoiceLoop() {
+    if (this._majorLoopTimer) return;
+    this.playMajorChoiceAppear();
+    this._majorLoopStep = 0;
+
+    // Haunting minor atmospheric pattern (D minor / Fmaj7 / Bb / A tension)
+    const melody = [
+      293.66, 349.23, 440.0, 523.25,
+      440.0, 349.23, 329.63, 440.0,
+      233.08, 349.23, 440.0, 587.33,
+      523.25, 440.0, 329.63, 277.18,
+    ];
+    const bass = [73.42, 73.42, 87.31, 87.31, 58.27, 58.27, 55.0, 55.0];
+
+    const tick = () => {
+      if (!this._majorLoopTimer) return;
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const vol = this.volume || 0.8;
+      const step = this._majorLoopStep;
+      this._majorLoopStep += 1;
+
+      // 1) Delicate echoing pluck note
+      const noteFreq = melody[step % melody.length];
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = step % 4 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(noteFreq, now);
+      // Occasional subtle detuned micro-glitch bend
+      if (step % 7 === 5) {
+        osc.frequency.linearRampToValueAtTime(noteFreq * 0.985, now + 0.09);
+        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.18);
+      }
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(1450, now);
+      lpf.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.055 * vol, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.65);
+
+      // 2) Subtle tense low heartbeat pulse every 2 steps
+      if (step % 2 === 0) {
+        const bFreq = bass[Math.floor(step / 2) % bass.length];
+        const bOsc = ctx.createOscillator();
+        const bG = ctx.createGain();
+        bOsc.type = 'sine';
+        bOsc.frequency.setValueAtTime(bFreq, now);
+        bG.gain.setValueAtTime(0.0001, now);
+        bG.gain.linearRampToValueAtTime(0.085 * vol, now + 0.04);
+        bG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        bOsc.connect(bG);
+        bG.connect(ctx.destination);
+        bOsc.start(now);
+        bOsc.stop(now + 0.75);
+      }
+
+      // 3) Occasional tiny static glitch sparkle
+      if (step % 6 === 4) {
+        const len = Math.floor(ctx.sampleRate * 0.045);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const ns = ctx.createBufferSource();
+        ns.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2800 + Math.random() * 1400;
+        bp.Q.value = 4;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.03 * vol, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(ctx.destination);
+        ns.start(now);
+      }
+    };
+
+    this._majorLoopTimer = setInterval(tick, 440);
+    setTimeout(tick, 320);
+  }
+
+  stopMajorChoiceLoop() {
+    if (this._majorLoopTimer) {
+      clearInterval(this._majorLoopTimer);
+      this._majorLoopTimer = null;
+    }
   }
 
   // Resonant haunting swell when a choice triggers a "This action will have consequences" banner
