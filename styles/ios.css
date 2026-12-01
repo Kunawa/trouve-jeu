@@ -4047,3 +4047,191 @@ html, body {
 .iphone-screen {
   transition: filter 0.08s linear;
 }
+
+/* ==================== LIVE INTERACTIVE CALL & 5-SECOND CHOICES ==================== */
+.call-screen.live-dialogue {
+  padding-top: 56px;
+  padding-bottom: 26px;
+  gap: 12px;
+}
+.call-screen.live-dialogue .call-avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 25px;
+  margin-bottom: 6px;
+  transition: width 0.25s ease, height 0.25s ease;
+}
+.call-screen.live-dialogue .call-name {
+  font-size: 22px;
+}
+.call-screen.live-dialogue .call-status {
+  font-size: 13.5px;
+  margin-top: 2px;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+.call-screen.live-dialogue .call-grid {
+  display: none;
+}
+
+.call-live-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  animation: fadeIn 0.28s ease;
+}
+
+.call-speech-card {
+  border-radius: 22px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.call-speech-card.player-turn {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.call-speech-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.call-speech-speaker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.call-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.call-wave span {
+  width: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: #4ade80;
+  transition: height 0.15s ease;
+}
+.call-wave.speaking span {
+  animation: callWavePulse 0.75s ease-in-out infinite;
+}
+.call-wave.speaking span:nth-child(2) { animation-delay: 0.12s; }
+.call-wave.speaking span:nth-child(3) { animation-delay: 0.24s; }
+.call-wave.speaking span:nth-child(4) { animation-delay: 0.36s; }
+.call-wave.speaking span:nth-child(5) { animation-delay: 0.48s; }
+@keyframes callWavePulse {
+  0%, 100% { height: 4px; opacity: 0.55; }
+  50% { height: 16px; opacity: 1; }
+}
+
+.call-speech-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: #fff;
+  font-weight: 500;
+}
+
+.call-choices-panel {
+  border-radius: 22px;
+  padding: 13px 13px 14px;
+  background: rgba(15, 20, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  animation: callChoiceSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes callChoiceSlideUp {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.call-choices-panel.is-closing {
+  animation: callChoiceSlideDown 0.18s ease forwards;
+}
+@keyframes callChoiceSlideDown {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+
+.call-timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.call-timer-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+.call-timer-sec {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+.call-timer-sec.warn { color: #fbbf24; }
+.call-timer-sec.urgent { color: #ff453a; animation: urgentPulse 0.45s ease-in-out infinite alternate; }
+@keyframes urgentPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+.call-timer-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+.call-timer-bar {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 0.06s linear, background 0.2s ease;
+}
+.call-timer-bar.warn {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+.call-timer-bar.urgent {
+  background: linear-gradient(90deg, #ef4444, #ff453a);
+}
+
+.call-choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.call-choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.call-choice-btn:active {
+  transform: scale(0.97);
+  background: rgba(56, 189, 248, 0.32);
+  border-color: rgba(125, 211, 252, 0.7);
+}

@@ -429,7 +429,31 @@
             <p id="call-voicemail-text"></p>
           </div>
 
-          <div class="call-controls">
+          <!-- Interactive Live Call Dialogue & 5-Second Timed Choices -->
+          <div class="call-live-wrap hidden" id="call-live-wrap">
+            <div class="call-speech-card liquid-glass" id="call-speech-card">
+              <div class="call-speech-head">
+                <div class="call-wave" id="call-wave">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span class="call-speech-speaker" id="call-speech-speaker">EN LIGNE</span>
+              </div>
+              <p class="call-speech-text" id="call-speech-text"></p>
+            </div>
+
+            <div class="call-choices-panel liquid-glass hidden" id="call-choices-panel">
+              <div class="call-timer-head">
+                <span class="call-timer-label">Réponds avant la fin</span>
+                <span class="call-timer-sec" id="call-timer-sec">5.0 s</span>
+              </div>
+              <div class="call-timer-track">
+                <div class="call-timer-bar" id="call-timer-bar" style="width:100%;"></div>
+              </div>
+              <div class="call-choices-list" id="call-choices-list"></div>
+            </div>
+          </div>
+
+          <div class="call-controls" id="call-controls">
             <div class="call-grid">
               <button type="button" class="call-action-btn" id="call-mute-btn">
                 <span class="ca-circle liquid-glass">

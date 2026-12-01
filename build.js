@@ -120,6 +120,28 @@ try {
   console.warn('Warning: could not parse config/codes.json:', err.message);
 }
 
+// Scan JSON scenario files in scenario/messages/ and scenario/appels/ (ignores files starting with _ or .)
+function scanJsonDir(relDir) {
+  const full = path.join(root, relDir);
+  if (!fs.existsSync(full)) return [];
+  const items = [];
+  for (const f of fs.readdirSync(full).sort()) {
+    if (f.startsWith('.') || f.startsWith('_') || !f.toLowerCase().endsWith('.json')) continue;
+    const p = path.join(full, f);
+    try {
+      const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+      parsed._fileKey = path.basename(f, path.extname(f));
+      items.push(parsed);
+    } catch (err) {
+      console.warn(`⚠️ Erreur JSON dans ${relDir}/${f} : ${err.message}`);
+    }
+  }
+  return items;
+}
+
+const customMessageScenarios = scanJsonDir('scenario/messages');
+const customCallScenarios = scanJsonDir('scenario/appels');
+
 const mediaManifest = {
   photos: scanDir('media/photos', [...IMG_EXTS, ...VID_EXTS]),
   enregistrements: scanDir('media/enregistrements', AUD_EXTS),
@@ -130,6 +152,10 @@ const mediaManifest = {
   wallpapers: customWallpapers,
   potatoVoices: customPotatoVoices,
   config: userConfig,
+  scenarios: {
+    messages: customMessageScenarios,
+    appels: customCallScenarios,
+  },
 };
 
 fs.writeFileSync(
@@ -169,5 +195,5 @@ fs.copyFileSync(path.join(root, 'styles', 'ios.css'), path.join(out, 'styles', '
 copyDirRecursive(path.join(root, 'media'), path.join(out, 'media'));
 
 console.log(
-  `Built app.js + synced site-web/ (media: ${mediaManifest.photos.length} photos/videos, ${Object.keys(customIcons).length} custom icons, ${mediaManifest.enregistrements.length} enreg., ${mediaManifest.boiteVocale.length} vocal, ${mediaManifest.musique.length} musique).`
+  `Built app.js + synced site-web/ (media: ${mediaManifest.photos.length} photos/videos, ${Object.keys(customIcons).length} icons, ${Object.keys(customAppels).length} appels audio | scenarios: ${customMessageScenarios.length} messages, ${customCallScenarios.length} appels).`
 );

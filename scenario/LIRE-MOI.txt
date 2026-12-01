@@ -1,0 +1,51 @@
+GUIDE DU DOSSIER SCÉNARIO — ÉCRIRE TES DISCUSSIONS & APPELS TOI-MÊME
+====================================================================
+
+Tu peux créer et modifier tes propres discussions Messages ET tes appels
+téléphoniques interactifs (avec chrono de 5 secondes) tout seul, sans coder !
+
+--------------------------------------------------------------------
+1. CRÉER OU MODIFIER UNE DISCUSSION DANS "MESSAGES"
+--------------------------------------------------------------------
+Dossier : `scenario/messages/`
+
+- Duplique le fichier `_MODELE_DISCUSSION.json`
+- Renomme la copie SANS le `_` au début (par exemple : `sarah.json` ou `leo.json`)
+  (Note : les fichiers qui commencent par `_` sont des modèles ignorés par le jeu.)
+- Ouvre ton fichier avec TextEdit (ou VS Code) et modifie :
+  * "id" : identifiant unique (si tu mets "leo", "maman", "clara" ou "k", ça remplace
+    leur discussion ; si tu mets un nouveau nom comme "sarah", ça crée une nouvelle discussion !)
+  * "messagesInitiaux" : les messages déjà présents avant que le joueur arrive
+    ("qui": "autre" = bulle grise de l'autre personne, "qui": "moi" = bulle bleue)
+  * "etapeDepart" : le nom de la première étape de choix (ex: "debut")
+  * "etapes" : chaque étape contient la liste des choix que le joueur peut cliquer,
+    les "reponses" que l'autre personne renvoie ensuite (avec délai réaliste),
+    et "suivant" pour enchaîner vers l'étape suivante (ou null pour terminer).
+
+--------------------------------------------------------------------
+2. CRÉER UN APPEL TÉLÉPHONIQUE INTERACTIF (CHOIX EN 5 SECONDES)
+--------------------------------------------------------------------
+Dossier : `scenario/appels/`
+
+Regarde l'exemple déjà fonctionnel dans `scenario/appels/leo.json` !
+Quand le joueur appelle ce contact (ou compose son "numero" au clavier) :
+  1. Le téléphone sonne puis la personne décroche.
+  2. Elle parle : son texte s'affiche en direct, ET si tu indiques un fichier
+     dans "audio" (ex: "leo_1.mp3" placé dans `media/appels/`), sa vraie voix se joue !
+     (Si tu laisses "audio": "", ça marche déjà tout seul avec "dureeSecondes".)
+  3. Dès qu'elle finit de parler, les "choix" apparaissent devant le joueur avec
+     un compte à rebours de 5 secondes ("tempsReponse": 5).
+  4. Le joueur clique -> la personne réagit selon "suivant".
+  5. Si le joueur ne répond pas à temps -> ça part automatiquement sur "siTempsEcoule" !
+  6. Pour terminer l'appel sur une réplique, mets "fin": true.
+
+Tu peux ajouter autant d'étapes que tu veux, et même créer de nouveaux contacts :
+ils apparaîtront automatiquement dans Téléphone > Contacts !
+
+--------------------------------------------------------------------
+3. APPLIQUER TES MODIFICATIONS SUR TON SAMSUNG (EN 1 CLIC)
+--------------------------------------------------------------------
+Une fois tes fichiers enregistrés, double-clique simplement sur :
+  `Mettre_a_jour_le_jeu.command`
+à la racine du dossier "My Phone". Ça compile tes discussions/appels et envoie
+la mise à jour automatiquement sur ton Samsung !

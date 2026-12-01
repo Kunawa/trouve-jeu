@@ -1012,3 +1012,86 @@ export const CLUE_CATALOG = {
   'clue-kefa-dm-k': "DM Kefa de @k_ombre77 : il surveillait les posts de Lucas depuis mardi !",
   'clue-map-parking': "Dernière position GPS confirmée au Parking Souterrain Est",
 };
+
+// ===== AUTO-LOADER POUR LE DOSSIER /scenario (Discussions Messages & Appels Interactifs) =====
+(function applyCustomScenarios() {
+  if (typeof USER_MEDIA === 'undefined' || !USER_MEDIA.scenarios) return;
+
+  // 1) Discussions personnalisées dans scenario/messages/*.json
+  const customMsgs = USER_MEDIA.scenarios.messages || [];
+  if (_cfg.remplacerDiscussionsParDefaut && customMsgs.length > 0) {
+    INITIAL_CONVERSATIONS.length = 0;
+  }
+
+  customMsgs.forEach((sc, idx) => {
+    const convId = String(sc.id || sc._fileKey || `perso_${idx}`);
+    const stagePrefix = `sc_${convId}_`;
+
+    if (sc.etapes && typeof sc.etapes === 'object') {
+      Object.entries(sc.etapes).forEach(([stageName, choices]) => {
+        if (!Array.isArray(choices)) return;
+        DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
+          id: ch.id || `${stagePrefix}${stageName}_${ci}`,
+          text: ch.texte || ch.text || '...',
+          readDelay: Number(ch.delaiLecture) > 0 ? Number(ch.delaiLecture) : 2400,
+          replies: (ch.reponses || ch.replies || []).map((r) => ({
+            pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
+            typingMs: Number(r.tempsEcriture || r.typingMs) || 2000,
+            text: typeof r === 'string' ? r : r.texte || r.text || '',
+          })),
+          nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
+          clueId: ch.indice || null,
+          choiceTag: ch.tagChoix || null,
+        }));
+      });
+    }
+
+    const startStage = sc.etapeDepart ? stagePrefix + sc.etapeDepart : null;
+    const convObj = {
+      id: convId,
+      name: sc.nom || convId,
+      avatarText: sc.avatarLettre || String(sc.nom || '?').charAt(0).toUpperCase(),
+      avatarColor: sc.avatarCouleur || 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+      unread: Number(sc.nonLus) || 0,
+      timeLabel: sc.heure || 'Maintenant',
+      isSms: Boolean(sc.estSms),
+      messages: (sc.messagesInitiaux || []).map((m, mi) => ({
+        id: `${convId}_m${mi}`,
+        from: m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
+        text: m.texte || m.text || '',
+        time: m.heure || m.time || '',
+      })),
+      choiceStage: startStage,
+    };
+
+    const existingIdx = INITIAL_CONVERSATIONS.findIndex((c) => c.id === convId);
+    if (existingIdx >= 0) {
+      INITIAL_CONVERSATIONS[existingIdx] = convObj;
+    } else {
+      INITIAL_CONVERSATIONS.unshift(convObj);
+    }
+  });
+
+  // 2) Nouveaux contacts créés dans scenario/appels/*.json (ajoutés automatiquement à Contacts !)
+  const customCalls = USER_MEDIA.scenarios.appels || [];
+  customCalls.forEach((sc, idx) => {
+    const cid = String(sc.contactId || sc.id || sc._fileKey || `appel_${idx}`);
+    const exists = CONTACTS.some((c) => c.id === cid);
+    if (!exists) {
+      CONTACTS.push({
+        id: cid,
+        name: sc.nom || cid,
+        relation: sc.relation || 'Contact',
+        phone: sc.numero || '06 00 00 00 00',
+        email: sc.email || '',
+        note: sc.note || '',
+        avatarText: sc.avatarLettre || String(sc.nom || '?').charAt(0).toUpperCase(),
+        avatarColor: sc.avatarCouleur || 'linear-gradient(135deg, #22c55e, #16a34a)',
+        favorite: Boolean(sc.favori),
+        emergency: false,
+        answerBehavior: 'interactive',
+        voicemailTranscript: '',
+      });
+    }
+  });
+})();

@@ -1,0 +1,50 @@
+{
+  "contactId": "mon_contact",
+  "nom": "Prénom du contact",
+  "numero": "06 12 34 56 78",
+  "relation": "Ami / Suspect / Inconnu",
+  "avatarLettre": "P",
+  "avatarCouleur": "linear-gradient(135deg, #0ea5e9, #6366f1)",
+  "sonneriesMs": 2600,
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": {
+      "texte": "Allô ? Qui est à l'appareil ?",
+      "audio": "",
+      "dureeSecondes": 2.8,
+      "tempsReponse": 5,
+      "choix": [
+        {
+          "texte": "C'est moi, j'ai besoin de te parler !",
+          "suivant": "reponse_a"
+        },
+        {
+          "texte": "Ne raccroche pas, j'ai trouvé ce téléphone.",
+          "suivant": "reponse_b"
+        }
+      ],
+      "siTempsEcoule": "silence"
+    },
+    "reponse_a": {
+      "texte": "Ok je t'écoute, qu'est-ce qui se passe ?",
+      "audio": "",
+      "dureeSecondes": 2.6,
+      "fin": true,
+      "messageFin": "Appel terminé"
+    },
+    "reponse_b": {
+      "texte": "Quoi ?! Attends, comment tu l'as eu ?!",
+      "audio": "",
+      "dureeSecondes": 2.8,
+      "fin": true,
+      "messageFin": "L'interlocuteur a raccroché"
+    },
+    "silence": {
+      "texte": "Allô ? Il y a quelqu'un ? Bon, je raccroche...",
+      "audio": "",
+      "dureeSecondes": 2.8,
+      "fin": true,
+      "messageFin": "L'interlocuteur a raccroché (temps écoulé)"
+    }
+  }
+}

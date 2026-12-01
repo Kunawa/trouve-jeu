@@ -301,6 +301,15 @@ const els = {
   callStatus: $('call-status'),
   callVoicemailBox: $('call-voicemail-box'),
   callVoicemailText: $('call-voicemail-text'),
+  callLiveWrap: $('call-live-wrap'),
+  callSpeechCard: $('call-speech-card'),
+  callWave: $('call-wave'),
+  callSpeechSpeaker: $('call-speech-speaker'),
+  callSpeechText: $('call-speech-text'),
+  callChoicesPanel: $('call-choices-panel'),
+  callTimerSec: $('call-timer-sec'),
+  callTimerBar: $('call-timer-bar'),
+  callChoicesList: $('call-choices-list'),
   callHangupBtn: $('call-hangup-btn'),
   callRetryBtn: $('call-retry-btn'),
   callMuteBtn: $('call-mute-btn'),
@@ -1303,37 +1312,272 @@ function closeEmergencySheet() {
 }
 
 let callDurationInterval = null;
+let callNodeTimeout = null;
+let callChoiceInterval = null;
+let activeCallToken = 0;
+
+function normCallKey(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
 
 function findCustomCallAudio(contact) {
   const appels = (USER_MEDIA && USER_MEDIA.appels) || {};
-  const norm = (s) =>
-    String(s || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '');
   const digits = String(contact.phone || '').replace(/\D/g, '');
-  const candidates = [
-    norm(contact.id),
-    norm(contact.name),
-    digits,
-  ].filter(Boolean);
+  const candidates = [normCallKey(contact.id), normCallKey(contact.name), digits].filter(Boolean);
   for (const key of candidates) {
     if (appels[key]) return appels[key];
   }
   return null;
 }
 
-function startCall(contact) {
+function findCallScenario(contact) {
+  const list = (USER_MEDIA && USER_MEDIA.scenarios && USER_MEDIA.scenarios.appels) || [];
+  const digits = String(contact.phone || '').replace(/\D/g, '');
+  const idKey = normCallKey(contact.id);
+  const nameKey = normCallKey(contact.name);
+  return (
+    list.find((sc) => {
+      const scId = normCallKey(sc.contactId || sc.id || sc._fileKey);
+      const scName = normCallKey(sc.nom);
+      const scNum = String(sc.numero || '').replace(/\D/g, '');
+      return (
+        (idKey && scId === idKey) ||
+        (nameKey && scName && scName === nameKey) ||
+        (digits && scNum && scNum === digits)
+      );
+    }) || null
+  );
+}
+
+function resolveCallAudioSrc(audioRef) {
+  if (!audioRef) return null;
+  if (/^(\.\/|\/|https?:)/i.test(audioRef)) return audioRef;
+  const appels = (USER_MEDIA && USER_MEDIA.appels) || {};
+  const withoutExt = String(audioRef).replace(/\.[^.]+$/, '');
+  const norm = normCallKey(withoutExt);
+  if (appels[norm]) return appels[norm];
+  return `./media/appels/${encodeURIComponent(audioRef)}`;
+}
+
+function clearCallTimers() {
   clearTimeout(callTimeout);
+  clearTimeout(callNodeTimeout);
   clearInterval(callDurationInterval);
+  clearInterval(callChoiceInterval);
   callDurationInterval = null;
+  callChoiceInterval = null;
+  callNodeTimeout = null;
+}
+
+function startLiveCallTimer() {
+  clearInterval(callDurationInterval);
+  let secs = 0;
+  els.callStatus.textContent = '00:00';
+  callDurationInterval = setInterval(() => {
+    secs += 1;
+    const m = String(Math.floor(secs / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    els.callStatus.textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function runInteractiveCall(contact, scenario, token) {
+  const speakerLabel = (scenario.nom || contact.name || 'Interlocuteur').toUpperCase();
+  els.callScreen.classList.add('live-dialogue');
+  els.callLiveWrap.classList.remove('hidden');
+  els.callChoicesPanel.classList.add('hidden');
+  startLiveCallTimer();
+
+  const finishCall = (endLabel = "L'interlocuteur a raccroché") => {
+    if (token !== activeCallToken) return;
+    clearCallTimers();
+    sound.stopCustomAudio();
+    sound.playTap(0.7);
+    els.callWave.classList.remove('speaking');
+    els.callChoicesPanel.classList.add('hidden');
+    els.callStatus.textContent = endLabel;
+    els.callRetryBtn.classList.remove('hidden');
+  };
+
+  const showChoices = (node) => {
+    if (token !== activeCallToken) return;
+    const choices = Array.isArray(node.choix) ? node.choix : [];
+    if (!choices.length) {
+      if (node.suivant && node.suivant !== 'raccrocher') {
+        callNodeTimeout = setTimeout(() => playNode(node.suivant), 550);
+      } else {
+        finishCall(node.messageFin || "L'interlocuteur a raccroché");
+      }
+      return;
+    }
+
+    els.callWave.classList.remove('speaking');
+    els.callSpeechSpeaker.textContent = `${speakerLabel} ATTEND TA RÉPONSE…`;
+
+    const totalSec = Number(node.tempsReponse) > 0 ? Number(node.tempsReponse) : 5;
+    const totalMs = totalSec * 1000;
+    const startedAt = Date.now();
+    let lastWholeSec = Math.ceil(totalSec);
+
+    els.callChoicesList.innerHTML = choices
+      .map(
+        (ch, i) =>
+          `<button type="button" class="call-choice-btn" data-call-choice="${i}">${ch.texte || ch.text || '...'}</button>`
+      )
+      .join('');
+
+    els.callTimerSec.textContent = `${totalSec.toFixed(1)} s`;
+    els.callTimerSec.classList.remove('warn', 'urgent');
+    els.callTimerBar.style.width = '100%';
+    els.callTimerBar.classList.remove('warn', 'urgent');
+    els.callChoicesPanel.classList.remove('is-closing');
+    els.callChoicesPanel.classList.remove('hidden');
+
+    let picked = false;
+    const resolveChoice = (choice, timedOut = false) => {
+      if (picked || token !== activeCallToken) return;
+      picked = true;
+      clearInterval(callChoiceInterval);
+      callChoiceInterval = null;
+      hideAnimated(els.callChoicesPanel, 180);
+
+      if (timedOut) {
+        sound.playError();
+        els.callSpeechCard.classList.add('player-turn');
+        els.callSpeechSpeaker.textContent = 'SILENCE — TEMPS ÉCOULÉ';
+        els.callSpeechText.textContent = '… (tu n’as pas répondu à temps)';
+        const nextId = node.siTempsEcoule || null;
+        callNodeTimeout = setTimeout(() => {
+          if (token !== activeCallToken) return;
+          els.callSpeechCard.classList.remove('player-turn');
+          if (nextId && nextId !== 'raccrocher') playNode(nextId);
+          else finishCall("L'interlocuteur a raccroché");
+        }, 900);
+        return;
+      }
+
+      sound.playTap(1.1);
+      if (choice.indice) discoverClue(choice.indice);
+      if (choice.tagChoix) recordChoice(choice.tagChoix);
+
+      els.callSpeechCard.classList.add('player-turn');
+      els.callSpeechSpeaker.textContent = 'TOI';
+      els.callSpeechText.textContent = `« ${choice.texte || choice.text} »`;
+
+      const nextId = choice.suivant;
+      callNodeTimeout = setTimeout(() => {
+        if (token !== activeCallToken) return;
+        els.callSpeechCard.classList.remove('player-turn');
+        if (nextId && nextId !== 'raccrocher') playNode(nextId);
+        else finishCall('Appel terminé');
+      }, 950);
+    };
+
+    els.callChoicesList.querySelectorAll('[data-call-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.callChoice, 10);
+        resolveChoice(choices[idx], false);
+      });
+    });
+
+    callChoiceInterval = setInterval(() => {
+      if (token !== activeCallToken || picked) {
+        clearInterval(callChoiceInterval);
+        return;
+      }
+      const leftMs = Math.max(0, totalMs - (Date.now() - startedAt));
+      const leftSec = leftMs / 1000;
+      const pct = (leftMs / totalMs) * 100;
+      els.callTimerSec.textContent = `${leftSec.toFixed(1)} s`;
+      els.callTimerBar.style.width = `${pct.toFixed(1)}%`;
+
+      const isUrgent = leftSec <= 1.6;
+      const isWarn = !isUrgent && leftSec <= totalSec * 0.5;
+      els.callTimerSec.classList.toggle('warn', isWarn);
+      els.callTimerSec.classList.toggle('urgent', isUrgent);
+      els.callTimerBar.classList.toggle('warn', isWarn);
+      els.callTimerBar.classList.toggle('urgent', isUrgent);
+
+      const whole = Math.ceil(leftSec);
+      if (whole < lastWholeSec && whole > 0 && whole <= 3) {
+        lastWholeSec = whole;
+        sound.playTap(whole === 1 ? 1.45 : 1.15);
+      }
+      if (leftMs <= 0) {
+        resolveChoice(null, true);
+      }
+    }, 50);
+  };
+
+  const playNode = (nodeId) => {
+    if (token !== activeCallToken) return;
+    const node = scenario.etapes && scenario.etapes[nodeId];
+    if (!node) {
+      finishCall('Appel terminé');
+      return;
+    }
+
+    els.callChoicesPanel.classList.add('hidden');
+    els.callSpeechCard.classList.remove('player-turn');
+    els.callSpeechSpeaker.textContent = `${speakerLabel} PARLE…`;
+    els.callSpeechText.textContent = node.texte || '';
+    els.callWave.classList.add('speaking');
+    if (node.indice) discoverClue(node.indice);
+
+    const onSpeechDone = () => {
+      if (token !== activeCallToken) return;
+      if (node.fin) {
+        finishCall(node.messageFin || "L'interlocuteur a raccroché");
+      } else {
+        showChoices(node);
+      }
+    };
+
+    const audioSrc = resolveCallAudioSrc(node.audio);
+    if (audioSrc) {
+      let finished = false;
+      const doneOnce = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(callNodeTimeout);
+        onSpeechDone();
+      };
+      sound.playCustomAudio(audioSrc, doneOnce);
+      // Fallback safety timer in case audio is missing or blocked
+      const fallbackMs = Math.max(3000, (Number(node.dureeSecondes) || 6) * 1000 + 2000);
+      callNodeTimeout = setTimeout(() => {
+        if (!sound.customAudio || sound.customAudio.paused || sound.customAudio.readyState === 0) {
+          doneOnce();
+        }
+      }, fallbackMs);
+    } else {
+      const autoSec = Math.max(2.1, Math.min(5.5, String(node.texte || '').length * 0.042));
+      const waitMs = (Number(node.dureeSecondes) > 0 ? Number(node.dureeSecondes) : autoSec) * 1000;
+      callNodeTimeout = setTimeout(onSpeechDone, waitMs);
+    }
+  };
+
+  playNode(scenario.etapeDepart || 'debut');
+}
+
+function startCall(contact) {
+  activeCallToken += 1;
+  const token = activeCallToken;
+  clearCallTimers();
   sound.stopRingback();
   sound.stopMusic();
   sound.stopCustomAudio();
   state.musicPlaying = false;
   activeCallContact = contact;
 
+  els.callScreen.classList.remove('live-dialogue');
+  els.callLiveWrap.classList.add('hidden');
+  els.callChoicesPanel.classList.add('hidden');
+  els.callWave.classList.remove('speaking');
   els.callAvatar.style.background = contact.avatarColor || '#3a3a3c';
   els.callAvatar.innerHTML = contact.id === 'police' ? svgIcon('alert', 34) : (contact.avatarText || svgIcon('user', 34));
   els.callName.textContent = contact.name;
@@ -1346,34 +1590,43 @@ function startCall(contact) {
 
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const customAudioSrc = findCustomCallAudio(contact);
+  const callScenario = findCallScenario(contact);
+  const customAudioSrc = !callScenario ? findCustomCallAudio(contact) : null;
+
   state.callRecents.unshift({
     id: `call-${Date.now()}`,
     contactId: contact.id,
     name: contact.name,
-    sub: customAudioSrc ? 'Appel sortant' : 'Appel sortant • Aucune réponse',
+    sub: callScenario || customAudioSrc ? 'Appel sortant' : 'Appel sortant • Aucune réponse',
     time: t,
     type: 'outgoing',
     count: 1,
   });
+
+  if (callScenario) {
+    const ringMs = Number(callScenario.sonneriesMs) > 0 ? Number(callScenario.sonneriesMs) : 2800;
+    sound.startRingback((ringNum) => {
+      if (token !== activeCallToken) return;
+      els.callStatus.textContent = ringNum === 1 ? 'appel en cours…' : 'sonnerie…';
+    });
+    callTimeout = setTimeout(() => {
+      if (token !== activeCallToken) return;
+      sound.stopRingback();
+      runInteractiveCall(contact, callScenario, token);
+    }, ringMs);
+    return;
+  }
 
   if (customAudioSrc) {
     sound.startRingback((ringNum) => {
       els.callStatus.textContent = ringNum === 1 ? 'appel en cours…' : 'sonnerie…';
     });
     callTimeout = setTimeout(() => {
+      if (token !== activeCallToken) return;
       sound.stopRingback();
-      let secs = 0;
-      els.callStatus.textContent = '00:00';
-      callDurationInterval = setInterval(() => {
-        secs += 1;
-        const m = String(Math.floor(secs / 60)).padStart(2, '0');
-        const s = String(secs % 60).padStart(2, '0');
-        els.callStatus.textContent = `${m}:${s}`;
-      }, 1000);
+      startLiveCallTimer();
       sound.playCustomAudio(customAudioSrc, () => {
-        clearInterval(callDurationInterval);
-        callDurationInterval = null;
+        clearCallTimers();
         els.callStatus.textContent = 'Appel terminé';
         els.callRetryBtn.classList.remove('hidden');
       });
@@ -1386,6 +1639,7 @@ function startCall(contact) {
       els.callStatus.textContent = `sonnerie… (${ringNum})`;
     });
     callTimeout = setTimeout(() => {
+      if (token !== activeCallToken) return;
       sound.stopRingback();
       sound.playError();
       els.callStatus.textContent = 'Appel rejeté';
@@ -1401,6 +1655,7 @@ function startCall(contact) {
   });
 
   callTimeout = setTimeout(() => {
+    if (token !== activeCallToken) return;
     sound.stopRingback();
     sound.playVoicemailBeep();
     els.callStatus.textContent = 'Aucune réponse — Messagerie';
@@ -1413,13 +1668,17 @@ function startCall(contact) {
 }
 
 function endCall() {
-  clearTimeout(callTimeout);
-  clearInterval(callDurationInterval);
-  callDurationInterval = null;
+  activeCallToken += 1;
+  clearCallTimers();
   sound.stopRingback();
   sound.stopCustomAudio();
   sound.playTap(0.75);
-  hideAnimated(els.callScreen, 230);
+  els.callWave.classList.remove('speaking');
+  els.callChoicesPanel.classList.add('hidden');
+  hideAnimated(els.callScreen, 230, () => {
+    els.callScreen.classList.remove('live-dialogue');
+    els.callLiveWrap.classList.add('hidden');
+  });
   activeCallContact = null;
 }
 

@@ -1,0 +1,46 @@
+{
+  "id": "nouveau_contact",
+  "nom": "Prénom",
+  "avatarLettre": "P",
+  "avatarCouleur": "linear-gradient(135deg, #f97316, #ea580c)",
+  "nonLus": 1,
+  "heure": "23:45",
+  "estSms": false,
+  "messagesInitiaux": [
+    { "qui": "autre", "texte": "Salut ! T'es toujours dispo ce soir ?", "heure": "23:40" },
+    { "qui": "moi", "texte": "Oui normalement, pourquoi ?", "heure": "23:42" },
+    { "qui": "autre", "texte": "Il faut vraiment que je te dise un truc urgent...", "heure": "23:45" }
+  ],
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": [
+      {
+        "texte": "Je ne suis pas le propriétaire du téléphone.",
+        "delaiLecture": 2400,
+        "reponses": [
+          { "texte": "Attends quoi ?! Tu rigoles j'espère ??", "tempsEcriture": 2000 },
+          { "texte": "Ne touche à rien et dis-moi où tu l'as trouvé !", "pauseAvant": 900, "tempsEcriture": 2200 }
+        ],
+        "suivant": "suite_honnete"
+      },
+      {
+        "texte": "Dis-moi vite ce qu'il se passe.",
+        "delaiLecture": 2200,
+        "reponses": [
+          { "texte": "Quelqu'un nous suit depuis hier, reste prudent.", "tempsEcriture": 2300 }
+        ],
+        "suivant": null
+      }
+    ],
+    "suite_honnete": [
+      {
+        "texte": "Je l'ai trouvé par terre dans la rue.",
+        "delaiLecture": 2000,
+        "reponses": [
+          { "texte": "Ok garde-le sur toi, je te rappelle tout de suite !", "tempsEcriture": 2000 }
+        ],
+        "suivant": null
+      }
+    ]
+  }
+}
