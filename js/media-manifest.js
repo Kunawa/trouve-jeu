@@ -3,6 +3,7 @@ export const USER_MEDIA = {
   "photos": [],
   "enregistrements": [],
   "boiteVocale": [],
+  "appels": {},
   "musique": [],
   "icons": {},
   "wallpapers": {},

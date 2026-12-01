@@ -45,10 +45,56 @@ function copyDirRecursive(srcDir, dstDir) {
   }
 }
 
-// Scan custom icons map: e.g. media/icones/kefa.png -> customIcons["kefa"] = "./media/icones/kefa.png"
+function normalizeKey(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+// French & English aliases -> exact app IDs
+const ICON_ALIASES = {
+  photos: 'photos', photo: 'photos', galerie: 'photos',
+  notes: 'notes', note: 'notes',
+  voicememos: 'voicememos', dictaphone: 'voicememos', enregistrements: 'voicememos',
+  maps: 'maps', plans: 'maps', cartes: 'maps',
+  calendar: 'calendar', calendrier: 'calendar',
+  clock: 'clock', horloge: 'clock',
+  camera: 'camera', appareilphoto: 'camera', photoappareil: 'camera',
+  weather: 'weather', meteo: 'weather',
+  calculator: 'calculator', calculatrice: 'calculator', calculette: 'calculator',
+  bank: 'bank', banque: 'bank', neobanque: 'bank',
+  kefa: 'kefa', twitter: 'kefa',
+  amazoof: 'amazoof', amazon: 'amazoof', boutique: 'amazoof',
+  appstore: 'appstore', poirestore: 'appstore', store: 'appstore',
+  flappypatate: 'flappypatate', flappy: 'flappypatate',
+  patatebocal: 'patatebocal', patate: 'patatebocal', bocal: 'patatebocal',
+  stickgrappin: 'stickgrappin', stickman: 'stickgrappin', grappin: 'stickgrappin',
+  groinsaut: 'groinsaut', cochon: 'groinsaut', doodle: 'groinsaut',
+  settings: 'settings', reglages: 'settings', parametres: 'settings',
+  phone: 'phone', telephone: 'phone', appels: 'phone',
+  messages: 'messages', sms: 'messages', message: 'messages',
+  safari: 'safari', surfari: 'safari', navigateur: 'safari', internet: 'safari',
+  music: 'music', musique: 'music',
+};
+
+// Scan custom icons map: e.g. media/icones/kefa.png or telephone.png -> customIcons["phone"]
 const customIconsList = scanDir('media/icones', IMG_EXTS);
 const customIcons = {};
-customIconsList.forEach((it) => { customIcons[it.key] = it.src; });
+customIconsList.forEach((it) => {
+  const norm = normalizeKey(it.key);
+  const mapped = ICON_ALIASES[norm] || it.key;
+  customIcons[mapped] = it.src;
+});
+
+// Scan custom live phone call audio: media/appels/maman.mp3, leo.m4a, 0642881904.mp3, etc.
+const appelsList = scanDir('media/appels', AUD_EXTS);
+const customAppels = {};
+appelsList.forEach((it) => {
+  const norm = normalizeKey(it.key);
+  if (norm) customAppels[norm] = it.src;
+});
 
 // Scan custom wallpapers: media/fonds-ecran/verrouille.* and accueil.*
 const wpList = scanDir('media/fonds-ecran', IMG_EXTS);
@@ -78,6 +124,7 @@ const mediaManifest = {
   photos: scanDir('media/photos', [...IMG_EXTS, ...VID_EXTS]),
   enregistrements: scanDir('media/enregistrements', AUD_EXTS),
   boiteVocale: scanDir('media/boite-vocale', AUD_EXTS),
+  appels: customAppels,
   musique: scanDir('media/musique', AUD_EXTS),
   icons: customIcons,
   wallpapers: customWallpapers,

@@ -12,24 +12,55 @@ GUIDE POUR MODIFIER TON JEU MANUELLEMENT (SANS CODER)
    -> Glisse tes images (.jpg, .png, .webp) ET tes vidéos (.mp4, .mov, .webm)
       dans le dossier `media/photos/`. Elles apparaîtront directement dans l'app Photos !
 
-3. REMPLACER LES ICÔNES DES APPLICATIONS PAR TES PROPRES ARTS
-   -> Glisse une image carrée (.png, .jpg, .webp) dans `media/icones/` en la nommant exactement :
-      photos.png, notes.png, voicememos.png, maps.png, calendar.png, clock.png,
-      camera.png, weather.png, calculator.png, bank.png, kefa.png, amazoof.png,
-      appstore.png, flappypatate.png, patatebocal.png, stickgrappin.png, groinsaut.png,
-      settings.png, phone.png, messages.png, safari.png, music.png
+3. ATTRIBUER UNE IMAGE D'ICÔNE À UNE APPLICATION
+   -> Glisse ton image (.png, .jpg ou .webp) dans `media/icones/` et renomme-la
+      avec le nom de l'application (en français OU en anglais, les deux fonctionnent !) :
+      - Téléphone     : `telephone.png`   (ou `phone.png`)
+      - Messages      : `messages.png`
+      - Surfari       : `surfari.png`     (ou `safari.png`)
+      - Musique       : `musique.png`     (ou `music.png`)
+      - Photos        : `photos.png`
+      - Notes         : `notes.png`
+      - Dictaphone    : `dictaphone.png`  (ou `voicememos.png`)
+      - Plans         : `plans.png`       (ou `maps.png`)
+      - Calendrier    : `calendrier.png`  (ou `calendar.png`)
+      - Horloge       : `horloge.png`     (ou `clock.png`)
+      - Appareil photo: `camera.png`      (ou `appareilphoto.png`)
+      - Météo         : `meteo.png`       (ou `weather.png`)
+      - Calculette    : `calculatrice.png`(ou `calculator.png`)
+      - NéoBanque     : `banque.png`      (ou `neobanque.png` / `bank.png`)
+      - Kefa          : `kefa.png`
+      - Amazoof       : `amazoof.png`
+      - PoireStore    : `poirestore.png`  (ou `appstore.png`)
+      - Réglages      : `reglages.png`    (ou `settings.png`)
+      - Flappy Patate : `flappypatate.png`(ou `flappy.png`)
+      - Patate Bocal  : `patatebocal.png` (ou `patate.png`)
+      - Stick-Grappin : `stickgrappin.png`(ou `stickman.png`)
+      - Groin-Saut    : `groinsaut.png`   (ou `cochon.png`)
 
-4. REMPLACER LES FONDS D'ÉCRAN
+4. ATTRIBUER UN FICHIER AUDIO À UN APPEL TÉLÉPHONIQUE OU UNE BOÎTE VOCALE
+   -> Deux dossiers différents selon ce que tu veux :
+      A) `media/appels/` = Le son joué EN DIRECT quand on appelle un contact ou un numéro !
+         Nomme ton audio (.mp3, .m4a, .wav) avec le prénom du contact ou son numéro :
+         - `maman.mp3`       -> se joue quand le joueur appelle Maman ❤️ (même en Appel d'urgence)
+         - `leo.mp3`         -> se joue quand le joueur appelle Léo
+         - `clara.mp3`       -> se joue quand le joueur appelle Clara
+         - `k.mp3`           -> se joue quand le joueur appelle le numéro inconnu (K.)
+         - `0612345678.mp3`  -> se joue quand le joueur compose ce numéro sur le clavier !
+      B) `media/boite-vocale/` = Les messages déjà présents dans Téléphone > Messagerie.
+         Glisse simplement tes fichiers (.mp3, .m4a, .wav) dedans : le nom du fichier
+         devient automatiquement le titre / expéditeur dans la boîte vocale !
+
+5. REMPLACER LES FONDS D'ÉCRAN
    -> Glisse dans `media/fonds-ecran/` :
       - `verrouille.jpg` (ou .png) -> fond de l'écran verrouillé
       - `accueil.jpg` (ou .png)    -> fond de l'écran d'accueil
 
-5. AJOUTER TES PROPRES SONS & MUSIQUES
-   -> `media/enregistrements/` : tes audios (.mp3, .m4a, .wav) pour le Dictaphone
-   -> `media/boite-vocale/`    : tes audios pour Téléphone > Messagerie
+6. AUTRES DOSSIERS AUDIO
+   -> `media/enregistrements/` : tes audios (.mp3, .m4a, .wav) pour l'app Dictaphone
    -> `media/musique/`         : tes musiques pour l'app Musique
    -> `media/voix-patates/`    : `patate_0.m4a` à `patate_7.m4a` (ou .mp3) pour Patate Bocal
 
-6. METTRE À JOUR TON SAMSUNG EN 1 CLIC
+7. METTRE À JOUR TON SAMSUNG EN 1 CLIC
    -> Double-clique sur le fichier `Mettre_a_jour_le_jeu.command` à la racine du dossier !
-      Il recompile automatiquement tes ajouts et les envoie sur ton Samsung via GitHub.
+      Il détecte tous tes nouveaux fichiers et envoie la mise à jour sur ton Samsung via GitHub.

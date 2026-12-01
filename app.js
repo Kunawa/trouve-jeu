@@ -79,6 +79,7 @@ const USER_MEDIA = {
   "photos": [],
   "enregistrements": [],
   "boiteVocale": [],
+  "appels": {},
   "musique": [],
   "icons": {},
   "wallpapers": {},
@@ -7415,38 +7416,47 @@ function renderNotifCenter() {
     )
     .join('');
 
-  // Horizontal swipe dismisses individual card; vertical swipe UP bubbles cleanly to close Notification Center!
+  // Horizontal swipe dismisses individual card; vertical swipe UP closes Notification Center!
   els.ncList.querySelectorAll('.nc-item').forEach((card) => {
     let sx = null;
     let sy = null;
     let dx = 0;
     let dy = 0;
+    let maxDist = 0;
+    let horiz = false;
 
     card.addEventListener('pointerdown', (e) => {
       sx = e.clientX;
       sy = e.clientY;
       dx = 0;
       dy = 0;
+      maxDist = 0;
+      horiz = false;
       card.style.transition = 'none';
     });
     card.addEventListener('pointermove', (e) => {
       if (sx === null) return;
       dx = e.clientX - sx;
       dy = e.clientY - sy;
-      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) {
+      maxDist = Math.max(maxDist, Math.hypot(dx, dy));
+      if (!horiz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        horiz = true;
+      }
+      if (horiz) {
         card.style.transform = `translateX(${dx}px)`;
         card.style.opacity = String(Math.max(0.15, 1 - Math.abs(dx) / 180));
       }
     });
-    const endCard = () => {
+    const endCard = (e) => {
       if (sx === null) return;
       card.style.transition = '';
       const id = card.dataset.ncId;
-      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy)) {
+      const isCancel = e && e.type === 'pointercancel';
+      if (!isCancel && horiz && Math.abs(dx) > 75) {
         sound.playTap(0.9);
         state.notifications = state.notifications.filter((x) => x.id !== id);
         renderNotifCenter();
-      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      } else if (!isCancel && !horiz && maxDist < 10) {
         const notif = state.notifications.find((x) => x.id === id);
         state.notifications = state.notifications.filter((x) => x.id !== id);
         closeNotifCenter();
@@ -7466,6 +7476,7 @@ function renderNotifCenter() {
       }
       sx = null;
       sy = null;
+      horiz = false;
     };
     card.addEventListener('pointerup', endCard);
     card.addEventListener('pointercancel', endCard);
@@ -7536,67 +7547,88 @@ function initShadesGestures() {
   });
   els.iphoneScreen.addEventListener('pointerup', () => { safeStartY = null; });
 
+  // Helper: rock-solid swipe-UP-to-close on both Touch (non-passive preventDefault!) and Mouse
+  function attachSwipeUpClose(panelEl, ignoreSelector, onClose) {
+    let startY = null;
+    let startX = null;
+    let startTs = 0;
+    let dy = 0;
+    let swipingUp = false;
+    let usingTouch = false;
+
+    const onStart = (x, y, target, isTouch) => {
+      if (ignoreSelector && target && target.closest(ignoreSelector)) return;
+      startX = x;
+      startY = y;
+      startTs = Date.now();
+      dy = 0;
+      swipingUp = false;
+      usingTouch = isTouch;
+      panelEl.style.transition = 'none';
+    };
+
+    const onMove = (x, y, ev) => {
+      if (startY === null) return;
+      const curDy = y - startY;
+      const curDx = Math.abs(x - startX);
+      if (curDy < -12 && Math.abs(curDy) > curDx * 1.1) {
+        swipingUp = true;
+        dy = curDy;
+        if (ev && ev.cancelable) ev.preventDefault();
+        panelEl.style.transform = `translateY(${curDy}px)`;
+      } else if (swipingUp && curDy < 0) {
+        dy = curDy;
+        if (ev && ev.cancelable) ev.preventDefault();
+        panelEl.style.transform = `translateY(${curDy}px)`;
+      }
+    };
+
+    const onEnd = () => {
+      if (startY === null) return;
+      const elapsed = Math.max(1, Date.now() - startTs);
+      const velocity = dy / elapsed;
+      panelEl.style.transition = '';
+      if (swipingUp && (dy < -42 || velocity < -0.35)) {
+        onClose();
+      } else {
+        panelEl.style.transform = '';
+      }
+      startY = null;
+      startX = null;
+      dy = 0;
+      swipingUp = false;
+    };
+
+    panelEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      onStart(e.touches[0].clientX, e.touches[0].clientY, e.target, true);
+    }, { passive: true });
+    panelEl.addEventListener('touchmove', (e) => {
+      if (!usingTouch || e.touches.length !== 1) return;
+      onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    panelEl.addEventListener('touchend', () => { if (usingTouch) onEnd(); });
+    panelEl.addEventListener('touchcancel', () => { if (usingTouch) onEnd(); });
+
+    panelEl.addEventListener('mousedown', (e) => {
+      if (usingTouch) return;
+      onStart(e.clientX, e.clientY, e.target, false);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (usingTouch || startY === null) return;
+      onMove(e.clientX, e.clientY, null);
+    });
+    window.addEventListener('mouseup', () => {
+      if (usingTouch || startY === null) return;
+      onEnd();
+    });
+  }
+
   // 4) Swipe UP anywhere on Notification Center to close cleanly!
-  let ncStartY = null;
-  let ncStartX = null;
-  let ncDy = 0;
-  els.notifCenter.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#nc-clear-btn')) return;
-    ncStartY = e.clientY;
-    ncStartX = e.clientX;
-    ncDy = 0;
-    els.notifCenter.style.transition = 'none';
-  });
-  els.notifCenter.addEventListener('pointermove', (e) => {
-    if (ncStartY === null) return;
-    const dy = e.clientY - ncStartY;
-    const dx = Math.abs(e.clientX - ncStartX);
-    if (dy < -16 && Math.abs(dy) > dx * 1.2) {
-      ncDy = dy;
-      els.notifCenter.style.transform = `translateY(${dy}px)`;
-    }
-  });
-  const endNcSwipe = () => {
-    if (ncStartY === null) return;
-    els.notifCenter.style.transition = '';
-    if (ncDy < -55) {
-      closeNotifCenter();
-    } else {
-      els.notifCenter.style.transform = '';
-    }
-    ncStartY = null;
-    ncDy = 0;
-  };
-  els.notifCenter.addEventListener('pointerup', endNcSwipe);
-  els.notifCenter.addEventListener('pointercancel', endNcSwipe);
+  attachSwipeUpClose(els.notifCenter, '#nc-clear-btn', () => closeNotifCenter());
 
   // 5) Swipe UP anywhere on Control Center (outside vertical sliders) to close!
-  let ccStartY = null;
-  let ccDy = 0;
-  els.controlCenter.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.cc-vslider, button')) return;
-    ccStartY = e.clientY;
-    ccDy = 0;
-    els.controlCenter.style.transition = 'none';
-  });
-  els.controlCenter.addEventListener('pointermove', (e) => {
-    if (ccStartY === null) return;
-    const dy = e.clientY - ccStartY;
-    if (dy < -14) {
-      ccDy = dy;
-      els.controlCenter.style.transform = `translateY(${dy}px)`;
-    }
-  });
-  const endCcSwipe = () => {
-    if (ccStartY === null) return;
-    els.controlCenter.style.transition = '';
-    if (ccDy < -55) closeControlCenter();
-    else els.controlCenter.style.transform = '';
-    ccStartY = null;
-    ccDy = 0;
-  };
-  els.controlCenter.addEventListener('pointerup', endCcSwipe);
-  els.controlCenter.addEventListener('pointercancel', endCcSwipe);
+  attachSwipeUpClose(els.controlCenter, '.cc-vslider, button', () => closeControlCenter());
 
   els.ncCloseBtn.addEventListener('click', () => closeNotifCenter());
   els.ncClearBtn.addEventListener('click', () => {
@@ -7967,8 +7999,32 @@ function closeEmergencySheet() {
   hideAnimated(els.emergencySheet, 230);
 }
 
+let callDurationInterval = null;
+
+function findCustomCallAudio(contact) {
+  const appels = (USER_MEDIA && USER_MEDIA.appels) || {};
+  const norm = (s) =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+  const digits = String(contact.phone || '').replace(/\D/g, '');
+  const candidates = [
+    norm(contact.id),
+    norm(contact.name),
+    digits,
+  ].filter(Boolean);
+  for (const key of candidates) {
+    if (appels[key]) return appels[key];
+  }
+  return null;
+}
+
 function startCall(contact) {
   clearTimeout(callTimeout);
+  clearInterval(callDurationInterval);
+  callDurationInterval = null;
   sound.stopRingback();
   sound.stopMusic();
   sound.stopCustomAudio();
@@ -7987,15 +8043,40 @@ function startCall(contact) {
 
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const customAudioSrc = findCustomCallAudio(contact);
   state.callRecents.unshift({
     id: `call-${Date.now()}`,
     contactId: contact.id,
     name: contact.name,
-    sub: 'Appel sortant • Aucune réponse',
+    sub: customAudioSrc ? 'Appel sortant' : 'Appel sortant • Aucune réponse',
     time: t,
     type: 'outgoing',
     count: 1,
   });
+
+  if (customAudioSrc) {
+    sound.startRingback((ringNum) => {
+      els.callStatus.textContent = ringNum === 1 ? 'appel en cours…' : 'sonnerie…';
+    });
+    callTimeout = setTimeout(() => {
+      sound.stopRingback();
+      let secs = 0;
+      els.callStatus.textContent = '00:00';
+      callDurationInterval = setInterval(() => {
+        secs += 1;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        els.callStatus.textContent = `${m}:${s}`;
+      }, 1000);
+      sound.playCustomAudio(customAudioSrc, () => {
+        clearInterval(callDurationInterval);
+        callDurationInterval = null;
+        els.callStatus.textContent = 'Appel terminé';
+        els.callRetryBtn.classList.remove('hidden');
+      });
+    }, 3200);
+    return;
+  }
 
   if (contact.answerBehavior === 'busy-eerie') {
     sound.startRingback((ringNum) => {
@@ -8030,7 +8111,10 @@ function startCall(contact) {
 
 function endCall() {
   clearTimeout(callTimeout);
+  clearInterval(callDurationInterval);
+  callDurationInterval = null;
   sound.stopRingback();
+  sound.stopCustomAudio();
   sound.playTap(0.75);
   hideAnimated(els.callScreen, 230);
   activeCallContact = null;
@@ -8159,6 +8243,23 @@ function renderFolderContents(folder) {
   });
 }
 
+function bindSafeTap(el, onTap) {
+  let sx = 0;
+  let sy = 0;
+  let moved = false;
+  el.addEventListener('pointerdown', (e) => {
+    sx = e.clientX;
+    sy = e.clientY;
+    moved = false;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) moved = true;
+  });
+  el.addEventListener('pointerup', (e) => {
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 10) onTap(e);
+  });
+}
+
 function renderHomeGrid() {
   els.appGrid.innerHTML = state.homeLayout
     .map((item, idx) => {
@@ -8172,24 +8273,50 @@ function renderHomeGrid() {
   els.homeDock.innerHTML = DOCK_APPS.map((a) => buildAppTile(a)).join('');
 
   els.homeDock.querySelectorAll('[data-open-app]').forEach((btn) => {
-    btn.addEventListener('click', () => openApp(btn.dataset.openApp));
+    bindSafeTap(btn, () => openApp(btn.dataset.openApp));
   });
   document.querySelectorAll('.ios-widget[data-open-app]').forEach((w) => {
-    w.onclick = () => openApp(w.dataset.openApp);
+    if (!w.dataset.tapBound) {
+      w.dataset.tapBound = '1';
+      bindSafeTap(w, () => openApp(w.dataset.openApp));
+    }
   });
+
+  if (els.homeContent && !els.homeContent.dataset.bgBound) {
+    els.homeContent.dataset.bgBound = '1';
+    els.homeContent.addEventListener('click', (e) => {
+      if (state.editMode && !e.target.closest('.app-icon-tile, .ios-widget, #home-edit-bar')) {
+        exitEditMode();
+      }
+    });
+  }
+
+  let lastTouchTs = 0;
 
   els.appGrid.querySelectorAll('[data-layout-idx]').forEach((tile) => {
     const idx = parseInt(tile.dataset.layoutIdx, 10);
     let holdTimer = null;
     let dragging = false;
     let moved = false;
+    let active = false;
     let startX = 0;
     let startY = 0;
+    let curX = 0;
+    let curY = 0;
     let ghost = null;
     let hoverIdx = null;
     let hoverMode = null;
 
+    tile.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    const clearHoverClasses = () => {
+      els.appGrid.querySelectorAll('.merge-target, .reorder-target').forEach((el) => {
+        el.classList.remove('merge-target', 'reorder-target');
+      });
+    };
+
     const startDrag = (clientX, clientY) => {
+      if (!active) return;
       dragging = true;
       moved = true;
       if (!state.editMode) {
@@ -8197,81 +8324,129 @@ function renderHomeGrid() {
         els.homeEditBar.classList.remove('hidden');
         els.appGrid.querySelectorAll('.app-icon-tile').forEach((t) => t.classList.add('jiggle'));
       }
+      if (els.homeContent) els.homeContent.classList.add('is-dragging-icon');
       tile.classList.add('dragging');
       ghost = tile.cloneNode(true);
       ghost.classList.add('drag-ghost');
       ghost.classList.remove('dragging', 'jiggle');
       ghost.style.left = `${clientX}px`;
-      ghost.style.top = `${clientY}px`;
+      ghost.style.top = `${clientY - 12}px`;
       document.body.appendChild(ghost);
+      sound.playTap(1.15);
       if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
     };
 
     const cleanupDrag = () => {
       clearTimeout(holdTimer);
       holdTimer = null;
+      active = false;
+      dragging = false;
       tile.classList.remove('dragging');
-      els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
+      if (els.homeContent) els.homeContent.classList.remove('is-dragging-icon');
+      clearHoverClasses();
       if (ghost) { ghost.remove(); ghost = null; }
     };
 
-    const onMove = (e) => {
-      if (holdTimer && !dragging) {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-        }
-        return;
-      }
-      if (!dragging || !ghost) return;
-      ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY}px`;
-
-      els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
+    const updateHitTest = (x, y) => {
+      clearHoverClasses();
       hoverIdx = null;
       hoverMode = null;
 
       const draggedItem = state.homeLayout[idx];
       const tiles = Array.from(els.appGrid.querySelectorAll('[data-layout-idx]'));
+      let bestTile = null;
+      let bestIdx = null;
+      let bestDist = Infinity;
+      let insideRect = false;
+
       for (const other of tiles) {
         const oIdx = parseInt(other.dataset.layoutIdx, 10);
         if (oIdx === idx) continue;
         const rect = other.getBoundingClientRect();
-        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const distCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
-          hoverIdx = oIdx;
-          if (draggedItem.type === 'app' && distCenter < rect.width * 0.34) {
-            hoverMode = 'merge';
-            other.classList.add('merge-target');
-          } else {
-            hoverMode = 'reorder';
-          }
-          break;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(x - cx, y - cy);
+        const inside = x >= rect.left - 8 && x <= rect.right + 8 && y >= rect.top - 8 && y <= rect.bottom + 8;
+        if (inside && dist < bestDist) {
+          bestDist = dist;
+          bestTile = other;
+          bestIdx = oIdx;
+          insideRect = true;
+        } else if (!insideRect && dist < 74 && dist < bestDist) {
+          bestDist = dist;
+          bestTile = other;
+          bestIdx = oIdx;
+        }
+      }
+
+      if (bestTile !== null && bestIdx !== null) {
+        const rect = bestTile.getBoundingClientRect();
+        hoverIdx = bestIdx;
+        if (draggedItem && draggedItem.type === 'app' && bestDist < rect.width * 0.46) {
+          hoverMode = 'merge';
+          bestTile.classList.add('merge-target');
+        } else {
+          hoverMode = 'reorder';
+          bestTile.classList.add('reorder-target');
         }
       }
     };
 
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+    const handleStart = (x, y) => {
+      active = true;
+      startX = x;
+      startY = y;
+      curX = x;
+      curY = y;
+      moved = false;
+      dragging = false;
+      hoverIdx = null;
+      hoverMode = null;
+      const delay = state.editMode ? 90 : 340;
+      holdTimer = setTimeout(() => startDrag(curX, curY), delay);
+    };
 
+    const handleMove = (x, y, ev) => {
+      if (!active) return;
+      curX = x;
+      curY = y;
+      if (!dragging) {
+        if (Math.hypot(x - startX, y - startY) > 10) {
+          moved = true;
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        return;
+      }
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (ghost) {
+        ghost.style.left = `${x}px`;
+        ghost.style.top = `${y - 12}px`;
+      }
+      updateHitTest(x, y);
+    };
+
+    const handleEnd = (isCancel) => {
+      if (!active) return;
       const wasDragging = dragging;
+      const wasMoved = moved;
+      const targetIdx = hoverIdx;
+      const targetMode = hoverMode;
       cleanupDrag();
 
+      if (isCancel) return;
+
       if (wasDragging) {
-        if (hoverIdx !== null && hoverIdx !== idx) {
+        if (targetIdx !== null && targetIdx !== idx) {
           const src = state.homeLayout[idx];
-          const dst = state.homeLayout[hoverIdx];
-          if (hoverMode === 'merge' && src && src.type === 'app' && dst) {
+          const dst = state.homeLayout[targetIdx];
+          if (targetMode === 'merge' && src && src.type === 'app' && dst) {
             sound.playScore();
             if (dst.type === 'folder') {
               if (!dst.apps.includes(src.id)) dst.apps.push(src.id);
               state.homeLayout.splice(idx, 1);
             } else if (dst.type === 'app') {
-              state.homeLayout[hoverIdx] = {
+              state.homeLayout[targetIdx] = {
                 type: 'folder',
                 id: `folder-${Date.now()}`,
                 name: guessFolderName(dst.id, src.id),
@@ -8282,7 +8457,7 @@ function renderHomeGrid() {
           } else {
             sound.playTap();
             const [item] = state.homeLayout.splice(idx, 1);
-            state.homeLayout.splice(hoverIdx, 0, item);
+            state.homeLayout.splice(targetIdx, 0, item);
           }
           saveHomeLayout(state.homeLayout);
           renderHomeGrid();
@@ -8290,25 +8465,50 @@ function renderHomeGrid() {
         return;
       }
 
-      if (!moved) {
+      if (!wasMoved) {
         if (tile.dataset.folderId) openFolderModal(tile.dataset.folderId);
         else if (tile.dataset.openApp && !state.editMode) openApp(tile.dataset.openApp);
       }
     };
 
-    tile.addEventListener('pointerdown', (e) => {
-      startX = e.clientX;
-      startY = e.clientY;
-      moved = false;
-      dragging = false;
-      hoverIdx = null;
-      hoverMode = null;
+    // Touch events (non-passive touchmove allows smooth dragging without Android scroll cancel!)
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1) return;
+      handleMove(e.touches[0].clientX, e.touches[0].clientY, e);
+    };
+    const onTouchEnd = () => {
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
+      handleEnd(false);
+    };
+    const onTouchCancel = () => {
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
+      handleEnd(true);
+    };
+    tile.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      lastTouchTs = Date.now();
+      handleStart(e.touches[0].clientX, e.touches[0].clientY);
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+      window.addEventListener('touchend', onTouchEnd);
+      window.addEventListener('touchcancel', onTouchCancel);
+    }, { passive: true });
 
-      const delay = state.editMode ? 120 : 420;
-      holdTimer = setTimeout(() => startDrag(startX, startY), delay);
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onUp);
+    // Mouse fallback for desktop testing
+    const onMouseMove = (e) => handleMove(e.clientX, e.clientY, e);
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      handleEnd(false);
+    };
+    tile.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || Date.now() - lastTouchTs < 600) return;
+      handleStart(e.clientX, e.clientY);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
     });
   });
 }
@@ -8361,6 +8561,9 @@ function closeRecentsView(silent = false) {
   hideAnimated(els.recentsView, 220);
 }
 
+let rvScrolling = false;
+let rvScrollTimer = null;
+
 function renderRecentsCards() {
   els.rvCount.textContent = String(state.openApps.length);
   els.rvCloseAllBtn.classList.toggle('hidden', state.openApps.length === 0);
@@ -8399,45 +8602,99 @@ function renderRecentsCards() {
     });
   });
 
+  if (!els.rvCards.dataset.scrollGuard) {
+    els.rvCards.dataset.scrollGuard = '1';
+    els.rvCards.addEventListener('scroll', () => {
+      rvScrolling = true;
+      clearTimeout(rvScrollTimer);
+      rvScrollTimer = setTimeout(() => { rvScrolling = false; }, 180);
+    }, { passive: true });
+  }
+
   els.rvCards.querySelectorAll('.rv-card').forEach((card) => {
     let sy = null;
     let sx = null;
+    let startScrollLeft = 0;
     let dy = 0;
+    let maxDist = 0;
+    let axis = null; // 'h' | 'v' | null
+    let usingTouch = false;
 
-    card.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
-      sy = e.clientY;
-      sx = e.clientX;
+    const onStart = (x, y, target, isTouch) => {
+      if (target && target.closest('button')) return;
+      sx = x;
+      sy = y;
+      startScrollLeft = els.rvCards.scrollLeft;
       dy = 0;
+      maxDist = 0;
+      axis = null;
+      usingTouch = isTouch;
       card.style.transition = 'none';
-    });
-    card.addEventListener('pointermove', (e) => {
+    };
+
+    const onMove = (x, y, ev) => {
       if (sy === null) return;
-      const ddy = e.clientY - sy;
-      const ddx = Math.abs(e.clientX - sx);
-      if (ddy < -12 && Math.abs(ddy) > ddx) {
-        dy = ddy;
-        card.style.transform = `translateY(${ddy}px) scale(${Math.max(0.86, 1 + ddy / 600)})`;
-        card.style.opacity = String(Math.max(0.15, 1 + ddy / 220));
+      const curDx = x - sx;
+      const curDy = y - sy;
+      maxDist = Math.max(maxDist, Math.hypot(curDx, curDy));
+
+      if (!axis && maxDist > 10) {
+        if (Math.abs(curDx) >= Math.abs(curDy)) axis = 'h';
+        else if (curDy < 0) axis = 'v';
+        else axis = 'h';
       }
-    });
-    const endDrag = () => {
+
+      if (axis === 'v') {
+        if (ev && ev.cancelable) ev.preventDefault();
+        dy = Math.min(0, curDy);
+        card.style.transform = `translateY(${dy}px) scale(${Math.max(0.86, 1 + dy / 600)})`;
+        card.style.opacity = String(Math.max(0.15, 1 + dy / 220));
+      }
+    };
+
+    const onEnd = (isCancel) => {
       if (sy === null) return;
       card.style.transition = '';
       const id = card.dataset.rvApp;
-      if (dy < -70) {
+      const scrolled = Math.abs(els.rvCards.scrollLeft - startScrollLeft) > 4 || rvScrolling;
+
+      if (!isCancel && axis === 'v' && dy < -65) {
         dismissRecentAppCard(id, card);
-      } else if (Math.abs(dy) < 10) {
+      } else if (!isCancel && axis === null && maxDist < 10 && !scrolled) {
         openApp(id);
       } else {
         card.style.transform = '';
         card.style.opacity = '';
       }
       sy = null;
+      sx = null;
       dy = 0;
+      axis = null;
     };
-    card.addEventListener('pointerup', endDrag);
-    card.addEventListener('pointercancel', endDrag);
+
+    card.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      onStart(e.touches[0].clientX, e.touches[0].clientY, e.target, true);
+    }, { passive: true });
+    card.addEventListener('touchmove', (e) => {
+      if (!usingTouch || e.touches.length !== 1) return;
+      onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    card.addEventListener('touchend', () => { if (usingTouch) onEnd(false); });
+    card.addEventListener('touchcancel', () => { if (usingTouch) onEnd(true); });
+
+    const onMouseMove = (e) => onMove(e.clientX, e.clientY, null);
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      onEnd(false);
+    };
+    card.addEventListener('mousedown', (e) => {
+      if (usingTouch || e.button !== 0) return;
+      onStart(e.clientX, e.clientY, e.target, false);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    });
   });
 }
 
