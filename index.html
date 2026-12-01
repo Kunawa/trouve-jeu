@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="stage-bg">
-    <!-- Main Demo Phone Chassis (desktop preview only; fullscreen on real mobile!) -->
+    <!-- Main Phone Chassis (desktop preview only; 100% fullscreen on Samsung / Z Fold 8 Ultra!) -->
     <div class="iphone-shell" id="iphone-shell">
       <div class="hw-btn hw-mute"></div>
       <div class="hw-btn hw-vol-up"></div>
@@ -22,26 +22,32 @@
       <button class="hw-btn hw-power" id="hw-power-btn" title="Verrouiller / Réveiller l'écran" aria-label="Verrouiller l'écran"></button>
 
       <div class="iphone-screen" id="iphone-screen">
+        <!-- Brightness overlay controlled by Control Center slider -->
+        <div class="brightness-veil" id="brightness-veil"></div>
+        <!-- Z Fold Duo Hinge Shimmer Effect -->
+        <div class="fold-hinge-fx hidden" id="fold-hinge-fx"></div>
+
         <!-- Clean Minimal Status Bar (No Dynamic Island!) -->
         <header class="status-bar" id="status-bar">
           <div class="sb-left">
             <span class="sb-time" id="sb-time">00:19</span>
           </div>
 
-          <!-- Safe in-game pull-down handle for Notification Center (avoids Samsung OS pull-down!) -->
-          <button class="notif-pull-handle" id="notif-pull-handle" title="Ouvrir les notifications du téléphone" aria-label="Notifications">
+          <!-- Safe in-game pull-down handle for Notification Center -->
+          <button type="button" class="notif-pull-handle glass-pill" id="notif-pull-handle" title="Centre de notifications" aria-label="Notifications">
             <span class="nph-pill"></span>
             <span class="nph-count" id="nph-count">4</span>
           </button>
 
-          <div class="sb-right">
+          <!-- Top-right Control Center trigger (tap or swipe down from top-right!) -->
+          <button type="button" class="sb-right cc-trigger" id="cc-trigger-btn" title="Ouvrir le Centre de contrôle" aria-label="Centre de contrôle">
             <svg class="sb-icon" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
               <rect x="0" y="8" width="3" height="4" rx="1"/>
               <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
               <rect x="9" y="3" width="3" height="9" rx="1"/>
               <rect x="13.5" y="0.5" width="3" height="11.5" rx="1" opacity="0.35"/>
             </svg>
-            <span class="sb-5g">5G</span>
+            <span class="sb-5g" id="sb-net-label">5G</span>
             <div class="sb-battery" id="sb-battery" title="Batterie synchronisée">
               <div class="sb-bat-body">
                 <div class="sb-bat-fill" id="sb-bat-fill" style="width: 74%;"></div>
@@ -52,15 +58,15 @@
                 <path d="M7.5 0L1 9h4.5L4.5 16 11 7H6.5L7.5 0z"/>
               </svg>
             </div>
-          </div>
+          </button>
         </header>
 
-        <!-- Clean Floating Status Toast (replaces Dynamic Island) -->
-        <div class="system-toast hidden" id="system-toast"></div>
+        <!-- Clean Liquid Glass Status Toast -->
+        <div class="system-toast liquid-glass hidden" id="system-toast"></div>
 
         <!-- Swipeable Top Notification Banner (swipe UP to dismiss!) -->
-        <div class="ios-banner hidden" id="ios-banner" role="button" tabindex="0">
-          <div class="banner-icon" id="banner-icon">💬</div>
+        <div class="ios-banner liquid-glass hidden" id="ios-banner" role="button" tabindex="0">
+          <div class="banner-icon" id="banner-icon"></div>
           <div class="banner-body">
             <div class="banner-head">
               <span class="banner-app" id="banner-app">Messages</span>
@@ -71,24 +77,117 @@
           </div>
         </div>
 
-        <!-- In-Game Notification Center Shade (pull down from upper safe zone or tap top handle) -->
+        <!-- In-Game Notification Center Shade (swipe UP anywhere to close!) -->
         <section class="notif-center hidden" id="notif-center">
           <div class="nc-header">
             <div>
               <div class="nc-title">Notifications</div>
               <div class="nc-sub">Glissez vers le haut pour fermer</div>
             </div>
-            <button class="nc-clear-btn" id="nc-clear-btn">Tout effacer</button>
+            <button type="button" class="nc-clear-btn liquid-glass" id="nc-clear-btn">Tout effacer</button>
           </div>
           <div class="nc-list" id="nc-list"></div>
-          <button class="nc-close-zone" id="nc-close-btn" aria-label="Fermer les notifications">
+          <button type="button" class="nc-close-zone" id="nc-close-btn" aria-label="Fermer les notifications">
+            <div class="home-bar"></div>
+          </button>
+        </section>
+
+        <!-- Liquid Glass Control Center (swipe down from top-right!) -->
+        <section class="control-center hidden" id="control-center">
+          <div class="cc-top-row">
+            <span class="cc-label">Centre de contrôle</span>
+            <button type="button" class="cc-close-pill liquid-glass" id="cc-close-top" aria-label="Fermer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="cc-grid" id="cc-grid">
+            <!-- 2x2 Connectivity Glass Tile -->
+            <div class="cc-tile cc-conn-box liquid-glass">
+              <button type="button" class="cc-round-btn" id="cc-airplane" title="Mode Avion">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+              </button>
+              <button type="button" class="cc-round-btn on-green" id="cc-cellular" title="Données 5G">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18v-3M9 18v-6M14 18V9M19 18V5"/></svg>
+              </button>
+              <button type="button" class="cc-round-btn on-blue" id="cc-wifi" title="Wi-Fi">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a14 14 0 0120 0M5.5 12a9.5 9.5 0 0113 0M9 15.5a5 5 0 016 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+              </button>
+              <button type="button" class="cc-round-btn on-blue" id="cc-bluetooth" title="Bluetooth">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4-10 10"/></svg>
+              </button>
+            </div>
+
+            <!-- Music Mini-Player Liquid Glass Tile -->
+            <div class="cc-tile cc-music-box liquid-glass">
+              <div class="cc-music-info">
+                <div class="cc-music-title" id="cc-music-title">Midnight Echoes</div>
+                <div class="cc-music-artist" id="cc-music-artist">NEON PULSE</div>
+              </div>
+              <div class="cc-music-ctrls">
+                <button type="button" class="cc-m-btn" id="cc-m-prev" aria-label="Précédent">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="18,6 9,12 18,18"/><rect x="5" y="6" width="2.5" height="12" rx="1"/></svg>
+                </button>
+                <button type="button" class="cc-m-btn" id="cc-m-play" aria-label="Lecture / Pause">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
+                </button>
+                <button type="button" class="cc-m-btn" id="cc-m-next" aria-label="Suivant">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,6 15,12 6,18"/><rect x="16.5" y="6" width="2.5" height="12" rx="1"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Left Column: Orientation + Focus + Theme -->
+            <div class="cc-tile cc-mini-pair">
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-rotlock" title="Verrouillage rotation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v4h-4"/><rect x="9.5" y="11" width="5" height="4" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 013 0V11"/></svg>
+              </button>
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-theme" title="Mode Sombre / Clair">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+              </button>
+              <button type="button" class="cc-wide-btn liquid-glass" id="cc-dnd">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>
+                <span>Ne pas déranger</span>
+              </button>
+            </div>
+
+            <!-- Right Column: Vertical Liquid Glass Sliders (Brightness + Volume) -->
+            <div class="cc-tile cc-sliders-pair">
+              <div class="cc-vslider liquid-glass" id="cc-bright-slider" title="Luminosité">
+                <div class="cc-vslider-fill" id="cc-bright-fill" style="height: 100%;"></div>
+                <svg class="cc-vslider-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+              </div>
+              <div class="cc-vslider liquid-glass" id="cc-vol-slider" title="Volume">
+                <div class="cc-vslider-fill" id="cc-vol-fill" style="height: 80%;"></div>
+                <svg class="cc-vslider-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+              </div>
+            </div>
+
+            <!-- Bottom Quick Shortcuts Row (4 Liquid Glass buttons) -->
+            <div class="cc-tile cc-bottom-row">
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-torch" title="Lampe torche (Vrai flash)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 2h10v3l-2 3v14H9V8L7 5V2z"/><path d="M12 11v3"/></svg>
+              </button>
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-calc" title="Calculette">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h2M12 12h4M8 16h2M12 16h4"/></svg>
+              </button>
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-cam" title="Appareil photo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l1.5-2.5h7L17 8h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+              </button>
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-mute" title="Silence / Son">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 6-2 8-2 8h16s-2-2-2-8"/><path d="M10 19a2 2 0 004 0"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="nc-close-zone" id="cc-close-btn" aria-label="Fermer le Centre de contrôle">
             <div class="home-bar"></div>
           </button>
         </section>
 
         <!-- Intro Narrative Overlay -->
         <div class="intro-overlay" id="intro-overlay">
-          <div class="intro-card">
+          <div class="intro-card liquid-glass">
             <div class="intro-badge">DÉMO INTERACTIVE • HISTOIRE À CHOIX</div>
             <h1>00h19 — Sortie du Hangar</h1>
             <p>
@@ -99,7 +198,7 @@
               Un pPhone verrouillé, l’écran encore allumé. Quelqu’un l’a sûrement fait tomber en partant…
               Essayez de découvrir à qui il appartient.
             </p>
-            <button class="intro-start-btn" id="intro-start-btn">Ramasser le téléphone</button>
+            <button type="button" class="intro-start-btn" id="intro-start-btn">Ramasser le téléphone</button>
           </div>
         </div>
 
@@ -109,8 +208,10 @@
           <div class="lock-scrim"></div>
 
           <div class="lock-top" id="lock-top">
-            <div class="lock-faceid-status" id="lock-faceid-status">
-              <span class="lock-padlock" id="lock-padlock">🔒</span>
+            <div class="lock-faceid-status liquid-glass" id="lock-faceid-status">
+              <span class="lock-padlock" id="lock-padlock">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 018 0V11"/></svg>
+              </span>
               <span class="lock-faceid-msg" id="lock-faceid-msg">Visage ID…</span>
             </div>
             <div class="lock-date" id="lock-date">samedi 23 mai</div>
@@ -119,15 +220,19 @@
 
           <div class="lock-bottom-stack">
             <div class="lock-notifs" id="lock-notifs">
-              <div class="lock-notif" data-open-passcode="true">
-                <div class="ln-icon ln-msg">💬</div>
+              <div class="lock-notif liquid-glass" data-open-passcode="true">
+                <div class="ln-icon ln-msg">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.3 3 11.4c0 2.3 1.2 4.3 3.1 5.7-.2 1.3-.8 2.4-1.6 3.1 1.6.1 3.2-.4 4.4-1.2 1 .3 2 .5 3.1.5 5.1 0 9-3.3 9-7.4S17.1 4 12 4z"/></svg>
+                </div>
                 <div class="ln-content">
                   <div class="ln-row"><strong>Messages</strong><span>il y a 21 min</span></div>
                   <div class="ln-preview">3 nouveaux messages (verrouillé)</div>
                 </div>
               </div>
-              <div class="lock-notif" data-open-passcode="true">
-                <div class="ln-icon ln-phone">📞</div>
+              <div class="lock-notif liquid-glass" data-open-passcode="true">
+                <div class="ln-icon ln-phone">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 3.8c.4-.4 1-.5 1.5-.2l2.6 1.8c.5.3.7 1 .4 1.5l-1 2a10 10 0 004.8 4.8l2-1c.5-.3 1.2-.1 1.5.4l1.8 2.6c.3.5.2 1.1-.2 1.5l-1.3 1.3c-1.2 1.2-3 1.5-4.5.8-4.4-2.1-8-5.7-10.1-10.1-.7-1.5-.4-3.3.8-4.5l1.7-1.1z"/></svg>
+                </div>
                 <div class="ln-content">
                   <div class="ln-row"><strong>Maman ❤️</strong><span>il y a 7 min</span></div>
                   <div class="ln-preview">2 appels manqués</div>
@@ -136,15 +241,15 @@
             </div>
 
             <div class="lock-quick-actions">
-              <button class="lock-circle-btn" id="lock-torch-btn" aria-label="Lampe torche" title="Lampe torche">
+              <button type="button" class="lock-circle-btn liquid-glass" id="lock-torch-btn" aria-label="Lampe torche" title="Lampe torche (Vrai flash)">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10v3l-2 3v14H9V8L7 5V2zm4 9v3h2v-3h-2z"/></svg>
               </button>
 
-              <button class="lock-emergency-pill" id="lock-emergency-btn">
+              <button type="button" class="lock-emergency-pill liquid-glass" id="lock-emergency-btn">
                 <span class="sos-dot">SOS</span> Urgence
               </button>
 
-              <button class="lock-circle-btn" id="lock-cam-btn" aria-label="Appareil photo" title="Appareil photo">
+              <button type="button" class="lock-circle-btn liquid-glass" id="lock-cam-btn" aria-label="Appareil photo" title="Appareil photo">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4L7.17 6H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-3.17L15 4H9zm3 13a4 4 0 110-8 4 4 0 010 8z"/></svg>
               </button>
             </div>
@@ -157,7 +262,7 @@
 
           <!-- Passcode Overlay -->
           <div class="passcode-sheet hidden" id="passcode-sheet">
-            <div class="pc-faceid-fail" id="pc-faceid-fail">
+            <div class="pc-faceid-fail liquid-glass" id="pc-faceid-fail">
               <span class="pc-face-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                   <path d="M7 3H5a2 2 0 00-2 2v2m14-4h2a2 2 0 012 2v2M3 17v2a2 2 0 002 2h2m14-4v2a2 2 0 01-2 2h-2"/>
@@ -176,17 +281,17 @@
             </div>
 
             <div class="pc-keypad" id="pc-keypad">
-              <button type="button" class="pc-key" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
-              <button type="button" class="pc-key" data-digit="2"><strong>2</strong><span>ABC</span></button>
-              <button type="button" class="pc-key" data-digit="3"><strong>3</strong><span>DEF</span></button>
-              <button type="button" class="pc-key" data-digit="4"><strong>4</strong><span>GHI</span></button>
-              <button type="button" class="pc-key" data-digit="5"><strong>5</strong><span>JKL</span></button>
-              <button type="button" class="pc-key" data-digit="6"><strong>6</strong><span>MNO</span></button>
-              <button type="button" class="pc-key" data-digit="7"><strong>7</strong><span>PQRS</span></button>
-              <button type="button" class="pc-key" data-digit="8"><strong>8</strong><span>TUV</span></button>
-              <button type="button" class="pc-key" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="2"><strong>2</strong><span>ABC</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="3"><strong>3</strong><span>DEF</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="4"><strong>4</strong><span>GHI</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="5"><strong>5</strong><span>JKL</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="6"><strong>6</strong><span>MNO</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="7"><strong>7</strong><span>PQRS</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="8"><strong>8</strong><span>TUV</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
               <div class="pc-key-empty"></div>
-              <button type="button" class="pc-key" data-digit="0"><strong>0</strong><span>&nbsp;</span></button>
+              <button type="button" class="pc-key liquid-glass" data-digit="0"><strong>0</strong><span>&nbsp;</span></button>
               <div class="pc-key-empty"></div>
             </div>
 
@@ -200,13 +305,15 @@
           <!-- Emergency Contacts Overlay -->
           <div class="emergency-sheet hidden" id="emergency-sheet">
             <div class="em-header">
-              <button class="em-back-btn" id="em-close-btn">Annuler</button>
+              <button type="button" class="em-back-btn" id="em-close-btn">Annuler</button>
               <div class="em-badge">FICHE MÉDICALE • URGENCE</div>
               <div style="width:60px"></div>
             </div>
 
             <div class="em-hero">
-              <div class="em-sos-icon">✱</div>
+              <div class="em-sos-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+              </div>
               <h2>Contacts d’urgence</h2>
               <p>Seuls les contacts d’urgence enregistrés peuvent être appelés sans déverrouiller le pPhone.</p>
             </div>
@@ -219,24 +326,27 @@
           </div>
         </section>
 
-        <!-- Screen 2: Home Screen (with draggable icons & folders!) -->
+        <!-- Screen 2: Home Screen (Adaptive Z Fold + Liquid Glass + Draggable Folders!) -->
         <section class="screen home-screen hidden" id="home-screen">
           <div class="home-wallpaper"></div>
 
-          <div class="home-edit-bar hidden" id="home-edit-bar">
+          <div class="home-edit-bar liquid-glass hidden" id="home-edit-bar">
             <span>Glissez une icône sur une autre pour créer un dossier</span>
-            <button class="home-edit-done" id="home-edit-done">OK</button>
+            <button type="button" class="home-edit-done" id="home-edit-done">OK</button>
           </div>
 
           <div class="home-content" id="home-content">
             <div class="widgets-row">
-              <div class="ios-widget widget-weather" data-open-app="weather">
+              <div class="ios-widget widget-weather liquid-glass" data-open-app="weather">
                 <div class="w-city">Le Hangar</div>
                 <div class="w-temp">11°</div>
-                <div class="w-cond">🌧️ Pluie fine</div>
+                <div class="w-cond">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15a4 4 0 01-.5-7.9A5.5 5.5 0 0116.3 6a4 4 0 011.2 7.8"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>
+                  Pluie fine
+                </div>
                 <div class="w-hl">Max. 15° Min. 9°</div>
               </div>
-              <div class="ios-widget widget-calendar" data-open-app="calendar">
+              <div class="ios-widget widget-calendar liquid-glass" data-open-app="calendar">
                 <div class="w-cal-day">SAMEDI</div>
                 <div class="w-cal-num">23</div>
                 <div class="w-cal-evt">
@@ -254,25 +364,25 @@
 
           <!-- Folder Modal Overlay -->
           <div class="folder-modal hidden" id="folder-modal">
-            <div class="folder-modal-card" id="folder-modal-card">
+            <div class="folder-modal-card liquid-glass" id="folder-modal-card">
               <input class="folder-name-input" id="folder-name-input" type="text" maxlength="20" value="Dossier" />
               <div class="folder-modal-grid" id="folder-modal-grid"></div>
             </div>
           </div>
 
-          <!-- Dock -->
-          <div class="home-dock" id="home-dock"></div>
+          <!-- Liquid Glass Dock -->
+          <div class="home-dock liquid-glass" id="home-dock"></div>
         </section>
 
         <!-- Screen 3: Active App Container -->
         <section class="screen app-viewport hidden" id="app-viewport">
           <div class="app-container" id="app-container"></div>
-          <button class="home-indicator-hitbox" id="app-home-btn" aria-label="Retour à l'écran d'accueil" title="Retour à l'accueil">
+          <button type="button" class="home-indicator-hitbox" id="app-home-btn" aria-label="Retour à l'écran d'accueil" title="Retour à l'accueil">
             <div class="home-bar dark-adaptive"></div>
           </button>
         </section>
 
-        <!-- Screen 4: Full-screen Call Overlay -->
+        <!-- Screen 4: Full-screen Call Overlay (100% SVG icons) -->
         <section class="screen call-screen hidden" id="call-screen">
           <div class="call-bg"></div>
           <div class="call-top">
@@ -281,29 +391,38 @@
             <div class="call-status" id="call-status">appel en cours…</div>
           </div>
 
-          <div class="call-voicemail-box hidden" id="call-voicemail-box">
-            <div class="vm-tag">🔊 MESSAGERIE VOCALE</div>
+          <div class="call-voicemail-box liquid-glass hidden" id="call-voicemail-box">
+            <div class="vm-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6.5" cy="12" r="3.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M6.5 15.5h11"/></svg>
+              MESSAGERIE VOCALE
+            </div>
             <p id="call-voicemail-text"></p>
           </div>
 
           <div class="call-controls">
             <div class="call-grid">
-              <button class="call-action-btn" id="call-mute-btn">
-                <span class="ca-circle">🎙️</span>
+              <button type="button" class="call-action-btn" id="call-mute-btn">
+                <span class="ca-circle liquid-glass">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
+                </span>
                 <span>Silence</span>
               </button>
-              <button class="call-action-btn" id="call-keypad-btn">
-                <span class="ca-circle">⌨️</span>
+              <button type="button" class="call-action-btn" id="call-keypad-btn">
+                <span class="ca-circle liquid-glass">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+                </span>
                 <span>Clavier</span>
               </button>
-              <button class="call-action-btn" id="call-speaker-btn">
-                <span class="ca-circle">🔊</span>
+              <button type="button" class="call-action-btn" id="call-speaker-btn">
+                <span class="ca-circle liquid-glass">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+                </span>
                 <span>Audio</span>
               </button>
             </div>
             <div class="call-bottom-row">
-              <button class="call-retry-btn hidden" id="call-retry-btn">Rappeler</button>
-              <button class="call-hangup-btn" id="call-hangup-btn" aria-label="Raccrocher">
+              <button type="button" class="call-retry-btn hidden" id="call-retry-btn">Rappeler</button>
+              <button type="button" class="call-hangup-btn" id="call-hangup-btn" aria-label="Raccrocher">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 010-1.36C3.36 8.68 7.45 7 12 7s8.64 1.68 11.71 4.72c.38.38.38 1 0 1.36l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
               </button>
             </div>
@@ -312,14 +431,14 @@
 
         <!-- Demo Ending Modal -->
         <div class="ending-overlay hidden" id="ending-overlay">
-          <div class="ending-card">
+          <div class="ending-card liquid-glass">
             <div class="intro-badge">FIN DE LA DÉMO — CHAPITRE 1</div>
             <h2>Ce téléphone n’a pas été perdu.</h2>
             <p id="ending-summary"></p>
             <div class="ending-stats" id="ending-stats"></div>
             <div class="ending-actions">
-              <button class="intro-start-btn" id="ending-continue-btn">Continuer à explorer le téléphone</button>
-              <button class="ending-secondary-btn" id="ending-reset-btn">Rejouer la démo</button>
+              <button type="button" class="intro-start-btn" id="ending-continue-btn">Continuer à explorer le téléphone</button>
+              <button type="button" class="ending-secondary-btn" id="ending-reset-btn">Rejouer la démo</button>
             </div>
           </div>
         </div>
@@ -329,13 +448,15 @@
     </div>
 
     <!-- Discreet Desktop Companion Panel -->
-    <aside class="companion-panel" id="companion-panel">
+    <aside class="companion-panel liquid-glass" id="companion-panel">
       <div class="cp-header">
         <div>
           <div class="cp-eyebrow">PROTOTYPE JOUABLE</div>
           <h2 class="cp-title">Trouvé — Démo</h2>
         </div>
-        <button class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son">🔊</button>
+        <button type="button" class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son" aria-label="Son">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+        </button>
       </div>
 
       <p class="cp-desc">
@@ -362,16 +483,18 @@
       </div>
 
       <div class="cp-controls">
-        <button class="cp-btn" id="cp-lock-btn">🔒 Reverrouiller</button>
-        <button class="cp-btn" id="cp-reset-btn">↺ Réinitialiser</button>
+        <button type="button" class="cp-btn" id="cp-fold-btn">Déplier Z Fold</button>
+        <button type="button" class="cp-btn" id="cp-theme-btn">Mode Clair</button>
+        <button type="button" class="cp-btn" id="cp-lock-btn">Verrouiller</button>
+        <button type="button" class="cp-btn" id="cp-reset-btn">Réinitialiser</button>
       </div>
 
       <details class="cp-spoiler">
-        <summary>🔑 Codes de test (Démo)</summary>
+        <summary>Codes de test (Démo)</summary>
         <div class="cp-spoiler-body">
           <p><strong>Code téléphone :</strong> <code>1805</code> (dessin d’anniversaire)</p>
           <p><strong>Code Photos & Notes :</strong> <code>1234</code></p>
-          <p><strong>NéoBanque :</strong> ID <code>48291037</code> • Code <code>739104</code> (dans Notes)</p>
+          <p><strong>NéoBanque :</strong> ID <code>48291037</code> • Code <code>739104</code></p>
           <p><strong>Batterie :</strong> <span id="cp-battery-info">Synchronisation…</span></p>
         </div>
       </details>

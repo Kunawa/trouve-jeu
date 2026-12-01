@@ -15,7 +15,9 @@ import {
 } from './story.js';
 import { sound } from './sound.js';
 import { batteryMonitor } from './battery.js';
-import { renderBankApp, renderKefaApp, renderAmazoofApp } from './social-commerce.js';
+import { svgIcon } from './svg.js';
+import { USER_MEDIA } from './media-manifest.js';
+import { renderBankApp, renderKefaApp, renderAmazoofApp, renderAppStoreApp } from './social-commerce.js';
 import { renderStickGrappinApp, renderGroinSautApp } from './extra-games.js';
 
 function esc(str) {
@@ -68,6 +70,8 @@ export function renderApp(appId, container, ctx) {
       return renderKefaApp(container, ctx);
     case 'amazoof':
       return renderAmazoofApp(container, ctx);
+    case 'appstore':
+      return renderAppStoreApp(container, ctx);
     case 'settings':
       return renderSettingsApp(container, ctx);
     default:
@@ -192,7 +196,7 @@ function renderMessagesApp(container, ctx) {
         <div style="font-size:14.5px;font-weight:700;">${esc(conv.name)}</div>
         <div style="font-size:10.5px;color:var(--ios-text-sec);">${conv.isSms ? 'SMS' : 'pMessage'}</div>
       </div>
-      <button class="ios-back-btn" id="msg-call-quick" title="Appeler">📞</button>
+      <button type="button" class="ios-back-btn" id="msg-call-quick" title="Appeler">${svgIcon('phone', 18)}</button>
     </div>
     <div class="chat-messages" id="chat-messages">
       ${bubblesHtml}
@@ -247,7 +251,7 @@ function renderPhoneApp(container, ctx) {
                 <div class="pr-sub">${esc(c.relation)}</div>
               </div>
             </div>
-            <span style="color:#30d158;font-size:18px;">📞</span>
+            <span style="color:#30d158;display:inline-flex;">${svgIcon('phone', 18)}</span>
           </button>
         `
           )
@@ -328,31 +332,43 @@ function renderPhoneApp(container, ctx) {
         </div>
         <div style="display:flex;align-items:center;gap:24px;">
           <div style="width:44px"></div>
-          <button class="dial-call-btn" id="dial-call-btn">📞</button>
-          <button class="ios-back-btn" id="dial-del-btn" style="width:44px;justify-content:center;color:#fff;font-size:20px;">⌫</button>
+          <button type="button" class="dial-call-btn" id="dial-call-btn" aria-label="Appeler">${svgIcon('phone', 26)}</button>
+          <button type="button" class="ios-back-btn" id="dial-del-btn" style="width:44px;justify-content:center;color:inherit;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
   } else if (tab === 'voicemail') {
+    const customVms = (USER_MEDIA.boiteVocale || []).map((f, i) => ({
+      id: `user-vm-${i}`,
+      from: f.title,
+      time: 'Audio perso',
+      duration: 'Audio',
+      audioSrc: f.src,
+      transcript: `Fichier audio personnel : ${f.file}`,
+      clueId: null,
+    }));
+    const allVms = [...customVms, ...VOICEMAILS];
     bodyHtml = `
       <h1 class="ios-large-title">Messagerie</h1>
       <div class="app-scroll">
-        ${VOICEMAILS.map(
-          (vm) => `
+        ${allVms
+          .map(
+            (vm) => `
           <div class="memo-item">
             <div class="memo-head">
               <div>
                 <div class="memo-title">${esc(vm.from)}</div>
                 <div class="memo-sub">${esc(vm.time)} • ${esc(vm.duration)}</div>
               </div>
-              <button class="memo-play-btn" data-play-vm="${vm.id}">▶</button>
+              <button type="button" class="memo-play-btn" data-play-vm="${vm.id}" ${vm.audioSrc ? `data-vm-src="${esc(vm.audioSrc)}"` : ''} aria-label="Lire">${svgIcon('play', 16)}</button>
             </div>
             <div class="memo-transcript ${ctx.state.openedVoicemails.has(vm.id) ? '' : 'hidden'}" id="vm-tr-${vm.id}">
               ${esc(vm.transcript)}
             </div>
           </div>
         `
-        ).join('')}
+          )
+          .join('')}
       </div>
     `;
   }
@@ -360,11 +376,11 @@ function renderPhoneApp(container, ctx) {
   container.innerHTML = `
     ${bodyHtml}
     <nav class="ios-tabbar">
-      <button class="ios-tab ${tab === 'favorites' ? 'active' : ''}" data-ptab="favorites"><span class="tab-ico">★</span>Favoris</button>
-      <button class="ios-tab ${tab === 'recents' ? 'active' : ''}" data-ptab="recents"><span class="tab-ico">🕒</span>Récents</button>
-      <button class="ios-tab ${tab === 'contacts' ? 'active' : ''}" data-ptab="contacts"><span class="tab-ico">👤</span>Contacts</button>
-      <button class="ios-tab ${tab === 'keypad' ? 'active' : ''}" data-ptab="keypad"><span class="tab-ico">⌨️</span>Clavier</button>
-      <button class="ios-tab ${tab === 'voicemail' ? 'active' : ''}" data-ptab="voicemail"><span class="tab-ico">📼</span>Messagerie</button>
+      <button type="button" class="ios-tab ${tab === 'favorites' ? 'active' : ''}" data-ptab="favorites"><span class="tab-ico">${svgIcon('star', 19)}</span>Favoris</button>
+      <button type="button" class="ios-tab ${tab === 'recents' ? 'active' : ''}" data-ptab="recents"><span class="tab-ico">${svgIcon('clock', 19)}</span>Récents</button>
+      <button type="button" class="ios-tab ${tab === 'contacts' ? 'active' : ''}" data-ptab="contacts"><span class="tab-ico">${svgIcon('user', 19)}</span>Contacts</button>
+      <button type="button" class="ios-tab ${tab === 'keypad' ? 'active' : ''}" data-ptab="keypad"><span class="tab-ico">${svgIcon('keypad', 19)}</span>Clavier</button>
+      <button type="button" class="ios-tab ${tab === 'voicemail' ? 'active' : ''}" data-ptab="voicemail"><span class="tab-ico">${svgIcon('voicemail', 19)}</span>Messagerie</button>
     </nav>
   `;
 
@@ -435,13 +451,18 @@ function renderPhoneApp(container, ctx) {
   container.querySelectorAll('[data-play-vm]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.playVm;
+      const customSrc = btn.dataset.vmSrc;
+      ctx.state.openedVoicemails.add(id);
+      const box = container.querySelector(`#vm-tr-${id}`);
+      if (box) box.classList.remove('hidden');
+      if (customSrc) {
+        sound.playCustomAudio(customSrc);
+        return;
+      }
       const vm = VOICEMAILS.find((v) => v.id === id);
       if (!vm) return;
       sound.playVoicemailBeep();
-      ctx.state.openedVoicemails.add(id);
       if (vm.clueId) ctx.discoverClue(vm.clueId);
-      const box = container.querySelector(`#vm-tr-${id}`);
-      if (box) box.classList.remove('hidden');
     });
   });
 }
@@ -452,7 +473,7 @@ function renderPhotosApp(container, ctx) {
     let entered = '';
     container.innerHTML = `
       <div class="photos-lock-screen">
-        <div class="pl-icon">🔒</div>
+        <div class="pl-icon">${svgIcon('lock', 26)}</div>
         <h3>Photos est verrouillée</h3>
         <p id="pl-subtitle">Saisissez le code à 4 chiffres pour ouvrir l’album</p>
         <div class="pc-dots" id="pl-dots">
@@ -463,11 +484,11 @@ function renderPhotosApp(container, ctx) {
         </div>
         <div class="pc-keypad">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
-            .map((n) => `<button class="pc-key" data-pdigit="${n}"><strong>${n}</strong></button>`)
+            .map((n) => `<button type="button" class="pc-key" data-pdigit="${n}"><strong>${n}</strong></button>`)
             .join('')}
           <div class="pc-key-empty"></div>
-          <button class="pc-key" data-pdigit="0"><strong>0</strong></button>
-          <button class="pc-key" id="pl-del" style="background:transparent;font-size:20px;">⌫</button>
+          <button type="button" class="pc-key" data-pdigit="0"><strong>0</strong></button>
+          <button type="button" class="pc-key" id="pl-del" style="background:transparent;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
@@ -523,42 +544,53 @@ function renderPhotosApp(container, ctx) {
     return;
   }
 
-  // Fullscreen Photo Viewer with Open Animation, Swipe Navigation & Info (i) Button
+  // Merge user-dropped photos from media/photos/ automatically!
+  const userPhotos = (USER_MEDIA.photos || []).map((f, i) => ({
+    id: `user-photo-${i}`,
+    src: f.src,
+    title: f.title,
+    date: 'Photo ajoutée',
+    location: 'Dossier media/photos',
+    album: 'Récents',
+    caption: `Fichier personnel : ${f.file}`,
+    clueId: null,
+  }));
+  const allPhotos = [...userPhotos, ...PHOTOS_GALLERY];
   const album = ctx.state.photosAlbum || 'Toutes';
   const filtered =
-    album === 'Toutes' ? PHOTOS_GALLERY : PHOTOS_GALLERY.filter((p) => p.album === album);
+    album === 'Toutes' ? allPhotos : allPhotos.filter((p) => p.album === album);
 
   if (ctx.state.activePhotoId) {
     const photoIdx = filtered.findIndex((p) => p.id === ctx.state.activePhotoId);
-    const photo = photoIdx >= 0 ? filtered[photoIdx] : PHOTOS_GALLERY.find((p) => p.id === ctx.state.activePhotoId);
+    const photo = photoIdx >= 0 ? filtered[photoIdx] : allPhotos.find((p) => p.id === ctx.state.activePhotoId);
     if (photo) {
       if (photo.clueId) ctx.discoverClue(photo.clueId);
       const idx = photoIdx >= 0 ? photoIdx : 0;
-      const list = photoIdx >= 0 ? filtered : PHOTOS_GALLERY;
+      const list = photoIdx >= 0 ? filtered : allPhotos;
       const slideClass = ctx.state.photoSlideDir ? `slide-${ctx.state.photoSlideDir}` : '';
       const infoOpen = !!ctx.state.photoInfoOpen;
 
       container.innerHTML = `
         <div class="photo-viewer">
           <div class="ios-nav">
-            <button class="ios-back-btn" id="photo-back">‹ Photothèque</button>
+            <button type="button" class="ios-back-btn" id="photo-back">${svgIcon('chevronLeft', 18)} Photothèque</button>
             <div style="text-align:center;">
               <div style="font-size:13.5px;font-weight:700;">${esc(photo.date)}</div>
-              <div style="font-size:11px;color:var(--ios-text-sec);">${idx + 1} / ${list.length}</div>
+              <div style="font-size:11px;opacity:0.65;">${idx + 1} / ${list.length}</div>
             </div>
             <span style="width:52px"></span>
           </div>
 
           <div class="photo-viewer-stage" id="photo-stage">
-            <button class="photo-nav-arrow prev" id="photo-prev" ${idx <= 0 ? 'disabled' : ''} aria-label="Photo précédente">‹</button>
+            <button type="button" class="photo-nav-arrow prev" id="photo-prev" ${idx <= 0 ? 'disabled' : ''} aria-label="Photo précédente">${svgIcon('chevronLeft', 20)}</button>
             <img class="photo-viewer-img ${slideClass}" id="photo-img" src="${photo.src}" alt="${esc(photo.title)}" />
-            <button class="photo-nav-arrow next" id="photo-next" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="Photo suivante">›</button>
+            <button type="button" class="photo-nav-arrow next" id="photo-next" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="Photo suivante">${svgIcon('chevronRight', 20)}</button>
           </div>
 
           <div class="photo-info-sheet ${infoOpen ? 'open' : ''}" id="photo-info-sheet">
             <div class="photo-info-handle"></div>
             <strong>${esc(photo.title)}</strong>
-            <small>📍 ${esc(photo.location)} • ${esc(photo.date)}</small>
+            <small style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('pin', 12)} ${esc(photo.location)} • ${esc(photo.date)}</small>
             <p>${esc(photo.caption)}</p>
             <div class="photo-exif-row">
               <span class="photo-exif-pill">pPhone 16 Pro</span>
@@ -568,7 +600,7 @@ function renderPhotosApp(container, ctx) {
           </div>
 
           <div class="photo-bottom-bar">
-            <span style="font-size:12px;color:var(--ios-text-sec);min-width:36px;">${idx + 1}/${list.length}</span>
+            <span style="font-size:12px;opacity:0.7;min-width:36px;">${idx + 1}/${list.length}</span>
             <div class="photo-dots">
               ${list
                 .map(
@@ -576,7 +608,7 @@ function renderPhotosApp(container, ctx) {
                 )
                 .join('')}
             </div>
-            <button class="photo-bar-btn ${infoOpen ? 'active' : ''}" id="photo-info-btn" title="Informations" aria-label="Informations">ⓘ</button>
+            <button type="button" class="photo-bar-btn ${infoOpen ? 'active' : ''}" id="photo-info-btn" title="Informations" aria-label="Informations">${svgIcon('info', 18)}</button>
           </div>
         </div>
       `;
@@ -662,7 +694,7 @@ function renderPhotosApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Photothèque</span>
-      <button class="ios-back-btn" id="photos-relock" style="font-size:13px;">🔒 Verrouiller</button>
+      <button type="button" class="ios-back-btn" id="photos-relock" style="font-size:13px;">${svgIcon('lock', 14)} Verrouiller</button>
     </div>
     <div class="safari-tabs-bar">
       ${['Toutes', 'Récents', 'Concert', 'Favoris']
@@ -723,7 +755,7 @@ function renderNotesApp(container, ctx) {
     let entered = '';
     container.innerHTML = `
       <div class="photos-lock-screen">
-        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">📝</div>
+        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">${svgIcon('note', 26)}</div>
         <h3>Notes est verrouillée</h3>
         <p id="nl-subtitle">Saisissez le code à 4 chiffres pour ouvrir les notes</p>
         <div class="pc-dots" id="nl-dots">
@@ -738,7 +770,7 @@ function renderNotesApp(container, ctx) {
             .join('')}
           <div class="pc-key-empty"></div>
           <button type="button" class="pc-key" data-ndigit="0"><strong>0</strong></button>
-          <button type="button" class="pc-key" id="nl-del" style="background:transparent;font-size:20px;">⌫</button>
+          <button type="button" class="pc-key" id="nl-del" style="background:transparent;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
@@ -821,14 +853,14 @@ function renderNotesApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#ffd60a;">Notes</span>
-      <button class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">🔒 Verrouiller</button>
+      <button type="button" class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">${svgIcon('lock', 14)} Verrouiller</button>
     </div>
     <h1 class="ios-large-title">Toutes les notes</h1>
     <div class="app-scroll">
       ${NOTES_DATA.map(
         (n) => `
-        <button class="note-card" data-note="${n.id}">
-          <div class="note-card-title">${n.pinned ? '📌 ' : ''}${esc(n.title)}</div>
+        <button type="button" class="note-card" data-note="${n.id}">
+          <div class="note-card-title">${n.pinned ? `<span style="color:#ffd60a;">${svgIcon('pin', 14)}</span>` : ''}${esc(n.title)}</div>
           <div class="note-card-sub"><strong>${esc(n.date)}</strong> — ${esc(n.preview)}</div>
         </button>
       `
@@ -852,27 +884,42 @@ function renderNotesApp(container, ctx) {
   });
 }
 
-/* ==================== 5. VOICE MEMOS (Dictaphone) ==================== */
+/* ==================== 5. VOICE MEMOS (Dictaphone + media/enregistrements/) ==================== */
 function renderVoiceMemosApp(container, ctx) {
   let playingId = null;
   let timer = null;
   let elapsed = 0;
+
+  const customMemos = (USER_MEDIA.enregistrements || []).map((f, i) => ({
+    id: `user-memo-${i}`,
+    title: f.title,
+    date: 'Audio ajouté',
+    location: 'media/enregistrements',
+    durationSec: 20,
+    durationLabel: 'Audio',
+    audioSrc: f.src,
+    clueId: null,
+    isClue: false,
+    transcriptSteps: [{ at: 0, text: `Lecture de l’enregistrement personnel : ${f.file}` }],
+  }));
+  const allMemos = [...customMemos, ...VOICE_MEMOS];
 
   const stopPlayback = () => {
     if (timer) clearInterval(timer);
     timer = null;
     playingId = null;
     sound.stopMemoAudio();
+    sound.stopCustomAudio();
   };
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Dictaphone</span>
-      <span style="font-size:12px;color:#ff453a;">${VOICE_MEMOS.length} mémos</span>
+      <span style="font-size:12px;color:#ff453a;">${allMemos.length} mémos</span>
     </div>
     <h1 class="ios-large-title">Enregistrements</h1>
     <div class="app-scroll">
-      ${VOICE_MEMOS.map((m) => {
+      ${allMemos.map((m) => {
         const bars = Array.from({ length: 28 }, (_, i) => {
           const h = 8 + ((i * 19 + (m.isClue ? 7 : 3)) % 26);
           return `<div class="memo-bar" style="height:${h}px" data-bar-idx="${i}"></div>`;
@@ -888,9 +935,9 @@ function renderVoiceMemosApp(container, ctx) {
             </div>
             <div class="memo-wave" id="memo-wave-${m.id}">${bars}</div>
             <div class="memo-controls">
-              <button class="memo-play-btn" data-memo-play="${m.id}">▶</button>
-              <span style="font-size:12.5px;color:var(--ios-text-sec);">
-                ${m.isClue ? 'Enregistrement accidentel détecté — Transcription en direct' : 'Transcription disponible'}
+              <button type="button" class="memo-play-btn" data-memo-play="${m.id}" aria-label="Lire">${svgIcon('play', 16)}</button>
+              <span style="font-size:12.5px;opacity:0.7;">
+                ${m.audioSrc ? 'Fichier audio personnel' : m.isClue ? 'Enregistrement accidentel détecté — Transcription en direct' : 'Transcription disponible'}
               </span>
             </div>
             <div class="memo-transcript hidden" id="memo-tr-${m.id}">
@@ -910,27 +957,32 @@ function renderVoiceMemosApp(container, ctx) {
   container.querySelectorAll('[data-memo-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.memoPlay;
-      const memo = VOICE_MEMOS.find((m) => m.id === id);
+      const memo = allMemos.find((m) => m.id === id);
       if (!memo) return;
 
       if (playingId === id) {
         stopPlayback();
-        btn.textContent = '▶';
+        btn.innerHTML = svgIcon('play', 16);
         return;
       }
 
       stopPlayback();
-      container.querySelectorAll('[data-memo-play]').forEach((b) => (b.textContent = '▶'));
+      container.querySelectorAll('[data-memo-play]').forEach((b) => (b.innerHTML = svgIcon('play', 16)));
       playingId = id;
       elapsed = 0;
-      btn.textContent = '⏸';
+      btn.innerHTML = svgIcon('pause', 16);
 
       const trBox = container.querySelector(`#memo-tr-${id}`);
       const waveBars = container.querySelectorAll(`#memo-wave-${id} .memo-bar`);
       const timeLbl = container.querySelector(`#memo-time-${id}`);
       if (trBox) trBox.classList.remove('hidden');
 
-      if (memo.isClue) {
+      if (memo.audioSrc) {
+        sound.playCustomAudio(memo.audioSrc, () => {
+          stopPlayback();
+          btn.innerHTML = svgIcon('play', 16);
+        });
+      } else if (memo.isClue) {
         sound.playMemoClue(memo.durationSec);
       } else {
         sound.playTap();
@@ -954,15 +1006,17 @@ function renderVoiceMemosApp(container, ctx) {
         if (memo.clueId && elapsed >= 6.5) {
           ctx.discoverClue(memo.clueId);
         }
-        if (elapsed >= memo.durationSec) {
+        if (!memo.audioSrc && elapsed >= memo.durationSec) {
           stopPlayback();
-          btn.textContent = '▶';
+          btn.innerHTML = svgIcon('play', 16);
         }
       };
       tick();
       timer = setInterval(tick, 250);
     });
   });
+
+  ctx.setAppCleanup(stopPlayback);
 }
 
 /* ==================== 6. SURFARI (3 Googol Search Tabs + Full Clickable Websites!) ==================== */
@@ -989,7 +1043,7 @@ function renderSafariApp(container, ctx) {
         <span class="ios-nav-title">Surfari</span>
         <span style="width:52px"></span>
       </div>
-      <div class="safari-url-bar">🔒 ${esc(openRes.site.split(' ')[0])}</div>
+      <div class="safari-url-bar">${svgIcon('lock', 12)} ${esc(openRes.site.split(' ')[0])}</div>
       <div class="app-scroll">
         <div class="safari-page">
           <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:${accent};margin-bottom:6px;">
@@ -1028,13 +1082,13 @@ function renderSafariApp(container, ctx) {
           `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.shortTitle)}</button>`
       ).join('')}
     </div>
-    <div class="safari-url-bar">🔒 googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
+    <div class="safari-url-bar">${svgIcon('lock', 12)} googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
     <div class="app-scroll" style="padding:8px 12px 16px;">
       <div class="googol-logo">
         <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">o</span><span style="color:#ea4335">l</span>
       </div>
       <div class="googol-searchbox">
-        <span>🔍</span>
+        <span>${svgIcon('search', 14)}</span>
         <span>${esc(tab.query)}</span>
       </div>
       <div style="display:flex;gap:14px;font-size:12px;color:#9aa0a6;padding:0 6px 10px;border-bottom:0.5px solid rgba(255,255,255,0.1);margin-bottom:10px;">
@@ -1046,8 +1100,8 @@ function renderSafariApp(container, ctx) {
       ${tab.results
         .map(
           (r) => `
-        <button class="googol-result" data-open-res="${r.id}">
-          <div class="gr-site">🌐 ${esc(r.site)}</div>
+        <button type="button" class="googol-result" data-open-res="${r.id}">
+          <div class="gr-site">${svgIcon('globe', 12)} ${esc(r.site)}</div>
           <div class="gr-title">${esc(r.title)}</div>
           <div class="gr-snip">${esc(r.snippet)}</div>
         </button>
@@ -1186,63 +1240,98 @@ function renderCalendarApp(container, ctx) {
   });
 }
 
-/* ==================== 9. MUSIC ==================== */
+/* ==================== 9. MUSIC (+ media/musique/) ==================== */
 function renderMusicApp(container, ctx) {
-  const track = MUSIC_TRACKS[ctx.state.musicIndex || 0];
+  const customTracks = (USER_MEDIA.musique || []).map((f, i) => ({
+    id: `user-music-${i}`,
+    title: f.title,
+    artist: 'Musique personnelle',
+    album: 'media/musique',
+    duration: 'Audio',
+    audioSrc: f.src,
+    color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+  }));
+  const tracks = [...customTracks, ...MUSIC_TRACKS];
+  const idx = (ctx.state.musicIndex || 0) % tracks.length;
+  const track = tracks[idx];
   const playing = ctx.state.musicPlaying;
+
+  const playTrack = (t) => {
+    sound.stopMusic();
+    sound.stopCustomAudio();
+    if (t.audioSrc) {
+      sound.playCustomAudio(t.audioSrc, () => {
+        ctx.state.musicPlaying = false;
+        if (ctx.state.activeApp === 'music') renderMusicApp(container, ctx);
+      });
+    } else {
+      sound.startMusic();
+    }
+  };
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#fa233b;">Musique</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">Playlist Concert</span>
+      <span style="font-size:12px;opacity:0.68;">Playlist Concert</span>
     </div>
     <div class="app-scroll" style="padding:14px;">
-      <div style="background:${track.color};border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);margin-bottom:16px;">
-        <div style="font-size:42px;margin-bottom:8px;">🎧</div>
+      <div style="background:${track.color};color:#fff;border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);margin-bottom:16px;">
+        <div style="margin-bottom:8px;">${svgIcon('music', 42)}</div>
         <div style="font-size:19px;font-weight:800;">${esc(track.title)}</div>
         <div style="font-size:13.5px;opacity:0.85;margin-top:2px;">${esc(track.artist)} — ${esc(track.album)}</div>
         <div style="display:flex;justify-content:center;gap:22px;margin-top:16px;align-items:center;">
-          <button id="mus-prev" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏮</button>
-          <button id="mus-play" style="width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#000;font-size:22px;cursor:pointer;">${playing ? '⏸' : '▶'}</button>
-          <button id="mus-next" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏭</button>
+          <button type="button" id="mus-prev" style="background:none;border:none;color:#fff;cursor:pointer;" aria-label="Précédent">${svgIcon('prev', 22)}</button>
+          <button type="button" id="mus-play" style="width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;" aria-label="Lecture / Pause">${svgIcon(playing ? 'pause' : 'play', 22)}</button>
+          <button type="button" id="mus-next" style="background:none;border:none;color:#fff;cursor:pointer;" aria-label="Suivant">${svgIcon('next', 22)}</button>
         </div>
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--ios-text-sec);margin-bottom:8px;">À SUIVRE</div>
-      ${MUSIC_TRACKS.map(
-        (t, idx) => `
-        <button class="phone-row" data-track-idx="${idx}" style="border-radius:12px;background:${idx === (ctx.state.musicIndex || 0) ? '#1c1c1e' : 'transparent'};">
+      <div style="font-size:12px;font-weight:700;opacity:0.65;margin-bottom:8px;">À SUIVRE</div>
+      ${tracks
+        .map(
+          (t, i) => `
+        <button type="button" class="phone-row" data-track-idx="${i}" style="border-radius:12px;">
           <div>
-            <div class="pr-name" style="${idx === (ctx.state.musicIndex || 0) ? 'color:#fa233b;' : ''}">${esc(t.title)}</div>
+            <div class="pr-name" style="${i === idx ? 'color:#fa233b;' : ''}">${esc(t.title)}</div>
             <div class="pr-sub">${esc(t.artist)}</div>
           </div>
           <span class="pr-time">${esc(t.duration)}</span>
         </button>
       `
-      ).join('')}
+        )
+        .join('')}
     </div>
   `;
 
   container.querySelector('#mus-play')?.addEventListener('click', () => {
     ctx.state.musicPlaying = !ctx.state.musicPlaying;
-    if (ctx.state.musicPlaying) sound.startMusic();
-    else sound.stopMusic();
+    if (ctx.state.musicPlaying) playTrack(track);
+    else {
+      sound.stopMusic();
+      sound.stopCustomAudio();
+    }
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelector('#mus-prev')?.addEventListener('click', () => {
     sound.playTap();
-    ctx.state.musicIndex = ((ctx.state.musicIndex || 0) - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    ctx.state.musicIndex = (idx - 1 + tracks.length) % tracks.length;
+    if (ctx.state.musicPlaying) playTrack(tracks[ctx.state.musicIndex]);
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelector('#mus-next')?.addEventListener('click', () => {
     sound.playTap();
-    ctx.state.musicIndex = ((ctx.state.musicIndex || 0) + 1) % MUSIC_TRACKS.length;
+    ctx.state.musicIndex = (idx + 1) % tracks.length;
+    if (ctx.state.musicPlaying) playTrack(tracks[ctx.state.musicIndex]);
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelectorAll('[data-track-idx]').forEach((b) => {
     b.addEventListener('click', () => {
       ctx.state.musicIndex = parseInt(b.dataset.trackIdx, 10);
       ctx.state.musicPlaying = true;
-      sound.startMusic();
+      playTrack(tracks[ctx.state.musicIndex]);
+      ctx.syncControlCenterUi();
       renderMusicApp(container, ctx);
     });
   });
@@ -1368,25 +1457,25 @@ function renderCalculatorApp(container) {
   });
 }
 
-/* ==================== 12. WEATHER ==================== */
+/* ==================== 12. WEATHER (100% SVG) ==================== */
 function renderWeatherApp(container) {
   container.innerHTML = `
-    <div class="app-scroll" style="background:linear-gradient(180deg,#121c33 0%,#1f3354 60%,#121929 100%);padding:24px 18px;text-align:center;">
+    <div class="app-scroll" style="background:linear-gradient(180deg,#121c33 0%,#1f3354 60%,#121929 100%);color:#fff;padding:24px 18px;text-align:center;">
       <div style="font-size:24px;font-weight:500;">Quartier du Hangar</div>
       <div style="font-size:74px;font-weight:200;line-height:1.05;margin:4px 0;">11°</div>
       <div style="font-size:16px;color:rgba(255,255,255,0.85);">Pluie fine nocturne</div>
       <div style="font-size:14px;color:rgba(255,255,255,0.68);margin-bottom:22px;">Max. 15°  •  Min. 9°</div>
-      <div style="background:rgba(255,255,255,0.09);border-radius:18px;padding:14px;text-align:left;margin-bottom:14px;">
+      <div class="liquid-glass" style="border-radius:18px;padding:14px;text-align:left;margin-bottom:14px;">
         <div style="font-size:11px;font-weight:700;opacity:0.7;margin-bottom:10px;">PRÉVISIONS DE LA NUIT</div>
         <div style="display:flex;justify-content:space-between;text-align:center;font-size:13px;">
-          <div><div>Maint.</div><div style="margin:6px 0;font-size:18px;">🌧️</div><strong>11°</strong></div>
-          <div><div>01h</div><div style="margin:6px 0;font-size:18px;">🌧️</div><strong>10°</strong></div>
-          <div><div>02h</div><div style="margin:6px 0;font-size:18px;">☁️</div><strong>10°</strong></div>
-          <div><div>03h</div><div style="margin:6px 0;font-size:18px;">☁️</div><strong>9°</strong></div>
-          <div><div>04h</div><div style="margin:6px 0;font-size:18px;">🌙</div><strong>9°</strong></div>
+          <div><div>Maint.</div><div style="margin:6px 0;">${svgIcon('cloudRain', 20)}</div><strong>11°</strong></div>
+          <div><div>01h</div><div style="margin:6px 0;">${svgIcon('cloudRain', 20)}</div><strong>10°</strong></div>
+          <div><div>02h</div><div style="margin:6px 0;">${svgIcon('cloud', 20)}</div><strong>10°</strong></div>
+          <div><div>03h</div><div style="margin:6px 0;">${svgIcon('cloud', 20)}</div><strong>9°</strong></div>
+          <div><div>04h</div><div style="margin:6px 0;">${svgIcon('moon', 20)}</div><strong>9°</strong></div>
         </div>
       </div>
-      <div style="background:rgba(255,255,255,0.09);border-radius:18px;padding:14px;text-align:left;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.85);">
+      <div class="liquid-glass" style="border-radius:18px;padding:14px;text-align:left;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.88);">
         <strong>Visibilité réduite :</strong> Brouillard léger près des parkings souterrains et des quais. Chaussée glissante.
       </div>
     </div>
@@ -2794,9 +2883,10 @@ function renderPatateBocalApp(container, ctx) {
   });
 }
 
-/* ==================== 16. SETTINGS ==================== */
+/* ==================== 16. SETTINGS (Dark/Light Mode + 100% SVG) ==================== */
 function renderSettingsApp(container, ctx) {
   const bat = batteryMonitor.getSnapshot();
+  const isLight = ctx.state.theme === 'light';
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Réglages</span>
@@ -2807,43 +2897,57 @@ function renderSettingsApp(container, ctx) {
       <div class="settings-group">
         <div class="settings-row">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="msg-avatar" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6);">LM</div>
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;">LM</div>
             <div>
               <div style="font-size:16px;font-weight:600;">${esc(OWNER_PROFILE.firstName)} ${esc(OWNER_PROFILE.lastName)}</div>
-              <div style="font-size:12px;color:var(--ios-text-sec);">${esc(OWNER_PROFILE.email)}</div>
+              <div style="font-size:12px;opacity:0.65;">${esc(OWNER_PROFILE.email)}</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="settings-group">
-        <div class="settings-row"><span>📶 Wi-Fi</span><span class="settings-val">LeHangar_Guest (Hors portée)</span></div>
-        <div class="settings-row"><span>📡 Réseau cellulaire</span><span class="settings-val">5G</span></div>
         <div class="settings-row">
-          <span>🔋 Batterie</span>
-          <span class="settings-val" style="color:${bat.charging ? '#30d158' : 'inherit'};">
-            ${bat.percent}% ${bat.charging ? '⚡ En charge' : ''} (${bat.isReal ? 'réelle' : 'simulée'})
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon(isLight ? 'sun' : 'moon', 17)} Apparence (${isLight ? 'Mode Clair' : 'Mode Sombre'})</span>
+          <button type="button" class="ios-switch ${isLight ? 'on' : ''}" id="set-theme-switch" aria-label="Changer mode sombre/clair"></button>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('wifi', 17)} Wi-Fi</span>
+          <span class="settings-val">${ctx.state.ccWifi ? 'LeHangar_Guest' : 'Désactivé'}</span>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('signal', 17)} Réseau cellulaire</span>
+          <span class="settings-val">${ctx.state.ccAirplane ? 'Mode Avion' : ctx.state.ccCellular ? '5G' : 'Coupé'}</span>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('battery', 17)} Batterie</span>
+          <span class="settings-val" style="color:${bat.charging ? '#10b981' : 'inherit'};">
+            ${bat.percent}% ${bat.charging ? 'En charge' : ''} (${bat.isReal ? 'réelle' : 'simulée'})
           </span>
         </div>
       </div>
 
       <div class="settings-group">
         <div class="settings-row">
-          <span>🔊 Sons & bruitages</span>
-          <button class="ios-switch ${sound.enabled ? 'on' : ''}" id="set-sound-switch"></button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('speaker', 17)} Sons & bruitages</span>
+          <button type="button" class="ios-switch ${sound.enabled ? 'on' : ''}" id="set-sound-switch"></button>
         </div>
         <div class="settings-row">
-          <span>🔒 Verrouiller le téléphone</span>
-          <button class="ios-back-btn" id="set-lock-btn" style="font-size:14px;">Verrouiller</button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('lock', 17)} Verrouiller le pPhone</span>
+          <button type="button" class="ios-back-btn" id="set-lock-btn" style="font-size:14px;">Verrouiller</button>
         </div>
         <div class="settings-row">
-          <span>↺ Recommencer la démo</span>
-          <button class="ios-back-btn" id="set-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la démo</span>
+          <button type="button" class="ios-back-btn" id="set-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
         </div>
       </div>
     </div>
   `;
 
+  container.querySelector('#set-theme-switch')?.addEventListener('click', () => {
+    ctx.toggleTheme();
+    renderSettingsApp(container, ctx);
+  });
   container.querySelector('#set-sound-switch')?.addEventListener('click', () => {
     ctx.toggleSound();
     renderSettingsApp(container, ctx);

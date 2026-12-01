@@ -3069,3 +3069,532 @@ html, body {
   .hw-btn { display: none; }
   .iphone-screen { border-radius: 0; }
 }
+
+
+/* ==========================================================================
+   LIQUID GLASS DESIGN SYSTEM, LIGHT/DARK MODE, Z FOLD 8 ULTRA & CONTROL CENTER
+   ========================================================================== */
+
+.ui-svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Signature Liquid Glass refraction surface */
+.liquid-glass {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.14) 100%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.34);
+}
+
+/* Brightness veil controlled by Control Center slider */
+.brightness-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+/* Top-right Control Center trigger inside status bar */
+.cc-trigger {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 4px 2px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* ==================== LIQUID GLASS CONTROL CENTER ==================== */
+.control-center {
+  position: absolute;
+  inset: 0;
+  z-index: 140;
+  background: rgba(8, 12, 22, 0.74);
+  backdrop-filter: blur(44px) saturate(200%);
+  -webkit-backdrop-filter: blur(44px) saturate(200%);
+  display: flex;
+  flex-direction: column;
+  padding: 50px 16px 10px;
+  color: #fff;
+  animation: ccBloomOpen 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 85% 0%;
+}
+
+@keyframes ccBloomOpen {
+  from { opacity: 0; transform: scale(0.86) translateY(-28px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cc-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.cc-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  opacity: 0.9;
+}
+.cc-close-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: start;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cc-tile {
+  animation: ccTilePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.cc-tile:nth-child(1) { animation-delay: 0.03s; }
+.cc-tile:nth-child(2) { animation-delay: 0.06s; }
+.cc-tile:nth-child(3) { animation-delay: 0.09s; }
+.cc-tile:nth-child(4) { animation-delay: 0.12s; }
+.cc-tile:nth-child(5) { animation-delay: 0.15s; }
+
+@keyframes ccTilePop {
+  from { opacity: 0; transform: scale(0.84) translateY(-12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cc-conn-box {
+  border-radius: 26px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  justify-items: center;
+  align-items: center;
+}
+
+.cc-round-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.18s ease;
+}
+.cc-round-btn:active { transform: scale(0.92); }
+.cc-round-btn.on-blue { background: #0a84ff; border-color: rgba(255,255,255,0.4); box-shadow: 0 4px 14px rgba(10,132,255,0.45); }
+.cc-round-btn.on-green { background: #30d158; border-color: rgba(255,255,255,0.4); box-shadow: 0 4px 14px rgba(48,209,88,0.45); }
+.cc-round-btn.on-orange { background: #ff9f0a; border-color: rgba(255,255,255,0.4); box-shadow: 0 4px 14px rgba(255,159,10,0.45); }
+
+.cc-music-box {
+  border-radius: 26px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cc-music-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cc-music-artist {
+  font-size: 12px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+.cc-music-ctrls {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: 12px;
+}
+.cc-m-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cc-m-btn:active { background: rgba(255, 255, 255, 0.3); transform: scale(0.92); }
+
+.cc-mini-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cc-square-btn {
+  height: 68px;
+  border-radius: 22px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+}
+.cc-square-btn:active { transform: scale(0.93); }
+.cc-square-btn.active {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0b101d !important;
+}
+.cc-square-btn.active-purple {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+  color: #fff !important;
+}
+
+.cc-wide-btn {
+  grid-column: span 2;
+  height: 58px;
+  border-radius: 22px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.18s ease;
+}
+.cc-wide-btn.active {
+  background: linear-gradient(135deg, #5e5ce6, #7c3aed) !important;
+  color: #fff !important;
+}
+
+.cc-sliders-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  height: 136px;
+}
+.cc-vslider {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cc-vslider-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(235, 244, 255, 0.85));
+  pointer-events: none;
+  transition: height 0.06s linear;
+}
+.cc-vslider-ico {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 14px;
+  color: #111827;
+  pointer-events: none;
+}
+
+.cc-bottom-row {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ==================== LIQUID GLASS APPLIED GLOBALLY TO APPS ==================== */
+.home-dock.liquid-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.ios-nav {
+  background: rgba(24, 26, 36, 0.62);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+.ios-tabbar {
+  background: rgba(24, 26, 36, 0.72);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+.settings-group, .memo-item, .az-card, .safari-page, .map-sheet, .googol-result, .nc-item {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* ==================== LIGHT MODE (MODE CLAIR LIQUID GLASS) ==================== */
+.iphone-screen.light-mode .app-viewport,
+.iphone-screen.light-mode .app-container {
+  background: linear-gradient(180deg, #eef2f9 0%, #e4eaf5 100%);
+  color: #0f172a;
+}
+.iphone-screen.light-mode .ios-nav {
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+.iphone-screen.light-mode .ios-tabbar {
+  background: rgba(255, 255, 255, 0.78);
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+.iphone-screen.light-mode .ios-tab { color: #64748b; }
+.iphone-screen.light-mode .ios-tab.active { color: #007aff; }
+.iphone-screen.light-mode .settings-group,
+.iphone-screen.light-mode .memo-item,
+.iphone-screen.light-mode .az-card,
+.iphone-screen.light-mode .safari-page,
+.iphone-screen.light-mode .map-sheet,
+.iphone-screen.light-mode .googol-result,
+.iphone-screen.light-mode .note-card,
+.iphone-screen.light-mode .bank-tx-row,
+.iphone-screen.light-mode .msg-list-item,
+.iphone-screen.light-mode .phone-row {
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+.iphone-screen.light-mode .bubble.them {
+  background: rgba(226, 232, 240, 0.92);
+  color: #0f172a;
+}
+.iphone-screen.light-mode .choices-dock,
+.iphone-screen.light-mode .chat-readonly-bar {
+  background: rgba(255, 255, 255, 0.84);
+  color: #475569;
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+.iphone-screen.light-mode .choice-btn {
+  background: rgba(10, 132, 255, 0.12);
+  color: #0f172a;
+}
+.iphone-screen.light-mode .kefa-text,
+.iphone-screen.light-mode .kefa-author-btn,
+.iphone-screen.light-mode .note-reader,
+.iphone-screen.light-mode .gr-title {
+  color: #0f172a;
+}
+.iphone-screen.light-mode .gr-title { color: #1d4ed8; }
+.iphone-screen.light-mode .gr-snip,
+.iphone-screen.light-mode .kefa-handle,
+.iphone-screen.light-mode .msg-snip,
+.iphone-screen.light-mode .pr-sub,
+.iphone-screen.light-mode .settings-val,
+.iphone-screen.light-mode .note-card-sub {
+  color: #475569;
+}
+.iphone-screen.light-mode .kefa-post {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+.iphone-screen.light-mode .safari-url-bar,
+.iphone-screen.light-mode .googol-searchbox,
+.iphone-screen.light-mode .safari-tab-pill {
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.iphone-screen.light-mode .safari-tab-pill.active {
+  background: #0a84ff;
+  color: #fff;
+}
+.iphone-screen.light-mode .home-bar.dark-adaptive {
+  background: rgba(15, 23, 42, 0.6);
+}
+.iphone-screen.light-mode .status-bar.in-app-light {
+  color: #0f172a;
+}
+
+/* ==================== Z FOLD 8 ULTRA + IPHONE DUO UNFOLD ANIMATION ==================== */
+.iphone-shell {
+  transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+  perspective: 1400px;
+}
+
+/* Desktop Z Fold Unfolded Preview Mode */
+.iphone-shell.zfold-unfolded {
+  width: min(740px, calc(100vw - 390px));
+  aspect-ratio: auto;
+  border-radius: 36px;
+}
+.iphone-shell.zfold-unfolded .iphone-screen {
+  border-radius: 26px;
+}
+
+/* Duo 3D Hinge Unfold / Fold Animation! */
+.iphone-shell.folding-anim .iphone-screen {
+  animation: duoUnfoldScreen 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes duoUnfoldScreen {
+  0% { transform: scaleX(0.76) rotateY(-10deg); filter: brightness(1.15); }
+  45% { transform: scaleX(1.03) rotateY(4deg); filter: brightness(1.08); }
+  100% { transform: scaleX(1) rotateY(0deg); filter: brightness(1); }
+}
+
+.fold-hinge-fx {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  transform: translateX(-50%);
+  z-index: 210;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), rgba(125, 211, 252, 0.3), transparent);
+  animation: hingeGlint 0.58s ease forwards;
+}
+@keyframes hingeGlint {
+  0% { opacity: 0; width: 4px; }
+  35% { opacity: 0.95; width: 34px; }
+  100% { opacity: 0; width: 8px; }
+}
+
+/* Adaptive Unfolded Layout (applies both on real Z Fold 8 Ultra unfolded AND desktop preview!) */
+.iphone-shell.zfold-unfolded .app-grid,
+.iphone-screen.is-unfolded .app-grid {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+.iphone-shell.zfold-unfolded .widgets-row,
+.iphone-screen.is-unfolded .widgets-row {
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+.iphone-shell.zfold-unfolded .home-dock,
+.iphone-screen.is-unfolded .home-dock {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+.iphone-shell.zfold-unfolded .lock-bottom-stack,
+.iphone-screen.is-unfolded .lock-bottom-stack {
+  max-width: 460px;
+  width: 100%;
+  margin: 0 auto;
+}
+.iphone-shell.zfold-unfolded .photos-grid,
+.iphone-screen.is-unfolded .photos-grid {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* Real Samsung / Z Fold 8 Ultra (both folded AND unfolded!) -> 100% FULLSCREEN! */
+@media (max-width: 1024px) and (pointer: coarse), (max-width: 540px) {
+  .companion-panel { display: none !important; }
+  .stage-bg { padding: 0 !important; }
+  .iphone-shell, .iphone-shell.zfold-unfolded {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    aspect-ratio: auto !important;
+  }
+  .hw-btn { display: none !important; }
+  .iphone-screen, .iphone-shell.zfold-unfolded .iphone-screen {
+    border-radius: 0 !important;
+  }
+}
+
+/* ==================== POIRESTORE & KEFA COMMENTS ==================== */
+.store-hero {
+  margin: 10px 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32);
+}
+.store-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 0.5px solid var(--ios-sep-dark);
+}
+.store-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.store-get-btn {
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: none;
+  background: rgba(10, 132, 255, 0.18);
+  color: #38bdf8;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.store-get-btn:active { transform: scale(0.94); }
+.store-get-btn.blocked {
+  background: rgba(255, 69, 58, 0.18);
+  color: #ff6961;
+}
+
+.kefa-post-clickable {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.kefa-post-clickable:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+.kefa-comment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-top: 6px;
+}

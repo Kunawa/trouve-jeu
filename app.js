@@ -1,16 +1,140 @@
 (function () {
 "use strict";
 
+/* ===== svg.js ===== */
+// Crisp unified SVG icon library — zero emojis for buttons or UI symbols!
+const SVG_PATHS = {
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 018 0V11"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 017.4-2.1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>',
+  phone: '<path d="M6.6 3.8c.4-.4 1-.5 1.5-.2l2.6 1.8c.5.3.7 1 .4 1.5l-1 2a10 10 0 004.8 4.8l2-1c.5-.3 1.2-.1 1.5.4l1.8 2.6c.3.5.2 1.1-.2 1.5l-1.3 1.3c-1.2 1.2-3 1.5-4.5.8-4.4-2.1-8-5.7-10.1-10.1-.7-1.5-.4-3.3.8-4.5l1.7-1.1z"/>',
+  message: '<path d="M12 4C6.9 4 3 7.3 3 11.4c0 2.3 1.2 4.3 3.1 5.7-.2 1.3-.8 2.4-1.6 3.1 1.6.1 3.2-.4 4.4-1.2 1 .3 2 .5 3.1.5 5.1 0 9-3.3 9-7.4S17.1 4 12 4z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/>',
+  speaker: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>',
+  mute: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  keypad: '<circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="6" r="1.5" fill="currentColor"/><circle cx="18" cy="6" r="1.5" fill="currentColor"/><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  voicemail: '<circle cx="6.5" cy="12" r="3.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M6.5 15.5h11"/>',
+  bell: '<path d="M18 8a6 6 0 10-12 0c0 6-2 8-2 8h16s-2-2-2-8"/><path d="M10 19a2 2 0 004 0"/>',
+  camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  torch: '<path d="M7 2h10v3l-2 3v14H9V8L7 5V2z"/><path d="M12 11v3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  moon: '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
+  wifi: '<path d="M2 8.5a14 14 0 0120 0M5.5 12a9.5 9.5 0 0113 0M9 15.5a5 5 0 016 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+  signal: '<path d="M4 18v-3M9 18v-6M14 18V9M19 18V5"/>',
+  bluetooth: '<path d="M7 7l10 10-5 4V3l5 4-10 10"/>',
+  airplane: '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>',
+  play: '<polygon points="7,5 19,12 7,19" fill="currentColor" stroke="none"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+  prev: '<polygon points="18,6 9,12 18,18" fill="currentColor" stroke="none"/><rect x="5" y="6" width="2.5" height="12" rx="1" fill="currentColor" stroke="none"/>',
+  next: '<polygon points="6,6 15,12 6,18" fill="currentColor" stroke="none"/><rect x="16.5" y="6" width="2.5" height="12" rx="1" fill="currentColor" stroke="none"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="0.9" fill="currentColor"/>',
+  heart: '<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0112 6.8 4.5 4.5 0 0120 9.5c0 5.7-8 11-8 11z"/>',
+  heartFill: '<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0112 6.8 4.5 4.5 0 0120 9.5c0 5.7-8 11-8 11z" fill="currentColor"/>',
+  repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>',
+  comment: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+  pin: '<path d="M12 21s-6-5.4-6-10a6 6 0 1112 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+  home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  cart: '<circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/><path d="M2 3h3l2.2 11h11.3l2.5-8H6.2"/>',
+  box: '<path d="M12 2l9 4.5v11L12 22l-9-4.5v-11L12 2z"/><path d="M12 22V11M21 6.5L12 11 3 6.5"/>',
+  bag: '<path d="M6 7h12l1.5 13H4.5L6 7z"/><path d="M9 7V5a3 3 0 016 0v2"/>',
+  bank: '<path d="M3 10l9-6 9 6H3zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+  note: '<path d="M6 3h9l4 4v14H6V3z"/><path d="M15 3v4h4M9 12h6M9 16h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18"/>',
+  battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><rect x="4.5" y="9.5" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"/>',
+  refresh: '<path d="M21 12a9 9 0 11-2.6-6.3L21 8"/><path d="M21 3v5h-5"/>',
+  alert: '<path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/>',
+  check: '<path d="M5 13l4 4L19 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  cloudRain: '<path d="M6 15a4 4 0 01-.5-7.9A5.5 5.5 0 0116.3 6a4 4 0 011.2 7.8"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  cloud: '<path d="M6.5 18h11a4.5 4.5 0 00.9-8.9A6 6 0 006.8 8.3 4.5 4.5 0 006.5 18z"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h2M12 12h4M8 16h2M12 16h4"/>',
+  download: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>',
+  gamepad: '<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/>',
+  store: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
+  fold: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/>',
+  rotateLock: '<path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v4h-4"/><rect x="9.5" y="11" width="5" height="4" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 013 0V11"/>',
+  sparkle: '<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>',
+  sdCard: '<path d="M7 3h7l4 4v14H7V3z"/><path d="M10 7v3M13 7v3"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  chevronLeft: '<path d="M15 6l-6 6 6 6"/>',
+  chevronRight: '<path d="M9 6l6 6-6 6"/>',
+  backspace: '<path d="M21 6H9l-6 6 6 6h12V6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',
+};
+
+function svgIcon(name, size = 18, cls = '') {
+  const path = SVG_PATHS[name] || SVG_PATHS.info;
+  return `<svg class="ui-svg ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+}
+
+
+/* ===== media-manifest.js ===== */
+// Auto-generated by build.js from /media folders
+const USER_MEDIA = {
+  "photos": [],
+  "enregistrements": [],
+  "boiteVocale": [],
+  "musique": []
+};
+
+
 /* ===== sound.js ===== */
 // Web Audio API synthesized iOS & narrative sound effects (zero external assets required)
 class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.volume = 0.85;
     this.ringTimer = null;
     this.ringNodes = [];
     this.musicNodes = null;
     this.memoTimer = null;
+  }
+
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    this.enabled = this.volume > 0.02;
+    if (this._activeVoice) this._activeVoice.volume = this.volume;
+    if (this._customAudio) this._customAudio.volume = this.volume;
+    if (!this.enabled) {
+      this.stopRingback();
+      this.stopMusic();
+      this.stopMemoAudio();
+    }
+  }
+
+  playCustomAudio(src, onEnded) {
+    this.stopCustomAudio();
+    if (!this.enabled) return null;
+    try {
+      const a = new Audio(src);
+      a.volume = this.volume;
+      this._customAudio = a;
+      a.onended = () => {
+        if (this._customAudio === a) this._customAudio = null;
+        if (onEnded) onEnded();
+      };
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return a;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  stopCustomAudio() {
+    if (this._customAudio) {
+      try {
+        this._customAudio.pause();
+        this._customAudio.currentTime = 0;
+      } catch (_) {}
+      this._customAudio = null;
+    }
   }
 
   ensureContext() {
@@ -1545,6 +1669,93 @@ const KEFA_DMS = [
   },
 ];
 
+// Comments visible when opening any Kefa post
+const KEFA_COMMENTS = {
+  kp1: [
+    { author: 'clara_shoot', time: 'il y a 18 min', text: "Attends quoi ?! Il était pas avec toi dans la fosse ? Appelle-moi Léo !" },
+    { author: 'lehangar_live', time: 'il y a 12 min', text: "Bonsoir, nos équipes ferment les portes A et B. Passez au guichet sécurité si besoin." },
+  ],
+  kp2: [
+    { author: 'leo_vlt', time: 'il y a 50 min', text: "Concert de fou mais mon pote a disparu avant le rappel…" },
+    { author: 'memepatate_fr', time: 'il y a 42 min', text: "Le son sur Midnight Echoes était lunaire !" },
+  ],
+  kp3: [
+    { author: 'clara_shoot', time: 'il y a 2 h', text: "Amusez-vous bien les gars, pense aux photos du rappel !" },
+  ],
+  kp4: [
+    { author: 'leo_vlt', time: 'il y a 3 h', text: "C'est impossible d'atteindre la dernière patate, elle est trop grosse dans le bocal !" },
+    { author: 'lucas_mrl', time: 'il y a 3 h', text: "Skill issue @leo_vlt, j'ai déjà fait 124 points." },
+  ],
+  kp7: [
+    { author: 'lucas_mrl', time: '21 mai', text: "Merci Clara ! T'inquiète j'ai fait attention en repartant." },
+    { author: 'petitcourrier', time: '21 mai', text: "Bonjour, notre rédaction enquête sur le secteur du Quai Nord. N'hésitez pas à nous écrire." },
+  ],
+  kp8: [
+    { author: 'lehangar_live', time: '20 mai', text: "Nous rappelons que la salle n'est pas liée aux véhicules stationnés sur la voie publique." },
+    { author: 'clara_shoot', time: '20 mai', text: "Bizarre quand même que les caméras du Parking Est soient coupées pile ce week-end..." },
+  ],
+  kp9: [
+    { author: 'clara_shoot', time: '19 mai', text: "Supprime ce post Lucas, on sait jamais qui lit ici..." },
+  ],
+  kp10: [
+    { author: 'leo_vlt', time: '18 mai', text: "Le meilleur dessin du monde, joyeux anniv frérot !" },
+  ],
+};
+
+// Interactive comment choices available ONLY on specific key tweets!
+const KEFA_COMMENT_CHOICES = {
+  kp1: [
+    {
+      id: 'kc-leo-found',
+      text: "Léo, ce n'est pas Lucas. J'ai trouvé son pPhone près du Parking Est, regarde tes Messages !",
+      choiceTag: 'Commenté le post de Léo sur Kefa',
+      clueId: 'clue-kefa-leo',
+      replyAuthor: 'leo_vlt',
+      replyText: "QUOI ?! Je regarde mes Messages tout de suite, ne bouge pas !",
+    },
+    {
+      id: 'kc-leo-discreet',
+      text: "Quelqu'un surveille ce compte (@k_ombre77). Ne donne aucune info publique ici, passe en privé.",
+      choiceTag: 'Averti Léo discrètement sur Kefa',
+      clueId: 'clue-kefa-leo',
+      replyAuthor: 'leo_vlt',
+      replyText: "Ok reçu… je supprime rien mais j'attends tes messages en privé.",
+    },
+  ],
+  kp7: [
+    {
+      id: 'kc-clara-warn',
+      text: "Clara, j'ai retrouvé le téléphone de Lucas. Est-ce que tu sais ce qu'il a photographié mardi ?",
+      choiceTag: 'Questionné Clara publiquement sur Kefa',
+      clueId: 'clue-kefa-clara',
+      replyAuthor: 'clara_shoot',
+      replyText: "Oh non… Vérifie son appli Photos et ses commandes Amazoof, il avait peur qu'on le suive !",
+    },
+  ],
+  kp8: [
+    {
+      id: 'kc-press-tip',
+      text: "Un photographe présent ce soir au Hangar a peut-être des preuves photo de ces livraisons.",
+      choiceTag: 'Alerté Le Petit Courrier sur Kefa',
+      clueId: 'clue-news-article',
+      replyAuthor: 'petitcourrier',
+      replyText: "Merci pour ce signalement. Notre journaliste de permanence vous contacte au plus vite.",
+    },
+  ],
+};
+
+// PoireStore (Fake App Store — cannot install apps yet!)
+const POIRESTORE_APPS = [
+  { id: 'ps1', name: 'Instagrom', sub: 'Photos & Stories', cat: 'Réseaux', rating: '4,7', icon: 'camera', bg: 'linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6)' },
+  { id: 'ps2', name: 'TockTock', sub: 'Vidéos courtes & trends', cat: 'Divertissement', rating: '4,8', icon: 'music', bg: 'linear-gradient(135deg, #111827, #06b6d4)' },
+  { id: 'ps3', name: 'Snappo', sub: 'Messages éphémères', cat: 'Réseaux', rating: '4,5', icon: 'sparkle', bg: 'linear-gradient(135deg, #facc15, #eab308)' },
+  { id: 'ps4', name: 'SpotiPoire', sub: 'Streaming musical', cat: 'Musique', rating: '4,9', icon: 'speaker', bg: 'linear-gradient(135deg, #22c55e, #15803d)' },
+  { id: 'ps5', name: 'Clash of Patates', sub: 'Stratégie & Purée', cat: 'Jeux', rating: '4,6', icon: 'gamepad', bg: 'linear-gradient(135deg, #ea580c, #b91c1c)' },
+  { id: 'ps6', name: 'MineCroûte', sub: 'Blocs & Survie', cat: 'Jeux', rating: '4,8', icon: 'box', bg: 'linear-gradient(135deg, #16a34a, #713f12)' },
+  { id: 'ps7', name: 'UberFrites', sub: 'Livraison express nuit', cat: 'Cuisine', rating: '4,4', icon: 'bag', bg: 'linear-gradient(135deg, #0f172a, #10b981)' },
+  { id: 'ps8', name: 'Vintedel', sub: 'Vêtements seconde main', cat: 'Shopping', rating: '4,7', icon: 'store', bg: 'linear-gradient(135deg, #0d9488, #0284c7)' },
+];
+
 const MAP_PLACES = [
   {
     id: 'place-hangar',
@@ -1849,6 +2060,16 @@ const HOME_APPS = [
     </svg>`,
   },
   {
+    id: 'appstore',
+    name: 'PoireStore',
+    bg: 'linear-gradient(155deg, #38bdf8, #2563eb 60%, #1d4ed8)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <line x1="30" y1="13" x2="16" y2="45" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+      <line x1="30" y1="13" x2="44" y2="45" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+      <line x1="12" y1="36" x2="48" y2="36" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
     id: 'settings',
     name: 'Réglages',
     bg: 'linear-gradient(180deg, #d1d1d6, #8e8e93)',
@@ -1904,7 +2125,9 @@ const DOCK_APPS = [
 
 
 /* ===== social-commerce.js ===== */
-// NéoBanque (Bank App with Login), Kefa (Twitter Parody), and Amazoof (Amazon Parody)
+// NéoBanque, Kefa (with clickable Tweet details + Comments + Branching Comment Choices!), Amazoof & PoireStore
+// 100% SVG icons — ZERO emojis on UI buttons or symbols!
+
 
 
 function escSC(str) {
@@ -1920,9 +2143,11 @@ function renderBankApp(container, ctx) {
     container.innerHTML = `
       <div class="bank-login-wrap">
         <div style="text-align:center;margin-bottom:24px;">
-          <div style="width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#059669,#10b981);display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:10px;box-shadow:0 8px 22px rgba(16,185,129,0.35);">🏛️</div>
-          <h2 style="margin:0;font-size:24px;">NéoBanque</h2>
-          <p style="margin:5px 0 0;font-size:13px;color:var(--ios-text-sec);">Espace client sécurisé</p>
+          <div style="width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#059669,#10b981);display:inline-flex;align-items:center;justify-content:center;color:#fff;margin-bottom:10px;box-shadow:0 8px 22px rgba(16,185,129,0.35);">
+            ${svgIcon('bank', 28)}
+          </div>
+          <h2 style="margin:0;font-size:24px;color:#fff;">NéoBanque</h2>
+          <p style="margin:5px 0 0;font-size:13px;color:rgba(255,255,255,0.65);">Espace client sécurisé</p>
         </div>
 
         <label style="font-size:12px;color:#94a3b8;margin-bottom:4px;display:block;">Numéro d’identifiant</label>
@@ -1932,8 +2157,8 @@ function renderBankApp(container, ctx) {
         <input class="bank-input" id="bank-pw-input" type="password" inputmode="numeric" placeholder="••••••••" />
 
         <div id="bank-err" style="color:#f87171;font-size:12.5px;min-height:18px;margin-bottom:8px;"></div>
-        <button class="bank-btn" id="bank-login-btn">Se connecter</button>
-        <p style="text-align:center;font-size:11.5px;color:var(--ios-text-sec);margin-top:14px;">
+        <button type="button" class="bank-btn" id="bank-login-btn">Se connecter</button>
+        <p style="text-align:center;font-size:11.5px;color:rgba(255,255,255,0.58);margin-top:14px;">
           Identifiants oubliés ? Vérifiez vos notes personnelles.
         </p>
       </div>
@@ -1964,7 +2189,6 @@ function renderBankApp(container, ctx) {
     return;
   }
 
-  // Logged-in account view
   const selectedTx = ctx.state.bankSelectedTx
     ? BANK_TRANSACTIONS.find((t) => t.id === ctx.state.bankSelectedTx)
     : null;
@@ -1973,24 +2197,24 @@ function renderBankApp(container, ctx) {
     if (selectedTx.clueId) ctx.discoverClue(selectedTx.clueId);
     container.innerHTML = `
       <div class="ios-nav">
-        <button class="ios-back-btn" id="bank-tx-back" style="color:#10b981;">‹ Compte</button>
+        <button type="button" class="ios-back-btn" id="bank-tx-back" style="color:#10b981;">${svgIcon('chevronLeft', 18)} Compte</button>
         <span class="ios-nav-title">Détail paiement</span>
         <span style="width:48px"></span>
       </div>
       <div class="app-scroll" style="padding:18px 16px;">
         <div style="text-align:center;padding:18px 0 22px;border-bottom:0.5px solid var(--ios-sep-dark);">
-          <div style="font-size:14px;color:var(--ios-text-sec);">${escSC(selectedTx.merchant)}</div>
-          <div style="font-size:38px;font-weight:800;margin-top:4px;color:${selectedTx.amount > 0 ? '#34d399' : '#fff'};">
+          <div style="font-size:14px;opacity:0.7;">${escSC(selectedTx.merchant)}</div>
+          <div style="font-size:38px;font-weight:800;margin-top:4px;color:${selectedTx.amount > 0 ? '#10b981' : 'inherit'};">
             ${selectedTx.amount > 0 ? '+' : ''}${selectedTx.amount.toFixed(2).replace('.', ',')} €
           </div>
-          <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">${escSC(selectedTx.date)}</div>
+          <div style="font-size:12.5px;opacity:0.65;margin-top:4px;">${escSC(selectedTx.date)}</div>
         </div>
         <div class="settings-group" style="margin:16px 0;">
           <div class="settings-row"><span>Catégorie</span><span class="settings-val">${escSC(selectedTx.category)}</span></div>
-          <div class="settings-row"><span>Statut</span><span class="settings-val" style="color:#34d399;">Confirmé</span></div>
+          <div class="settings-row"><span>Statut</span><span class="settings-val" style="color:#10b981;">Confirmé</span></div>
           <div class="settings-row"><span>Carte</span><span class="settings-val">NéoCard •••• 4912</span></div>
           <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
-            <span style="font-size:12px;color:var(--ios-text-sec);">Libellé complet</span>
+            <span style="font-size:12px;opacity:0.65;">Libellé complet</span>
             <span>${escSC(selectedTx.ref)}</span>
           </div>
         </div>
@@ -2006,11 +2230,11 @@ function renderBankApp(container, ctx) {
 
   container.innerHTML = `
     <div class="ios-nav">
-      <span class="ios-nav-title" style="color:#34d399;">NéoBanque</span>
-      <button class="ios-back-btn" id="bank-logout" style="font-size:12.5px;color:#f87171;">Déconnexion</button>
+      <span class="ios-nav-title" style="color:#10b981;display:inline-flex;align-items:center;gap:6px;">${svgIcon('bank', 17)} NéoBanque</span>
+      <button type="button" class="ios-back-btn" id="bank-logout" style="font-size:12.5px;color:#f87171;">Déconnexion</button>
     </div>
     <div class="app-scroll">
-      <div class="bank-card-hero">
+      <div class="bank-card-hero" style="color:#fff;">
         <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.85;">
           <span>COMPTE COURANT</span>
           <span>NÉOCARD •••• 4912</span>
@@ -2019,18 +2243,18 @@ function renderBankApp(container, ctx) {
         <div style="font-size:12.5px;opacity:0.85;">${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • IBAN FR76 •••• 9042</div>
       </div>
 
-      <div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:var(--ios-text-sec);letter-spacing:0.5px;">
+      <div style="padding:8px 16px 4px;font-size:12px;font-weight:700;opacity:0.65;letter-spacing:0.5px;">
         DERNIERS PAIEMENTS
       </div>
 
       ${BANK_TRANSACTIONS.map(
         (tx) => `
-        <button class="bank-tx-row" data-tx="${tx.id}">
+        <button type="button" class="bank-tx-row" data-tx="${tx.id}">
           <div>
             <div style="font-size:14.5px;font-weight:600;">${escSC(tx.merchant)}</div>
-            <div style="font-size:12px;color:var(--ios-text-sec);margin-top:2px;">${escSC(tx.date)} • ${escSC(tx.category)}</div>
+            <div style="font-size:12px;opacity:0.65;margin-top:2px;">${escSC(tx.date)} • ${escSC(tx.category)}</div>
           </div>
-          <div style="font-size:15px;font-weight:700;color:${tx.amount > 0 ? '#34d399' : '#fff'};">
+          <div style="font-size:15px;font-weight:700;color:${tx.amount > 0 ? '#10b981' : 'inherit'};">
             ${tx.amount > 0 ? '+' : ''}${tx.amount.toFixed(2).replace('.', ',')} €
           </div>
         </button>
@@ -2055,19 +2279,20 @@ function renderBankApp(container, ctx) {
   });
 }
 
-/* ==================== KEFA (Fake Twitter — Auto Logged In!) ==================== */
+/* ==================== KEFA (Twitter Parody — 100% SVG, Openable Tweets + Choice Comments!) ==================== */
 function renderKefaApp(container, ctx) {
   const tab = ctx.state.kefaTab || 'feed';
   const profileHandle = ctx.state.kefaProfileHandle;
   const activeDmId = ctx.state.kefaDmId;
+  const openPostId = ctx.state.kefaOpenPostId;
 
-  // Profile View (clickable from ANY tweet or DM!)
+  // 1) Profile View (clickable from ANY tweet, comment, or DM!)
   if (profileHandle && KEFA_PROFILES[profileHandle]) {
     const p = KEFA_PROFILES[profileHandle];
     const posts = KEFA_POSTS.filter((post) => post.author === profileHandle);
     container.innerHTML = `
       <div class="ios-nav">
-        <button class="ios-back-btn" id="kefa-prof-back" style="color:#38bdf8;">‹ Retour</button>
+        <button type="button" class="ios-back-btn" id="kefa-prof-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Retour</button>
         <span class="ios-nav-title">${escSC(p.name)}</span>
         <span style="width:48px"></span>
       </div>
@@ -2075,21 +2300,24 @@ function renderKefaApp(container, ctx) {
         <div style="height:84px;background:${p.bannerColor};"></div>
         <div style="padding:0 16px 14px;border-bottom:0.5px solid var(--ios-sep-dark);">
           <div class="kefa-avatar" style="width:66px;height:66px;font-size:26px;margin-top:-33px;border:3px solid #000;background:${p.avatarColor};cursor:default;">
-            ${escSC(p.avatarText)}
+            ${p.handle === 'memepatate_fr' ? svgIcon('sparkle', 26) : escSC(p.avatarText)}
           </div>
           <div style="font-size:19px;font-weight:800;margin-top:6px;">${escSC(p.name)}</div>
-          <div style="font-size:13px;color:var(--ios-text-sec);">@${escSC(p.handle)}</div>
+          <div style="font-size:13px;opacity:0.65;">@${escSC(p.handle)}</div>
           <p style="font-size:13.5px;line-height:1.4;margin:8px 0;">${escSC(p.bio || 'Aucune bio renseignée.')}</p>
-          <div style="font-size:12px;color:var(--ios-text-sec);">📍 ${escSC(p.location)} • 📅 ${escSC(p.joined)}</div>
+          <div style="font-size:12px;opacity:0.65;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('pin', 13)} ${escSC(p.location)}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('calendar', 13)} ${escSC(p.joined)}</span>
+          </div>
           <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;">
-            <span><strong>${p.following}</strong> <span style="color:var(--ios-text-sec);">abonnements</span></span>
-            <span><strong>${p.followers}</strong> <span style="color:var(--ios-text-sec);">abonnés</span></span>
+            <span><strong>${p.following}</strong> <span style="opacity:0.65;">abonnements</span></span>
+            <span><strong>${p.followers}</strong> <span style="opacity:0.65;">abonnés</span></span>
           </div>
         </div>
         ${
           posts.length
             ? posts.map((post) => renderKefaPostHtml(post, ctx)).join('')
-            : `<div style="padding:26px;text-align:center;color:var(--ios-text-sec);font-size:13.5px;">@${escSC(p.handle)} n’a publié aucun kef.</div>`
+            : `<div style="padding:26px;text-align:center;opacity:0.65;font-size:13.5px;">@${escSC(p.handle)} n’a publié aucun kef.</div>`
         }
       </div>
     `;
@@ -2102,7 +2330,136 @@ function renderKefaApp(container, ctx) {
     return;
   }
 
-  // DM Thread View
+  // 2) Tweet Detail View (Open any tweet, read comments, and post choice comments on key tweets!)
+  if (openPostId) {
+    const post = KEFA_POSTS.find((p) => p.id === openPostId);
+    if (post) {
+      const prof = KEFA_PROFILES[post.author] || KEFA_PROFILES.lucas_mrl;
+      const baseComments = KEFA_COMMENTS[post.id] || [];
+      const userComments = ctx.state.kefaUserComments[post.id] || [];
+      const allComments = [...baseComments, ...userComments];
+      const choices = KEFA_COMMENT_CHOICES[post.id];
+      const alreadyCommented = ctx.state.kefaCommentedPosts.has(post.id);
+      const liked = ctx.state.kefaLikes.has(post.id);
+      const rekefed = ctx.state.kefaRekefs.has(post.id);
+
+      container.innerHTML = `
+        <div class="ios-nav">
+          <button type="button" class="ios-back-btn" id="kefa-post-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Kef</button>
+          <span class="ios-nav-title">Discussion</span>
+          <span style="width:48px"></span>
+        </div>
+        <div class="app-scroll">
+          <div style="padding:14px 16px;border-bottom:0.5px solid var(--ios-sep-dark);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <button type="button" class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">
+                ${prof.handle === 'memepatate_fr' ? svgIcon('sparkle', 18) : escSC(prof.avatarText)}
+              </button>
+              <button type="button" class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
+                <div style="font-weight:700;font-size:15px;">${escSC(prof.name)}</div>
+                <div class="kefa-handle">@${escSC(prof.handle)}</div>
+              </button>
+            </div>
+            <div style="font-size:15.5px;line-height:1.45;margin-bottom:10px;">${escSC(post.text)}</div>
+            <div style="font-size:12px;opacity:0.6;padding-bottom:10px;border-bottom:0.5px solid var(--ios-sep-dark);">${escSC(post.time)} · Kefa pour pPhone</div>
+            <div class="kefa-actions" style="padding-top:10px;justify-content:space-around;">
+              <span style="display:inline-flex;align-items:center;gap:5px;">${svgIcon('comment', 16)} ${post.replies + userComments.length}</span>
+              <button type="button" class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}" style="display:inline-flex;align-items:center;gap:5px;">
+                ${svgIcon('repeat', 16)} ${post.rekefs + (rekefed ? 1 : 0)}
+              </button>
+              <button type="button" class="kefa-act-btn ${liked ? 'liked' : ''}" data-kefa-like="${post.id}" style="display:inline-flex;align-items:center;gap:5px;">
+                ${svgIcon(liked ? 'heartFill' : 'heart', 16)} ${post.likes + (liked ? 1 : 0)}
+              </button>
+            </div>
+          </div>
+
+          <div style="padding:10px 16px 4px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">
+            COMMENTAIRES (${allComments.length})
+          </div>
+
+          ${
+            allComments.length
+              ? allComments
+                  .map((cm) => {
+                    const cp = KEFA_PROFILES[cm.author] || KEFA_PROFILES.lucas_mrl;
+                    return `
+                      <div class="kefa-post">
+                        <button type="button" class="kefa-avatar" data-open-kefa-profile="${cp.handle}" style="width:34px;height:34px;font-size:14px;background:${cp.avatarColor};">
+                          ${cp.handle === 'memepatate_fr' ? svgIcon('sparkle', 15) : escSC(cp.avatarText)}
+                        </button>
+                        <div class="kefa-body">
+                          <button type="button" class="kefa-author-btn" data-open-kefa-profile="${cp.handle}">
+                            <strong>${escSC(cp.name)}</strong> <span class="kefa-handle">@${escSC(cp.handle)} · ${escSC(cm.time)}</span>
+                          </button>
+                          <div class="kefa-text">${escSC(cm.text)}</div>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : `<div style="padding:20px;text-align:center;opacity:0.6;font-size:13px;">Aucun commentaire sur ce kef.</div>`
+          }
+        </div>
+        ${
+          choices && !alreadyCommented
+            ? `
+              <div class="choices-dock">
+                <div class="choices-label">Commenter en tant que @lucas_mrl</div>
+                ${choices
+                  .map(
+                    (ch) => `<button type="button" class="choice-btn" data-kefa-comment-choice="${ch.id}">${escSC(ch.text)}</button>`
+                  )
+                  .join('')}
+              </div>
+            `
+            : `<div class="chat-readonly-bar">${alreadyCommented ? 'Votre commentaire a été publié.' : 'Les commentaires sont fermés sur ce kef.'}</div>`
+        }
+      `;
+
+      container.querySelector('#kefa-post-back')?.addEventListener('click', () => {
+        sound.playTap();
+        ctx.state.kefaOpenPostId = null;
+        renderKefaApp(container, ctx);
+      });
+
+      container.querySelectorAll('[data-kefa-comment-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ch = choices.find((c) => c.id === btn.dataset.kefaCommentChoice);
+          if (!ch) return;
+          sound.playSend();
+          ctx.state.kefaCommentedPosts.add(post.id);
+          if (!ctx.state.kefaUserComments[post.id]) ctx.state.kefaUserComments[post.id] = [];
+          ctx.state.kefaUserComments[post.id].push({
+            author: 'lucas_mrl',
+            time: 'à l’instant',
+            text: ch.text,
+          });
+          if (ch.choiceTag) ctx.state.choicesMade.push(ch.choiceTag);
+          if (ch.clueId) ctx.discoverClue(ch.clueId);
+          renderKefaApp(container, ctx);
+
+          if (ch.replyText && ch.replyAuthor) {
+            setTimeout(() => {
+              ctx.state.kefaUserComments[post.id].push({
+                author: ch.replyAuthor,
+                time: 'maint.',
+                text: ch.replyText,
+              });
+              sound.playNotification();
+              if (ctx.state.activeApp === 'kefa' && ctx.state.kefaOpenPostId === post.id) {
+                renderKefaApp(container, ctx);
+              }
+            }, 2600);
+          }
+        });
+      });
+
+      wireKefaPostEvents(container, ctx);
+      return;
+    }
+  }
+
+  // 3) DM Thread View
   if (tab === 'dms' && activeDmId) {
     const dm = KEFA_DMS.find((d) => d.id === activeDmId);
     if (dm) {
@@ -2110,8 +2467,8 @@ function renderKefaApp(container, ctx) {
       const prof = KEFA_PROFILES[dm.withHandle];
       container.innerHTML = `
         <div class="ios-nav">
-          <button class="ios-back-btn" id="kefa-dm-back" style="color:#38bdf8;">‹ Messages</button>
-          <button class="kefa-author-btn" data-open-kefa-profile="${prof.handle}" style="text-align:center;">
+          <button type="button" class="ios-back-btn" id="kefa-dm-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Messages</button>
+          <button type="button" class="kefa-author-btn" data-open-kefa-profile="${prof.handle}" style="text-align:center;">
             <div style="font-size:14px;font-weight:700;">${escSC(prof.name)}</div>
             <div style="font-size:11px;color:#38bdf8;">@${escSC(prof.handle)} • Voir profil</div>
           </button>
@@ -2143,9 +2500,9 @@ function renderKefaApp(container, ctx) {
   if (tab === 'feed') {
     bodyHtml = `
       <div class="ios-nav">
-        <button class="kefa-avatar" data-open-kefa-profile="lucas_mrl" style="width:30px;height:30px;font-size:13px;background:${KEFA_PROFILES.lucas_mrl.avatarColor};">L</button>
+        <button type="button" class="kefa-avatar" data-open-kefa-profile="lucas_mrl" style="width:30px;height:30px;font-size:13px;background:${KEFA_PROFILES.lucas_mrl.avatarColor};">L</button>
         <span class="ios-nav-title" style="color:#38bdf8;font-weight:900;font-size:18px;">Kefa</span>
-        <span style="font-size:11px;color:var(--ios-text-sec);">@lucas_mrl</span>
+        <span style="font-size:11px;opacity:0.65;">@lucas_mrl</span>
       </div>
       <div class="app-scroll">
         ${KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')}
@@ -2162,7 +2519,7 @@ function renderKefaApp(container, ctx) {
           const prof = KEFA_PROFILES[dm.withHandle];
           const last = dm.messages[dm.messages.length - 1];
           return `
-            <button class="msg-list-item" data-kefa-dm="${dm.id}">
+            <button type="button" class="msg-list-item" data-kefa-dm="${dm.id}">
               <span class="msg-unread-dot ${dm.unread && !ctx.state.readKefaDms.has(dm.id) ? '' : 'read'}"></span>
               <div class="msg-avatar" style="background:${prof.avatarColor}">${escSC(prof.avatarText)}</div>
               <div class="msg-meta">
@@ -2177,17 +2534,14 @@ function renderKefaApp(container, ctx) {
         }).join('')}
       </div>
     `;
-  } else if (tab === 'me') {
-    ctx.state.kefaProfileHandle = 'lucas_mrl';
-    return renderKefaApp(container, ctx);
   }
 
   container.innerHTML = `
     ${bodyHtml}
     <nav class="ios-tabbar">
-      <button class="ios-tab ${tab === 'feed' ? 'active' : ''}" data-ktab="feed"><span class="tab-ico">🏠</span>Fil</button>
-      <button class="ios-tab ${tab === 'dms' ? 'active' : ''}" data-ktab="dms"><span class="tab-ico">✉️</span>Messages</button>
-      <button class="ios-tab" data-open-kefa-profile="lucas_mrl"><span class="tab-ico">👤</span>Profil</button>
+      <button type="button" class="ios-tab ${tab === 'feed' ? 'active' : ''}" data-ktab="feed"><span class="tab-ico">${svgIcon('home', 19)}</span>Fil</button>
+      <button type="button" class="ios-tab ${tab === 'dms' ? 'active' : ''}" data-ktab="dms"><span class="tab-ico">${svgIcon('mail', 19)}</span>Messages</button>
+      <button type="button" class="ios-tab" data-open-kefa-profile="lucas_mrl"><span class="tab-ico">${svgIcon('user', 19)}</span>Profil</button>
     </nav>
   `;
 
@@ -2197,6 +2551,7 @@ function renderKefaApp(container, ctx) {
       ctx.state.kefaTab = b.dataset.ktab;
       ctx.state.kefaDmId = null;
       ctx.state.kefaProfileHandle = null;
+      ctx.state.kefaOpenPostId = null;
       renderKefaApp(container, ctx);
     });
   });
@@ -2218,21 +2573,30 @@ function renderKefaPostHtml(post, ctx) {
   const prof = KEFA_PROFILES[post.author] || KEFA_PROFILES.lucas_mrl;
   const liked = ctx.state.kefaLikes.has(post.id);
   const rekefed = ctx.state.kefaRekefs.has(post.id);
+  const userReplies = (ctx.state.kefaUserComments[post.id] || []).length;
+  const canComment = !!KEFA_COMMENT_CHOICES[post.id] && !ctx.state.kefaCommentedPosts.has(post.id);
   if (post.clueId) ctx.discoverClue(post.clueId);
 
   return `
-    <article class="kefa-post">
-      <button class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">${escSC(prof.avatarText)}</button>
+    <article class="kefa-post kefa-post-clickable" data-open-kefa-post="${post.id}">
+      <button type="button" class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">
+        ${prof.handle === 'memepatate_fr' ? svgIcon('sparkle', 18) : escSC(prof.avatarText)}
+      </button>
       <div class="kefa-body">
-        <button class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
+        <button type="button" class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
           <strong>${escSC(prof.name)}</strong> <span class="kefa-handle">@${escSC(prof.handle)} · ${escSC(post.time)}</span>
         </button>
         <div class="kefa-text">${escSC(post.text)}</div>
         <div class="kefa-actions">
-          <span>💬 ${post.replies}</span>
-          <button class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}">🔁 ${post.rekefs + (rekefed ? 1 : 0)}</button>
-          <button class="kefa-act-btn ${liked ? 'liked' : ''}" data-kefa-like="${post.id}">${liked ? '❤️' : '🤍'} ${post.likes + (liked ? 1 : 0)}</button>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('comment', 15)} ${post.replies + userReplies}</span>
+          <button type="button" class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}" style="display:inline-flex;align-items:center;gap:4px;">
+            ${svgIcon('repeat', 15)} ${post.rekefs + (rekefed ? 1 : 0)}
+          </button>
+          <button type="button" class="kefa-act-btn ${liked ? 'liked' : ''}" data-kefa-like="${post.id}" style="display:inline-flex;align-items:center;gap:4px;">
+            ${svgIcon(liked ? 'heartFill' : 'heart', 15)} ${post.likes + (liked ? 1 : 0)}
+          </button>
         </div>
+        ${canComment ? `<div class="kefa-comment-badge">${svgIcon('comment', 11)} Réponse possible</div>` : ''}
       </div>
     </article>
   `;
@@ -2240,7 +2604,8 @@ function renderKefaPostHtml(post, ctx) {
 
 function wireKefaProfileLinks(container, ctx) {
   container.querySelectorAll('[data-open-kefa-profile]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
       sound.playTap();
       ctx.state.kefaProfileHandle = b.dataset.openKefaProfile;
       renderKefaApp(container, ctx);
@@ -2250,8 +2615,17 @@ function wireKefaProfileLinks(container, ctx) {
 
 function wireKefaPostEvents(container, ctx) {
   wireKefaProfileLinks(container, ctx);
+  container.querySelectorAll('[data-open-kefa-post]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      sound.playTap();
+      ctx.state.kefaOpenPostId = card.dataset.openKefaPost;
+      renderKefaApp(container, ctx);
+    });
+  });
   container.querySelectorAll('[data-kefa-like]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
       sound.playTap(1.15);
       const id = b.dataset.kefaLike;
       if (ctx.state.kefaLikes.has(id)) ctx.state.kefaLikes.delete(id);
@@ -2260,7 +2634,8 @@ function wireKefaPostEvents(container, ctx) {
     });
   });
   container.querySelectorAll('[data-kefa-rk]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
       sound.playTap(1.05);
       const id = b.dataset.kefaRk;
       if (ctx.state.kefaRekefs.has(id)) ctx.state.kefaRekefs.delete(id);
@@ -2270,33 +2645,48 @@ function wireKefaPostEvents(container, ctx) {
   });
 }
 
-/* ==================== AMAZOOF (Fake Amazon Marketplace + Orders matching Bank!) ==================== */
+/* ==================== AMAZOOF (Fake Amazon — 100% SVG!) ==================== */
 function renderAmazoofApp(container, ctx) {
   const tab = ctx.state.azTab || 'orders';
   const cartCount = ctx.state.azCart.length;
+
+  const itemIconFor = (name) => {
+    const lower = name.toLowerCase();
+    if (lower.includes('gps') || lower.includes('balise')) return svgIcon('pin', 20);
+    if (lower.includes('carte sd')) return svgIcon('sdCard', 20);
+    if (lower.includes('lampe')) return svgIcon('torch', 20);
+    if (lower.includes('batterie')) return svgIcon('battery', 20);
+    if (lower.includes('trépied') || lower.includes('photo')) return svgIcon('camera', 20);
+    if (lower.includes('bouchons')) return svgIcon('speaker', 20);
+    return svgIcon('box', 20);
+  };
 
   let bodyHtml = '';
   if (tab === 'orders') {
     bodyHtml = `
       <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Mes commandes récentes</div>
-      <div style="padding:0 14px 6px;font-size:12px;color:var(--ios-text-sec);">Compte : ${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • Carte NéoBanque •••• 4912</div>
+      <div style="padding:0 14px 6px;font-size:12px;opacity:0.68;">Compte : ${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • Carte NéoBanque •••• 4912</div>
       ${AMAZOOF_ORDERS.map((ord) => {
         if (ord.clueId) ctx.discoverClue(ord.clueId);
         return `
           <div class="az-card">
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.7;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
               <span>CMD #${escSC(ord.id)} • ${escSC(ord.date)}</span>
-              <strong style="color:#fbbf24;">${ord.total.toFixed(2).replace('.', ',')} €</strong>
+              <strong style="color:#f59e0b;">${ord.total.toFixed(2).replace('.', ',')} €</strong>
             </div>
-            <div style="font-size:12px;color:#34d399;font-weight:700;margin-bottom:8px;">✓ ${escSC(ord.status)}</div>
+            <div style="font-size:12px;color:#10b981;font-weight:700;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px;">
+              ${svgIcon('check', 14)} ${escSC(ord.status)}
+            </div>
             ${ord.items
               .map(
                 (it) => `
               <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
-                <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${it.emoji}</div>
+                <div style="width:42px;height:42px;border-radius:10px;background:rgba(56,189,248,0.14);color:#38bdf8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  ${itemIconFor(it.name)}
+                </div>
                 <div style="flex:1;min-width:0;">
                   <div style="font-size:13px;font-weight:600;line-height:1.3;">${escSC(it.name)}</div>
-                  <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${escSC(it.note)} • ${it.price.toFixed(2).replace('.', ',')} €</div>
+                  <div style="font-size:11.5px;opacity:0.7;margin-top:2px;">${escSC(it.note)} • ${it.price.toFixed(2).replace('.', ',')} €</div>
                 </div>
               </div>
             `
@@ -2313,18 +2703,22 @@ function renderAmazoofApp(container, ctx) {
         (prod) => `
         <div class="az-card">
           <div style="display:flex;gap:12px;align-items:center;">
-            <div style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">${prod.emoji}</div>
+            <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,0.15);color:#f59e0b;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              ${itemIconFor(prod.name)}
+            </div>
             <div style="flex:1;">
               <div style="font-size:14px;font-weight:700;line-height:1.3;">${escSC(prod.name)}</div>
-              <div style="font-size:12px;color:#fbbf24;margin-top:2px;">★★★★★ <span style="color:#94a3b8;">${prod.rating} (${prod.reviews})</span></div>
+              <div style="font-size:12px;color:#f59e0b;margin-top:2px;display:inline-flex;align-items:center;gap:4px;">
+                ${svgIcon('star', 13)} <strong>${prod.rating}</strong> <span style="opacity:0.65;">(${prod.reviews})</span>
+              </div>
               <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
                 <strong style="font-size:16px;">${prod.price.toFixed(2).replace('.', ',')} €</strong>
-                <span class="az-prime">✓ Zoof Prime</span>
+                <span class="az-prime">${svgIcon('check', 11)} Zoof Prime</span>
               </div>
             </div>
           </div>
-          <p style="font-size:12px;color:#cbd5e1;margin:8px 0 2px;line-height:1.4;">${escSC(prod.desc)}</p>
-          <button class="az-buy-btn" data-az-add="${prod.id}">Ajouter au panier</button>
+          <p style="font-size:12px;opacity:0.78;margin:8px 0 2px;line-height:1.4;">${escSC(prod.desc)}</p>
+          <button type="button" class="az-buy-btn" data-az-add="${prod.id}">Ajouter au panier</button>
         </div>
       `
       ).join('')}
@@ -2335,24 +2729,24 @@ function renderAmazoofApp(container, ctx) {
       <div style="padding:10px 14px 4px;font-size:17px;font-weight:800;">Votre panier (${cartCount})</div>
       ${
         cartCount === 0
-          ? `<div style="padding:40px 20px;text-align:center;color:var(--ios-text-sec);font-size:13.5px;">Votre panier Amazoof est vide.</div>`
+          ? `<div style="padding:40px 20px;text-align:center;opacity:0.65;font-size:13.5px;">Votre panier Amazoof est vide.</div>`
           : `
             ${ctx.state.azCart
               .map(
                 (it, idx) => `
               <div class="az-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                 <div>
-                  <div style="font-size:13.5px;font-weight:600;">${it.emoji} ${escSC(it.name)}</div>
-                  <div style="font-size:12.5px;color:#fbbf24;">${it.price.toFixed(2).replace('.', ',')} €</div>
+                  <div style="font-size:13.5px;font-weight:600;">${escSC(it.name)}</div>
+                  <div style="font-size:12.5px;color:#f59e0b;">${it.price.toFixed(2).replace('.', ',')} €</div>
                 </div>
-                <button class="ios-back-btn" data-az-rem="${idx}" style="color:#f87171;font-size:12.5px;">Retirer</button>
+                <button type="button" class="ios-back-btn" data-az-rem="${idx}" style="color:#f87171;font-size:12.5px;">Retirer</button>
               </div>
             `
               )
               .join('')}
             <div style="padding:12px 14px;">
               <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Sous-total : ${total.toFixed(2).replace('.', ',')} €</div>
-              <button class="az-buy-btn" id="az-checkout-btn">Passer la commande (démo)</button>
+              <button type="button" class="az-buy-btn" id="az-checkout-btn">Passer la commande</button>
             </div>
           `
       }
@@ -2365,13 +2759,16 @@ function renderAmazoofApp(container, ctx) {
         <div class="az-brand">amazoof<span>.fr</span></div>
         <span style="font-size:11.5px;color:#cbd5e1;">Livrer à Lucas • 14 Rue des Tilleuls</span>
       </div>
-      <div class="az-search"><span>🔍 Rechercher sur Amazoof…</span><span>📷</span></div>
+      <div class="az-search">
+        <span style="display:inline-flex;align-items:center;gap:6px;">${svgIcon('search', 14)} Rechercher sur Amazoof…</span>
+        <span>${svgIcon('camera', 15)}</span>
+      </div>
     </div>
     <div class="app-scroll">${bodyHtml}</div>
     <nav class="ios-tabbar">
-      <button class="ios-tab ${tab === 'orders' ? 'active' : ''}" data-aztab="orders"><span class="tab-ico">📦</span>Commandes</button>
-      <button class="ios-tab ${tab === 'shop' ? 'active' : ''}" data-aztab="shop"><span class="tab-ico">🛍️</span>Boutique</button>
-      <button class="ios-tab ${tab === 'cart' ? 'active' : ''}" data-aztab="cart"><span class="tab-ico">🛒</span>Panier (${cartCount})</button>
+      <button type="button" class="ios-tab ${tab === 'orders' ? 'active' : ''}" data-aztab="orders"><span class="tab-ico">${svgIcon('box', 19)}</span>Commandes</button>
+      <button type="button" class="ios-tab ${tab === 'shop' ? 'active' : ''}" data-aztab="shop"><span class="tab-ico">${svgIcon('bag', 19)}</span>Boutique</button>
+      <button type="button" class="ios-tab ${tab === 'cart' ? 'active' : ''}" data-aztab="cart"><span class="tab-ico">${svgIcon('cart', 19)}</span>Panier (${cartCount})</button>
     </nav>
   `;
 
@@ -2402,7 +2799,78 @@ function renderAmazoofApp(container, ctx) {
 
   container.querySelector('#az-checkout-btn')?.addEventListener('click', () => {
     sound.playError();
-    ctx.showToast('💳 Carte requiert validation NéoBanque', true);
+    ctx.showToast(`${svgIcon('bank', 15)} Validation NéoBanque requise`, true);
+  });
+}
+
+/* ==================== POIRESTORE (Fake App Store — Uninstallable Mock Apps!) ==================== */
+function renderAppStoreApp(container, ctx) {
+  const tab = ctx.state.storeTab || 'today';
+  const filtered =
+    tab === 'games'
+      ? POIRESTORE_APPS.filter((a) => a.cat === 'Jeux')
+      : tab === 'apps'
+      ? POIRESTORE_APPS.filter((a) => a.cat !== 'Jeux')
+      : POIRESTORE_APPS;
+
+  container.innerHTML = `
+    <div class="ios-nav">
+      <span class="ios-nav-title" style="display:inline-flex;align-items:center;gap:6px;color:#38bdf8;">${svgIcon('store', 18)} PoireStore</span>
+      <span style="font-size:11.5px;opacity:0.65;">l.morel99@pcloud.fr</span>
+    </div>
+    <div class="app-scroll">
+      ${
+        tab === 'today'
+          ? `
+            <div class="store-hero">
+              <div style="font-size:10.5px;font-weight:800;letter-spacing:1px;opacity:0.8;">SÉLECTION DU JOUR</div>
+              <h2 style="margin:6px 0 4px;font-size:22px;">Les apps indispensables</h2>
+              <p style="margin:0;font-size:12.5px;opacity:0.86;">Découvrez les nouveautés du PoireStore pour votre pPhone.</p>
+            </div>
+          `
+          : `<h1 class="ios-large-title">${tab === 'games' ? 'Jeux' : 'Applications'}</h1>`
+      }
+
+      ${filtered
+        .map(
+          (app) => `
+        <div class="store-row">
+          <div class="store-ico" style="background:${app.bg};">${svgIcon(app.icon, 24)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:15px;font-weight:700;">${escSC(app.name)}</div>
+            <div style="font-size:12px;opacity:0.65;">${escSC(app.sub)} · ${escSC(app.cat)}</div>
+            <div style="font-size:11.5px;color:#f59e0b;margin-top:2px;display:inline-flex;align-items:center;gap:3px;">
+              ${svgIcon('star', 12)} ${app.rating}
+            </div>
+          </div>
+          <button type="button" class="store-get-btn" data-store-get="${app.id}">OBTENIR</button>
+        </div>
+      `
+        )
+        .join('')}
+    </div>
+    <nav class="ios-tabbar">
+      <button type="button" class="ios-tab ${tab === 'today' ? 'active' : ''}" data-stab="today"><span class="tab-ico">${svgIcon('sparkle', 19)}</span>Aujourd’hui</button>
+      <button type="button" class="ios-tab ${tab === 'games' ? 'active' : ''}" data-stab="games"><span class="tab-ico">${svgIcon('gamepad', 19)}</span>Jeux</button>
+      <button type="button" class="ios-tab ${tab === 'apps' ? 'active' : ''}" data-stab="apps"><span class="tab-ico">${svgIcon('store', 19)}</span>Apps</button>
+    </nav>
+  `;
+
+  container.querySelectorAll('[data-stab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.storeTab = b.dataset.stab;
+      renderAppStoreApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-store-get]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.playError();
+      btn.textContent = 'Indisponible';
+      btn.classList.add('blocked');
+      ctx.showToast(`${svgIcon('lock', 14)} Mot de passe pCloud requis pour installer`, true, 2400);
+    });
   });
 }
 
@@ -3256,6 +3724,8 @@ function renderGroinSautApp(container, ctx) {
 
 
 
+
+
 function esc(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -3306,6 +3776,8 @@ function renderApp(appId, container, ctx) {
       return renderKefaApp(container, ctx);
     case 'amazoof':
       return renderAmazoofApp(container, ctx);
+    case 'appstore':
+      return renderAppStoreApp(container, ctx);
     case 'settings':
       return renderSettingsApp(container, ctx);
     default:
@@ -3430,7 +3902,7 @@ function renderMessagesApp(container, ctx) {
         <div style="font-size:14.5px;font-weight:700;">${esc(conv.name)}</div>
         <div style="font-size:10.5px;color:var(--ios-text-sec);">${conv.isSms ? 'SMS' : 'pMessage'}</div>
       </div>
-      <button class="ios-back-btn" id="msg-call-quick" title="Appeler">📞</button>
+      <button type="button" class="ios-back-btn" id="msg-call-quick" title="Appeler">${svgIcon('phone', 18)}</button>
     </div>
     <div class="chat-messages" id="chat-messages">
       ${bubblesHtml}
@@ -3485,7 +3957,7 @@ function renderPhoneApp(container, ctx) {
                 <div class="pr-sub">${esc(c.relation)}</div>
               </div>
             </div>
-            <span style="color:#30d158;font-size:18px;">📞</span>
+            <span style="color:#30d158;display:inline-flex;">${svgIcon('phone', 18)}</span>
           </button>
         `
           )
@@ -3566,31 +4038,43 @@ function renderPhoneApp(container, ctx) {
         </div>
         <div style="display:flex;align-items:center;gap:24px;">
           <div style="width:44px"></div>
-          <button class="dial-call-btn" id="dial-call-btn">📞</button>
-          <button class="ios-back-btn" id="dial-del-btn" style="width:44px;justify-content:center;color:#fff;font-size:20px;">⌫</button>
+          <button type="button" class="dial-call-btn" id="dial-call-btn" aria-label="Appeler">${svgIcon('phone', 26)}</button>
+          <button type="button" class="ios-back-btn" id="dial-del-btn" style="width:44px;justify-content:center;color:inherit;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
   } else if (tab === 'voicemail') {
+    const customVms = (USER_MEDIA.boiteVocale || []).map((f, i) => ({
+      id: `user-vm-${i}`,
+      from: f.title,
+      time: 'Audio perso',
+      duration: 'Audio',
+      audioSrc: f.src,
+      transcript: `Fichier audio personnel : ${f.file}`,
+      clueId: null,
+    }));
+    const allVms = [...customVms, ...VOICEMAILS];
     bodyHtml = `
       <h1 class="ios-large-title">Messagerie</h1>
       <div class="app-scroll">
-        ${VOICEMAILS.map(
-          (vm) => `
+        ${allVms
+          .map(
+            (vm) => `
           <div class="memo-item">
             <div class="memo-head">
               <div>
                 <div class="memo-title">${esc(vm.from)}</div>
                 <div class="memo-sub">${esc(vm.time)} • ${esc(vm.duration)}</div>
               </div>
-              <button class="memo-play-btn" data-play-vm="${vm.id}">▶</button>
+              <button type="button" class="memo-play-btn" data-play-vm="${vm.id}" ${vm.audioSrc ? `data-vm-src="${esc(vm.audioSrc)}"` : ''} aria-label="Lire">${svgIcon('play', 16)}</button>
             </div>
             <div class="memo-transcript ${ctx.state.openedVoicemails.has(vm.id) ? '' : 'hidden'}" id="vm-tr-${vm.id}">
               ${esc(vm.transcript)}
             </div>
           </div>
         `
-        ).join('')}
+          )
+          .join('')}
       </div>
     `;
   }
@@ -3598,11 +4082,11 @@ function renderPhoneApp(container, ctx) {
   container.innerHTML = `
     ${bodyHtml}
     <nav class="ios-tabbar">
-      <button class="ios-tab ${tab === 'favorites' ? 'active' : ''}" data-ptab="favorites"><span class="tab-ico">★</span>Favoris</button>
-      <button class="ios-tab ${tab === 'recents' ? 'active' : ''}" data-ptab="recents"><span class="tab-ico">🕒</span>Récents</button>
-      <button class="ios-tab ${tab === 'contacts' ? 'active' : ''}" data-ptab="contacts"><span class="tab-ico">👤</span>Contacts</button>
-      <button class="ios-tab ${tab === 'keypad' ? 'active' : ''}" data-ptab="keypad"><span class="tab-ico">⌨️</span>Clavier</button>
-      <button class="ios-tab ${tab === 'voicemail' ? 'active' : ''}" data-ptab="voicemail"><span class="tab-ico">📼</span>Messagerie</button>
+      <button type="button" class="ios-tab ${tab === 'favorites' ? 'active' : ''}" data-ptab="favorites"><span class="tab-ico">${svgIcon('star', 19)}</span>Favoris</button>
+      <button type="button" class="ios-tab ${tab === 'recents' ? 'active' : ''}" data-ptab="recents"><span class="tab-ico">${svgIcon('clock', 19)}</span>Récents</button>
+      <button type="button" class="ios-tab ${tab === 'contacts' ? 'active' : ''}" data-ptab="contacts"><span class="tab-ico">${svgIcon('user', 19)}</span>Contacts</button>
+      <button type="button" class="ios-tab ${tab === 'keypad' ? 'active' : ''}" data-ptab="keypad"><span class="tab-ico">${svgIcon('keypad', 19)}</span>Clavier</button>
+      <button type="button" class="ios-tab ${tab === 'voicemail' ? 'active' : ''}" data-ptab="voicemail"><span class="tab-ico">${svgIcon('voicemail', 19)}</span>Messagerie</button>
     </nav>
   `;
 
@@ -3673,13 +4157,18 @@ function renderPhoneApp(container, ctx) {
   container.querySelectorAll('[data-play-vm]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.playVm;
+      const customSrc = btn.dataset.vmSrc;
+      ctx.state.openedVoicemails.add(id);
+      const box = container.querySelector(`#vm-tr-${id}`);
+      if (box) box.classList.remove('hidden');
+      if (customSrc) {
+        sound.playCustomAudio(customSrc);
+        return;
+      }
       const vm = VOICEMAILS.find((v) => v.id === id);
       if (!vm) return;
       sound.playVoicemailBeep();
-      ctx.state.openedVoicemails.add(id);
       if (vm.clueId) ctx.discoverClue(vm.clueId);
-      const box = container.querySelector(`#vm-tr-${id}`);
-      if (box) box.classList.remove('hidden');
     });
   });
 }
@@ -3690,7 +4179,7 @@ function renderPhotosApp(container, ctx) {
     let entered = '';
     container.innerHTML = `
       <div class="photos-lock-screen">
-        <div class="pl-icon">🔒</div>
+        <div class="pl-icon">${svgIcon('lock', 26)}</div>
         <h3>Photos est verrouillée</h3>
         <p id="pl-subtitle">Saisissez le code à 4 chiffres pour ouvrir l’album</p>
         <div class="pc-dots" id="pl-dots">
@@ -3701,11 +4190,11 @@ function renderPhotosApp(container, ctx) {
         </div>
         <div class="pc-keypad">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
-            .map((n) => `<button class="pc-key" data-pdigit="${n}"><strong>${n}</strong></button>`)
+            .map((n) => `<button type="button" class="pc-key" data-pdigit="${n}"><strong>${n}</strong></button>`)
             .join('')}
           <div class="pc-key-empty"></div>
-          <button class="pc-key" data-pdigit="0"><strong>0</strong></button>
-          <button class="pc-key" id="pl-del" style="background:transparent;font-size:20px;">⌫</button>
+          <button type="button" class="pc-key" data-pdigit="0"><strong>0</strong></button>
+          <button type="button" class="pc-key" id="pl-del" style="background:transparent;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
@@ -3761,42 +4250,53 @@ function renderPhotosApp(container, ctx) {
     return;
   }
 
-  // Fullscreen Photo Viewer with Open Animation, Swipe Navigation & Info (i) Button
+  // Merge user-dropped photos from media/photos/ automatically!
+  const userPhotos = (USER_MEDIA.photos || []).map((f, i) => ({
+    id: `user-photo-${i}`,
+    src: f.src,
+    title: f.title,
+    date: 'Photo ajoutée',
+    location: 'Dossier media/photos',
+    album: 'Récents',
+    caption: `Fichier personnel : ${f.file}`,
+    clueId: null,
+  }));
+  const allPhotos = [...userPhotos, ...PHOTOS_GALLERY];
   const album = ctx.state.photosAlbum || 'Toutes';
   const filtered =
-    album === 'Toutes' ? PHOTOS_GALLERY : PHOTOS_GALLERY.filter((p) => p.album === album);
+    album === 'Toutes' ? allPhotos : allPhotos.filter((p) => p.album === album);
 
   if (ctx.state.activePhotoId) {
     const photoIdx = filtered.findIndex((p) => p.id === ctx.state.activePhotoId);
-    const photo = photoIdx >= 0 ? filtered[photoIdx] : PHOTOS_GALLERY.find((p) => p.id === ctx.state.activePhotoId);
+    const photo = photoIdx >= 0 ? filtered[photoIdx] : allPhotos.find((p) => p.id === ctx.state.activePhotoId);
     if (photo) {
       if (photo.clueId) ctx.discoverClue(photo.clueId);
       const idx = photoIdx >= 0 ? photoIdx : 0;
-      const list = photoIdx >= 0 ? filtered : PHOTOS_GALLERY;
+      const list = photoIdx >= 0 ? filtered : allPhotos;
       const slideClass = ctx.state.photoSlideDir ? `slide-${ctx.state.photoSlideDir}` : '';
       const infoOpen = !!ctx.state.photoInfoOpen;
 
       container.innerHTML = `
         <div class="photo-viewer">
           <div class="ios-nav">
-            <button class="ios-back-btn" id="photo-back">‹ Photothèque</button>
+            <button type="button" class="ios-back-btn" id="photo-back">${svgIcon('chevronLeft', 18)} Photothèque</button>
             <div style="text-align:center;">
               <div style="font-size:13.5px;font-weight:700;">${esc(photo.date)}</div>
-              <div style="font-size:11px;color:var(--ios-text-sec);">${idx + 1} / ${list.length}</div>
+              <div style="font-size:11px;opacity:0.65;">${idx + 1} / ${list.length}</div>
             </div>
             <span style="width:52px"></span>
           </div>
 
           <div class="photo-viewer-stage" id="photo-stage">
-            <button class="photo-nav-arrow prev" id="photo-prev" ${idx <= 0 ? 'disabled' : ''} aria-label="Photo précédente">‹</button>
+            <button type="button" class="photo-nav-arrow prev" id="photo-prev" ${idx <= 0 ? 'disabled' : ''} aria-label="Photo précédente">${svgIcon('chevronLeft', 20)}</button>
             <img class="photo-viewer-img ${slideClass}" id="photo-img" src="${photo.src}" alt="${esc(photo.title)}" />
-            <button class="photo-nav-arrow next" id="photo-next" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="Photo suivante">›</button>
+            <button type="button" class="photo-nav-arrow next" id="photo-next" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="Photo suivante">${svgIcon('chevronRight', 20)}</button>
           </div>
 
           <div class="photo-info-sheet ${infoOpen ? 'open' : ''}" id="photo-info-sheet">
             <div class="photo-info-handle"></div>
             <strong>${esc(photo.title)}</strong>
-            <small>📍 ${esc(photo.location)} • ${esc(photo.date)}</small>
+            <small style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('pin', 12)} ${esc(photo.location)} • ${esc(photo.date)}</small>
             <p>${esc(photo.caption)}</p>
             <div class="photo-exif-row">
               <span class="photo-exif-pill">pPhone 16 Pro</span>
@@ -3806,7 +4306,7 @@ function renderPhotosApp(container, ctx) {
           </div>
 
           <div class="photo-bottom-bar">
-            <span style="font-size:12px;color:var(--ios-text-sec);min-width:36px;">${idx + 1}/${list.length}</span>
+            <span style="font-size:12px;opacity:0.7;min-width:36px;">${idx + 1}/${list.length}</span>
             <div class="photo-dots">
               ${list
                 .map(
@@ -3814,7 +4314,7 @@ function renderPhotosApp(container, ctx) {
                 )
                 .join('')}
             </div>
-            <button class="photo-bar-btn ${infoOpen ? 'active' : ''}" id="photo-info-btn" title="Informations" aria-label="Informations">ⓘ</button>
+            <button type="button" class="photo-bar-btn ${infoOpen ? 'active' : ''}" id="photo-info-btn" title="Informations" aria-label="Informations">${svgIcon('info', 18)}</button>
           </div>
         </div>
       `;
@@ -3900,7 +4400,7 @@ function renderPhotosApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Photothèque</span>
-      <button class="ios-back-btn" id="photos-relock" style="font-size:13px;">🔒 Verrouiller</button>
+      <button type="button" class="ios-back-btn" id="photos-relock" style="font-size:13px;">${svgIcon('lock', 14)} Verrouiller</button>
     </div>
     <div class="safari-tabs-bar">
       ${['Toutes', 'Récents', 'Concert', 'Favoris']
@@ -3961,7 +4461,7 @@ function renderNotesApp(container, ctx) {
     let entered = '';
     container.innerHTML = `
       <div class="photos-lock-screen">
-        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">📝</div>
+        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">${svgIcon('note', 26)}</div>
         <h3>Notes est verrouillée</h3>
         <p id="nl-subtitle">Saisissez le code à 4 chiffres pour ouvrir les notes</p>
         <div class="pc-dots" id="nl-dots">
@@ -3976,7 +4476,7 @@ function renderNotesApp(container, ctx) {
             .join('')}
           <div class="pc-key-empty"></div>
           <button type="button" class="pc-key" data-ndigit="0"><strong>0</strong></button>
-          <button type="button" class="pc-key" id="nl-del" style="background:transparent;font-size:20px;">⌫</button>
+          <button type="button" class="pc-key" id="nl-del" style="background:transparent;" aria-label="Effacer">${svgIcon('backspace', 22)}</button>
         </div>
       </div>
     `;
@@ -4059,14 +4559,14 @@ function renderNotesApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#ffd60a;">Notes</span>
-      <button class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">🔒 Verrouiller</button>
+      <button type="button" class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">${svgIcon('lock', 14)} Verrouiller</button>
     </div>
     <h1 class="ios-large-title">Toutes les notes</h1>
     <div class="app-scroll">
       ${NOTES_DATA.map(
         (n) => `
-        <button class="note-card" data-note="${n.id}">
-          <div class="note-card-title">${n.pinned ? '📌 ' : ''}${esc(n.title)}</div>
+        <button type="button" class="note-card" data-note="${n.id}">
+          <div class="note-card-title">${n.pinned ? `<span style="color:#ffd60a;">${svgIcon('pin', 14)}</span>` : ''}${esc(n.title)}</div>
           <div class="note-card-sub"><strong>${esc(n.date)}</strong> — ${esc(n.preview)}</div>
         </button>
       `
@@ -4090,27 +4590,42 @@ function renderNotesApp(container, ctx) {
   });
 }
 
-/* ==================== 5. VOICE MEMOS (Dictaphone) ==================== */
+/* ==================== 5. VOICE MEMOS (Dictaphone + media/enregistrements/) ==================== */
 function renderVoiceMemosApp(container, ctx) {
   let playingId = null;
   let timer = null;
   let elapsed = 0;
+
+  const customMemos = (USER_MEDIA.enregistrements || []).map((f, i) => ({
+    id: `user-memo-${i}`,
+    title: f.title,
+    date: 'Audio ajouté',
+    location: 'media/enregistrements',
+    durationSec: 20,
+    durationLabel: 'Audio',
+    audioSrc: f.src,
+    clueId: null,
+    isClue: false,
+    transcriptSteps: [{ at: 0, text: `Lecture de l’enregistrement personnel : ${f.file}` }],
+  }));
+  const allMemos = [...customMemos, ...VOICE_MEMOS];
 
   const stopPlayback = () => {
     if (timer) clearInterval(timer);
     timer = null;
     playingId = null;
     sound.stopMemoAudio();
+    sound.stopCustomAudio();
   };
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Dictaphone</span>
-      <span style="font-size:12px;color:#ff453a;">${VOICE_MEMOS.length} mémos</span>
+      <span style="font-size:12px;color:#ff453a;">${allMemos.length} mémos</span>
     </div>
     <h1 class="ios-large-title">Enregistrements</h1>
     <div class="app-scroll">
-      ${VOICE_MEMOS.map((m) => {
+      ${allMemos.map((m) => {
         const bars = Array.from({ length: 28 }, (_, i) => {
           const h = 8 + ((i * 19 + (m.isClue ? 7 : 3)) % 26);
           return `<div class="memo-bar" style="height:${h}px" data-bar-idx="${i}"></div>`;
@@ -4126,9 +4641,9 @@ function renderVoiceMemosApp(container, ctx) {
             </div>
             <div class="memo-wave" id="memo-wave-${m.id}">${bars}</div>
             <div class="memo-controls">
-              <button class="memo-play-btn" data-memo-play="${m.id}">▶</button>
-              <span style="font-size:12.5px;color:var(--ios-text-sec);">
-                ${m.isClue ? 'Enregistrement accidentel détecté — Transcription en direct' : 'Transcription disponible'}
+              <button type="button" class="memo-play-btn" data-memo-play="${m.id}" aria-label="Lire">${svgIcon('play', 16)}</button>
+              <span style="font-size:12.5px;opacity:0.7;">
+                ${m.audioSrc ? 'Fichier audio personnel' : m.isClue ? 'Enregistrement accidentel détecté — Transcription en direct' : 'Transcription disponible'}
               </span>
             </div>
             <div class="memo-transcript hidden" id="memo-tr-${m.id}">
@@ -4148,27 +4663,32 @@ function renderVoiceMemosApp(container, ctx) {
   container.querySelectorAll('[data-memo-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.memoPlay;
-      const memo = VOICE_MEMOS.find((m) => m.id === id);
+      const memo = allMemos.find((m) => m.id === id);
       if (!memo) return;
 
       if (playingId === id) {
         stopPlayback();
-        btn.textContent = '▶';
+        btn.innerHTML = svgIcon('play', 16);
         return;
       }
 
       stopPlayback();
-      container.querySelectorAll('[data-memo-play]').forEach((b) => (b.textContent = '▶'));
+      container.querySelectorAll('[data-memo-play]').forEach((b) => (b.innerHTML = svgIcon('play', 16)));
       playingId = id;
       elapsed = 0;
-      btn.textContent = '⏸';
+      btn.innerHTML = svgIcon('pause', 16);
 
       const trBox = container.querySelector(`#memo-tr-${id}`);
       const waveBars = container.querySelectorAll(`#memo-wave-${id} .memo-bar`);
       const timeLbl = container.querySelector(`#memo-time-${id}`);
       if (trBox) trBox.classList.remove('hidden');
 
-      if (memo.isClue) {
+      if (memo.audioSrc) {
+        sound.playCustomAudio(memo.audioSrc, () => {
+          stopPlayback();
+          btn.innerHTML = svgIcon('play', 16);
+        });
+      } else if (memo.isClue) {
         sound.playMemoClue(memo.durationSec);
       } else {
         sound.playTap();
@@ -4192,15 +4712,17 @@ function renderVoiceMemosApp(container, ctx) {
         if (memo.clueId && elapsed >= 6.5) {
           ctx.discoverClue(memo.clueId);
         }
-        if (elapsed >= memo.durationSec) {
+        if (!memo.audioSrc && elapsed >= memo.durationSec) {
           stopPlayback();
-          btn.textContent = '▶';
+          btn.innerHTML = svgIcon('play', 16);
         }
       };
       tick();
       timer = setInterval(tick, 250);
     });
   });
+
+  ctx.setAppCleanup(stopPlayback);
 }
 
 /* ==================== 6. SURFARI (3 Googol Search Tabs + Full Clickable Websites!) ==================== */
@@ -4227,7 +4749,7 @@ function renderSafariApp(container, ctx) {
         <span class="ios-nav-title">Surfari</span>
         <span style="width:52px"></span>
       </div>
-      <div class="safari-url-bar">🔒 ${esc(openRes.site.split(' ')[0])}</div>
+      <div class="safari-url-bar">${svgIcon('lock', 12)} ${esc(openRes.site.split(' ')[0])}</div>
       <div class="app-scroll">
         <div class="safari-page">
           <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:${accent};margin-bottom:6px;">
@@ -4266,13 +4788,13 @@ function renderSafariApp(container, ctx) {
           `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.shortTitle)}</button>`
       ).join('')}
     </div>
-    <div class="safari-url-bar">🔒 googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
+    <div class="safari-url-bar">${svgIcon('lock', 12)} googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
     <div class="app-scroll" style="padding:8px 12px 16px;">
       <div class="googol-logo">
         <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">o</span><span style="color:#ea4335">l</span>
       </div>
       <div class="googol-searchbox">
-        <span>🔍</span>
+        <span>${svgIcon('search', 14)}</span>
         <span>${esc(tab.query)}</span>
       </div>
       <div style="display:flex;gap:14px;font-size:12px;color:#9aa0a6;padding:0 6px 10px;border-bottom:0.5px solid rgba(255,255,255,0.1);margin-bottom:10px;">
@@ -4284,8 +4806,8 @@ function renderSafariApp(container, ctx) {
       ${tab.results
         .map(
           (r) => `
-        <button class="googol-result" data-open-res="${r.id}">
-          <div class="gr-site">🌐 ${esc(r.site)}</div>
+        <button type="button" class="googol-result" data-open-res="${r.id}">
+          <div class="gr-site">${svgIcon('globe', 12)} ${esc(r.site)}</div>
           <div class="gr-title">${esc(r.title)}</div>
           <div class="gr-snip">${esc(r.snippet)}</div>
         </button>
@@ -4424,63 +4946,98 @@ function renderCalendarApp(container, ctx) {
   });
 }
 
-/* ==================== 9. MUSIC ==================== */
+/* ==================== 9. MUSIC (+ media/musique/) ==================== */
 function renderMusicApp(container, ctx) {
-  const track = MUSIC_TRACKS[ctx.state.musicIndex || 0];
+  const customTracks = (USER_MEDIA.musique || []).map((f, i) => ({
+    id: `user-music-${i}`,
+    title: f.title,
+    artist: 'Musique personnelle',
+    album: 'media/musique',
+    duration: 'Audio',
+    audioSrc: f.src,
+    color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+  }));
+  const tracks = [...customTracks, ...MUSIC_TRACKS];
+  const idx = (ctx.state.musicIndex || 0) % tracks.length;
+  const track = tracks[idx];
   const playing = ctx.state.musicPlaying;
+
+  const playTrack = (t) => {
+    sound.stopMusic();
+    sound.stopCustomAudio();
+    if (t.audioSrc) {
+      sound.playCustomAudio(t.audioSrc, () => {
+        ctx.state.musicPlaying = false;
+        if (ctx.state.activeApp === 'music') renderMusicApp(container, ctx);
+      });
+    } else {
+      sound.startMusic();
+    }
+  };
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#fa233b;">Musique</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">Playlist Concert</span>
+      <span style="font-size:12px;opacity:0.68;">Playlist Concert</span>
     </div>
     <div class="app-scroll" style="padding:14px;">
-      <div style="background:${track.color};border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);margin-bottom:16px;">
-        <div style="font-size:42px;margin-bottom:8px;">🎧</div>
+      <div style="background:${track.color};color:#fff;border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);margin-bottom:16px;">
+        <div style="margin-bottom:8px;">${svgIcon('music', 42)}</div>
         <div style="font-size:19px;font-weight:800;">${esc(track.title)}</div>
         <div style="font-size:13.5px;opacity:0.85;margin-top:2px;">${esc(track.artist)} — ${esc(track.album)}</div>
         <div style="display:flex;justify-content:center;gap:22px;margin-top:16px;align-items:center;">
-          <button id="mus-prev" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏮</button>
-          <button id="mus-play" style="width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#000;font-size:22px;cursor:pointer;">${playing ? '⏸' : '▶'}</button>
-          <button id="mus-next" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏭</button>
+          <button type="button" id="mus-prev" style="background:none;border:none;color:#fff;cursor:pointer;" aria-label="Précédent">${svgIcon('prev', 22)}</button>
+          <button type="button" id="mus-play" style="width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;" aria-label="Lecture / Pause">${svgIcon(playing ? 'pause' : 'play', 22)}</button>
+          <button type="button" id="mus-next" style="background:none;border:none;color:#fff;cursor:pointer;" aria-label="Suivant">${svgIcon('next', 22)}</button>
         </div>
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--ios-text-sec);margin-bottom:8px;">À SUIVRE</div>
-      ${MUSIC_TRACKS.map(
-        (t, idx) => `
-        <button class="phone-row" data-track-idx="${idx}" style="border-radius:12px;background:${idx === (ctx.state.musicIndex || 0) ? '#1c1c1e' : 'transparent'};">
+      <div style="font-size:12px;font-weight:700;opacity:0.65;margin-bottom:8px;">À SUIVRE</div>
+      ${tracks
+        .map(
+          (t, i) => `
+        <button type="button" class="phone-row" data-track-idx="${i}" style="border-radius:12px;">
           <div>
-            <div class="pr-name" style="${idx === (ctx.state.musicIndex || 0) ? 'color:#fa233b;' : ''}">${esc(t.title)}</div>
+            <div class="pr-name" style="${i === idx ? 'color:#fa233b;' : ''}">${esc(t.title)}</div>
             <div class="pr-sub">${esc(t.artist)}</div>
           </div>
           <span class="pr-time">${esc(t.duration)}</span>
         </button>
       `
-      ).join('')}
+        )
+        .join('')}
     </div>
   `;
 
   container.querySelector('#mus-play')?.addEventListener('click', () => {
     ctx.state.musicPlaying = !ctx.state.musicPlaying;
-    if (ctx.state.musicPlaying) sound.startMusic();
-    else sound.stopMusic();
+    if (ctx.state.musicPlaying) playTrack(track);
+    else {
+      sound.stopMusic();
+      sound.stopCustomAudio();
+    }
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelector('#mus-prev')?.addEventListener('click', () => {
     sound.playTap();
-    ctx.state.musicIndex = ((ctx.state.musicIndex || 0) - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    ctx.state.musicIndex = (idx - 1 + tracks.length) % tracks.length;
+    if (ctx.state.musicPlaying) playTrack(tracks[ctx.state.musicIndex]);
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelector('#mus-next')?.addEventListener('click', () => {
     sound.playTap();
-    ctx.state.musicIndex = ((ctx.state.musicIndex || 0) + 1) % MUSIC_TRACKS.length;
+    ctx.state.musicIndex = (idx + 1) % tracks.length;
+    if (ctx.state.musicPlaying) playTrack(tracks[ctx.state.musicIndex]);
+    ctx.syncControlCenterUi();
     renderMusicApp(container, ctx);
   });
   container.querySelectorAll('[data-track-idx]').forEach((b) => {
     b.addEventListener('click', () => {
       ctx.state.musicIndex = parseInt(b.dataset.trackIdx, 10);
       ctx.state.musicPlaying = true;
-      sound.startMusic();
+      playTrack(tracks[ctx.state.musicIndex]);
+      ctx.syncControlCenterUi();
       renderMusicApp(container, ctx);
     });
   });
@@ -4606,25 +5163,25 @@ function renderCalculatorApp(container) {
   });
 }
 
-/* ==================== 12. WEATHER ==================== */
+/* ==================== 12. WEATHER (100% SVG) ==================== */
 function renderWeatherApp(container) {
   container.innerHTML = `
-    <div class="app-scroll" style="background:linear-gradient(180deg,#121c33 0%,#1f3354 60%,#121929 100%);padding:24px 18px;text-align:center;">
+    <div class="app-scroll" style="background:linear-gradient(180deg,#121c33 0%,#1f3354 60%,#121929 100%);color:#fff;padding:24px 18px;text-align:center;">
       <div style="font-size:24px;font-weight:500;">Quartier du Hangar</div>
       <div style="font-size:74px;font-weight:200;line-height:1.05;margin:4px 0;">11°</div>
       <div style="font-size:16px;color:rgba(255,255,255,0.85);">Pluie fine nocturne</div>
       <div style="font-size:14px;color:rgba(255,255,255,0.68);margin-bottom:22px;">Max. 15°  •  Min. 9°</div>
-      <div style="background:rgba(255,255,255,0.09);border-radius:18px;padding:14px;text-align:left;margin-bottom:14px;">
+      <div class="liquid-glass" style="border-radius:18px;padding:14px;text-align:left;margin-bottom:14px;">
         <div style="font-size:11px;font-weight:700;opacity:0.7;margin-bottom:10px;">PRÉVISIONS DE LA NUIT</div>
         <div style="display:flex;justify-content:space-between;text-align:center;font-size:13px;">
-          <div><div>Maint.</div><div style="margin:6px 0;font-size:18px;">🌧️</div><strong>11°</strong></div>
-          <div><div>01h</div><div style="margin:6px 0;font-size:18px;">🌧️</div><strong>10°</strong></div>
-          <div><div>02h</div><div style="margin:6px 0;font-size:18px;">☁️</div><strong>10°</strong></div>
-          <div><div>03h</div><div style="margin:6px 0;font-size:18px;">☁️</div><strong>9°</strong></div>
-          <div><div>04h</div><div style="margin:6px 0;font-size:18px;">🌙</div><strong>9°</strong></div>
+          <div><div>Maint.</div><div style="margin:6px 0;">${svgIcon('cloudRain', 20)}</div><strong>11°</strong></div>
+          <div><div>01h</div><div style="margin:6px 0;">${svgIcon('cloudRain', 20)}</div><strong>10°</strong></div>
+          <div><div>02h</div><div style="margin:6px 0;">${svgIcon('cloud', 20)}</div><strong>10°</strong></div>
+          <div><div>03h</div><div style="margin:6px 0;">${svgIcon('cloud', 20)}</div><strong>9°</strong></div>
+          <div><div>04h</div><div style="margin:6px 0;">${svgIcon('moon', 20)}</div><strong>9°</strong></div>
         </div>
       </div>
-      <div style="background:rgba(255,255,255,0.09);border-radius:18px;padding:14px;text-align:left;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.85);">
+      <div class="liquid-glass" style="border-radius:18px;padding:14px;text-align:left;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.88);">
         <strong>Visibilité réduite :</strong> Brouillard léger près des parkings souterrains et des quais. Chaussée glissante.
       </div>
     </div>
@@ -6032,9 +6589,10 @@ function renderPatateBocalApp(container, ctx) {
   });
 }
 
-/* ==================== 16. SETTINGS ==================== */
+/* ==================== 16. SETTINGS (Dark/Light Mode + 100% SVG) ==================== */
 function renderSettingsApp(container, ctx) {
   const bat = batteryMonitor.getSnapshot();
+  const isLight = ctx.state.theme === 'light';
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Réglages</span>
@@ -6045,43 +6603,57 @@ function renderSettingsApp(container, ctx) {
       <div class="settings-group">
         <div class="settings-row">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="msg-avatar" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6);">LM</div>
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;">LM</div>
             <div>
               <div style="font-size:16px;font-weight:600;">${esc(OWNER_PROFILE.firstName)} ${esc(OWNER_PROFILE.lastName)}</div>
-              <div style="font-size:12px;color:var(--ios-text-sec);">${esc(OWNER_PROFILE.email)}</div>
+              <div style="font-size:12px;opacity:0.65;">${esc(OWNER_PROFILE.email)}</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="settings-group">
-        <div class="settings-row"><span>📶 Wi-Fi</span><span class="settings-val">LeHangar_Guest (Hors portée)</span></div>
-        <div class="settings-row"><span>📡 Réseau cellulaire</span><span class="settings-val">5G</span></div>
         <div class="settings-row">
-          <span>🔋 Batterie</span>
-          <span class="settings-val" style="color:${bat.charging ? '#30d158' : 'inherit'};">
-            ${bat.percent}% ${bat.charging ? '⚡ En charge' : ''} (${bat.isReal ? 'réelle' : 'simulée'})
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon(isLight ? 'sun' : 'moon', 17)} Apparence (${isLight ? 'Mode Clair' : 'Mode Sombre'})</span>
+          <button type="button" class="ios-switch ${isLight ? 'on' : ''}" id="set-theme-switch" aria-label="Changer mode sombre/clair"></button>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('wifi', 17)} Wi-Fi</span>
+          <span class="settings-val">${ctx.state.ccWifi ? 'LeHangar_Guest' : 'Désactivé'}</span>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('signal', 17)} Réseau cellulaire</span>
+          <span class="settings-val">${ctx.state.ccAirplane ? 'Mode Avion' : ctx.state.ccCellular ? '5G' : 'Coupé'}</span>
+        </div>
+        <div class="settings-row">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('battery', 17)} Batterie</span>
+          <span class="settings-val" style="color:${bat.charging ? '#10b981' : 'inherit'};">
+            ${bat.percent}% ${bat.charging ? 'En charge' : ''} (${bat.isReal ? 'réelle' : 'simulée'})
           </span>
         </div>
       </div>
 
       <div class="settings-group">
         <div class="settings-row">
-          <span>🔊 Sons & bruitages</span>
-          <button class="ios-switch ${sound.enabled ? 'on' : ''}" id="set-sound-switch"></button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('speaker', 17)} Sons & bruitages</span>
+          <button type="button" class="ios-switch ${sound.enabled ? 'on' : ''}" id="set-sound-switch"></button>
         </div>
         <div class="settings-row">
-          <span>🔒 Verrouiller le téléphone</span>
-          <button class="ios-back-btn" id="set-lock-btn" style="font-size:14px;">Verrouiller</button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('lock', 17)} Verrouiller le pPhone</span>
+          <button type="button" class="ios-back-btn" id="set-lock-btn" style="font-size:14px;">Verrouiller</button>
         </div>
         <div class="settings-row">
-          <span>↺ Recommencer la démo</span>
-          <button class="ios-back-btn" id="set-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la démo</span>
+          <button type="button" class="ios-back-btn" id="set-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
         </div>
       </div>
     </div>
   `;
 
+  container.querySelector('#set-theme-switch')?.addEventListener('click', () => {
+    ctx.toggleTheme();
+    renderSettingsApp(container, ctx);
+  });
   container.querySelector('#set-sound-switch')?.addEventListener('click', () => {
     ctx.toggleSound();
     renderSettingsApp(container, ctx);
@@ -6092,13 +6664,15 @@ function renderSettingsApp(container, ctx) {
 
 
 /* ===== main.js ===== */
-// Main pOS Kernel: Lock Screen, Progressive Lockout, Safe Notification Center, Draggable Folders & Apps
+// Main pOS Kernel: Z Fold 8 Ultra Duo Unfold, Real Flashlight LED, Liquid Glass Control Center, Light/Dark Mode & SVG UI
 
 
 
 
 
-const LAYOUT_KEY = 'trouve_home_layout_v2';
+
+
+const LAYOUT_KEY = 'trouve_home_layout_v3';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -6114,7 +6688,6 @@ function loadHomeLayout() {
     if (!raw) return getDefaultHomeLayout();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return getDefaultHomeLayout();
-    // Ensure any newly added apps are present
     const present = new Set();
     parsed.forEach((item) => {
       if (item.type === 'app') present.add(item.id);
@@ -6143,10 +6716,10 @@ function getAppDef(id) {
 
 function createInitialNotifications() {
   return [
-    { id: 'n-leo', icon: '💬', app: 'Messages', title: 'Léo', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58', targetApp: 'messages', convId: 'leo' },
-    { id: 'n-maman', icon: '📞', app: 'Téléphone', title: 'Maman ❤️', text: '2 appels manqués', time: '00:12', targetApp: 'phone' },
-    { id: 'n-kefa', icon: '✉️', app: 'Kefa', title: 'Nouveau DM de @k_ombre77', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05', targetApp: 'kefa', kefaDm: 'dm-k' },
-    { id: 'n-az', icon: '📦', app: 'Amazoof', title: 'Colis livré', text: 'Votre commande #AZ-90421 (2 articles) a été livrée.', time: 'Hier', targetApp: 'amazoof' },
+    { id: 'n-leo', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Léo', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58', targetApp: 'messages', convId: 'leo' },
+    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '2 appels manqués', time: '00:12', targetApp: 'phone' },
+    { id: 'n-kefa', iconKey: 'mail', iconBg: '#0ea5e9', app: 'Kefa', title: 'Nouveau DM de @k_ombre77', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05', targetApp: 'kefa', kefaDm: 'dm-k' },
+    { id: 'n-az', iconKey: 'box', iconBg: '#f59e0b', app: 'Amazoof', title: 'Colis livré', text: 'Votre commande #AZ-90421 (2 articles) a été livrée.', time: 'Hier', targetApp: 'amazoof' },
   ];
 }
 
@@ -6156,9 +6729,18 @@ function createInitialState() {
     passcodeOpen: false,
     emergencyOpen: false,
     notifCenterOpen: false,
+    controlCenterOpen: false,
     editMode: false,
     openFolderId: null,
     activeApp: null,
+    theme: 'dark', // 'dark' | 'light'
+    brightness: 1.0,
+    ccAirplane: false,
+    ccCellular: true,
+    ccWifi: true,
+    ccBluetooth: true,
+    ccDnd: false,
+    ccRotLock: false,
     photosUnlocked: false,
     notesUnlocked: false,
     photosAlbum: 'Toutes',
@@ -6184,11 +6766,15 @@ function createInitialState() {
     kefaTab: 'feed',
     kefaProfileHandle: null,
     kefaDmId: null,
+    kefaOpenPostId: null,
+    kefaUserComments: {},
+    kefaCommentedPosts: new Set(),
     kefaLikes: new Set(),
     kefaRekefs: new Set(),
     readKefaDms: new Set(),
     azTab: 'orders',
     azCart: [],
+    storeTab: 'today',
     flappyBest: 14,
     patateBocalBest: 124,
     stickLevel: 0,
@@ -6220,6 +6806,8 @@ let bannerTimer = null;
 let toastTimer = null;
 let lockoutInterval = null;
 let activeAppCleanup = null;
+let hwTorchStream = null;
+let lastFoldUnfolded = null;
 
 function runAppCleanup() {
   if (typeof activeAppCleanup === 'function') {
@@ -6231,11 +6819,16 @@ function runAppCleanup() {
 const $ = (id) => document.getElementById(id);
 
 const els = {
+  iphoneShell: $('iphone-shell'),
   iphoneScreen: $('iphone-screen'),
+  brightnessVeil: $('brightness-veil'),
+  foldHingeFx: $('fold-hinge-fx'),
   sbTime: $('sb-time'),
+  sbNetLabel: $('sb-net-label'),
   statusBar: $('status-bar'),
   notifPullHandle: $('notif-pull-handle'),
   nphCount: $('nph-count'),
+  ccTriggerBtn: $('cc-trigger-btn'),
   systemToast: $('system-toast'),
   sbBattery: $('sb-battery'),
   sbBatFill: $('sb-bat-fill'),
@@ -6245,6 +6838,29 @@ const els = {
   ncList: $('nc-list'),
   ncClearBtn: $('nc-clear-btn'),
   ncCloseBtn: $('nc-close-btn'),
+  controlCenter: $('control-center'),
+  ccCloseTop: $('cc-close-top'),
+  ccCloseBtn: $('cc-close-btn'),
+  ccAirplane: $('cc-airplane'),
+  ccCellular: $('cc-cellular'),
+  ccWifi: $('cc-wifi'),
+  ccBluetooth: $('cc-bluetooth'),
+  ccRotlock: $('cc-rotlock'),
+  ccTheme: $('cc-theme'),
+  ccDnd: $('cc-dnd'),
+  ccTorch: $('cc-torch'),
+  ccCalc: $('cc-calc'),
+  ccCam: $('cc-cam'),
+  ccMute: $('cc-mute'),
+  ccMusicTitle: $('cc-music-title'),
+  ccMusicArtist: $('cc-music-artist'),
+  ccMPrev: $('cc-m-prev'),
+  ccMPlay: $('cc-m-play'),
+  ccMNext: $('cc-m-next'),
+  ccBrightSlider: $('cc-bright-slider'),
+  ccBrightFill: $('cc-bright-fill'),
+  ccVolSlider: $('cc-vol-slider'),
+  ccVolFill: $('cc-vol-fill'),
   introOverlay: $('intro-overlay'),
   introStartBtn: $('intro-start-btn'),
   lockScreen: $('lock-screen'),
@@ -6302,6 +6918,8 @@ const els = {
   endingResetBtn: $('ending-reset-btn'),
   hwPowerBtn: $('hw-power-btn'),
   cpSoundBtn: $('cp-sound-btn'),
+  cpFoldBtn: $('cp-fold-btn'),
+  cpThemeBtn: $('cp-theme-btn'),
   cpClueCount: $('cp-clue-count'),
   cpCluesList: $('cp-clues-list'),
   cpChoicesList: $('cp-choices-list'),
@@ -6309,6 +6927,107 @@ const els = {
   cpResetBtn: $('cp-reset-btn'),
   cpBatteryInfo: $('cp-battery-info'),
 };
+
+/* ==================== Z FOLD 8 ULTRA & DUO UNFOLD ANIMATION ==================== */
+function triggerDuoFoldAnimation() {
+  els.iphoneShell.classList.remove('folding-anim');
+  els.foldHingeFx.classList.add('hidden');
+  void els.iphoneShell.offsetWidth;
+  els.iphoneShell.classList.add('folding-anim');
+  els.foldHingeFx.classList.remove('hidden');
+  setTimeout(() => {
+    els.iphoneShell.classList.remove('folding-anim');
+    els.foldHingeFx.classList.add('hidden');
+  }, 600);
+}
+
+function syncFoldableState(animateOnChange = true) {
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 1024;
+  const realUnfolded = isTouchDevice && window.innerWidth >= 560;
+  const previewUnfolded = els.iphoneShell.classList.contains('zfold-unfolded');
+  const nowUnfolded = realUnfolded || previewUnfolded;
+
+  els.iphoneScreen.classList.toggle('is-unfolded', nowUnfolded);
+  if (animateOnChange && lastFoldUnfolded !== null && lastFoldUnfolded !== nowUnfolded) {
+    triggerDuoFoldAnimation();
+    sound.playTap(nowUnfolded ? 1.2 : 0.85);
+  }
+  lastFoldUnfolded = nowUnfolded;
+}
+
+window.addEventListener('resize', () => syncFoldableState(true));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => syncFoldableState(true));
+}
+
+/* ==================== REAL HARDWARE FLASHLIGHT LED (SAMSUNG ANDROID) ==================== */
+async function toggleRealTorch() {
+  sound.playTap();
+  const nextState = !state.torchOn;
+  state.torchOn = nextState;
+  els.lockTorchBtn.classList.toggle('on', nextState);
+  els.ccTorch.classList.toggle('active', nextState);
+
+  if (nextState) {
+    let hwActivated = false;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        hwTorchStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+        });
+        const track = hwTorchStream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          hwActivated = true;
+        }
+      } catch (_) {
+        if (hwTorchStream) {
+          hwTorchStream.getTracks().forEach((t) => t.stop());
+          hwTorchStream = null;
+        }
+      }
+    }
+    els.torchOverlay.classList.toggle('hidden', hwActivated);
+    showToast(
+      `${svgIcon('torch', 14)} <span>${hwActivated ? 'Flash matériel allumé' : 'Lampe torche activée'}</span>`,
+      false,
+      1600
+    );
+  } else {
+    els.torchOverlay.classList.add('hidden');
+    if (hwTorchStream) {
+      try {
+        const track = hwTorchStream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+          await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+        }
+      } catch (_) {}
+      hwTorchStream.getTracks().forEach((t) => t.stop());
+      hwTorchStream = null;
+    }
+    showToast(`${svgIcon('torch', 14)} <span>Lampe torche éteinte</span>`, false, 1200);
+  }
+}
+
+/* ==================== THEME (DARK / LIGHT MODE LIQUID GLASS) ==================== */
+function applyTheme() {
+  const isLight = state.theme === 'light';
+  els.iphoneScreen.classList.toggle('light-mode', isLight);
+  els.statusBar.classList.toggle('in-app-light', isLight && !!state.activeApp);
+  els.ccTheme.classList.toggle('active', isLight);
+  if (els.cpThemeBtn) els.cpThemeBtn.textContent = isLight ? 'Mode Sombre' : 'Mode Clair';
+}
+
+function toggleTheme() {
+  sound.playTap();
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  applyTheme();
+  showToast(
+    `${svgIcon(state.theme === 'light' ? 'sun' : 'moon', 14)} <span>${state.theme === 'light' ? 'Mode Clair activé' : 'Mode Sombre activé'}</span>`,
+    false,
+    1400
+  );
+}
 
 /* ==================== CLOCK & REAL BATTERY ==================== */
 function updateClock() {
@@ -6340,8 +7059,8 @@ function initBattery() {
     els.sbBattery.classList.toggle('low', !snap.charging && pct <= 20);
     els.sbBatBolt.classList.toggle('hidden', !snap.charging);
     if (els.cpBatteryInfo) {
-      els.cpBatteryInfo.textContent = `${pct}% ${snap.charging ? '(en charge ⚡)' : ''} — ${
-        snap.isReal ? 'Synchronisée avec votre appareil' : 'Niveau par défaut (API Batterie restreinte)'
+      els.cpBatteryInfo.textContent = `${pct}% ${snap.charging ? '(en charge)' : ''} — ${
+        snap.isReal ? 'Synchronisée avec votre appareil' : 'Niveau par défaut'
       }`;
     }
   });
@@ -6361,10 +7080,13 @@ function showToast(html, isError = false, duration = 2000) {
 }
 
 let pendingBannerAction = null;
-function showBanner({ icon = '💬', app = 'Messages', title, text, onClick, targetApp, convId, kefaDm }) {
+function showBanner({ iconKey = 'message', iconBg = '#22c55e', app = 'Messages', title, text, onClick, targetApp, convId, kefaDm }) {
+  if (state.ccDnd) return;
   clearTimeout(bannerTimer);
   sound.playNotification();
-  els.bannerIcon.textContent = icon;
+  els.bannerIcon.innerHTML = svgIcon(iconKey, 20);
+  els.bannerIcon.style.background = iconBg;
+  els.bannerIcon.style.color = '#fff';
   els.bannerApp.textContent = app;
   els.bannerTitle.textContent = title;
   els.bannerText.textContent = text;
@@ -6373,13 +7095,11 @@ function showBanner({ icon = '💬', app = 'Messages', title, text, onClick, tar
   els.iosBanner.style.opacity = '';
   els.iosBanner.classList.remove('hidden');
 
-  // Also log into in-game Notification Center (deduplicating same thread/title)
-  state.notifications = state.notifications.filter(
-    (x) => !(x.title === title && x.app === app)
-  );
+  state.notifications = state.notifications.filter((x) => !(x.title === title && x.app === app));
   state.notifications.unshift({
     id: `n-${Date.now()}-${Math.random()}`,
-    icon,
+    iconKey,
+    iconBg,
     app,
     title,
     text,
@@ -6396,7 +7116,6 @@ function showBanner({ icon = '💬', app = 'Messages', title, text, onClick, tar
   }, 5500);
 }
 
-// Swipe UP on banner to dismiss, or tap to open!
 function initBannerGestures() {
   let startY = null;
   let dy = 0;
@@ -6420,7 +7139,6 @@ function initBannerGestures() {
     if (startY === null) return;
     els.iosBanner.style.transition = '';
     if (dy < -24) {
-      // Dismissed upward!
       clearTimeout(bannerTimer);
       els.iosBanner.style.transform = 'translateY(-110px)';
       els.iosBanner.style.opacity = '0';
@@ -6430,7 +7148,6 @@ function initBannerGestures() {
         els.iosBanner.style.opacity = '';
       }, 190);
     } else if (Math.abs(dy) < 10) {
-      // Regular tap
       clearTimeout(bannerTimer);
       els.iosBanner.classList.add('hidden');
       if (pendingBannerAction) pendingBannerAction();
@@ -6446,7 +7163,7 @@ function initBannerGestures() {
   els.iosBanner.addEventListener('pointercancel', finish);
 }
 
-/* ==================== SAFE IN-GAME NOTIFICATION CENTER ==================== */
+/* ==================== NOTIFICATION CENTER & LIQUID GLASS CONTROL CENTER ==================== */
 function updateNotifHandleCount() {
   const n = state.notifications.length;
   els.nphCount.textContent = String(n);
@@ -6455,16 +7172,72 @@ function updateNotifHandleCount() {
 
 function openNotifCenter() {
   if (!state.unlocked && !els.introOverlay.classList.contains('hidden')) return;
+  closeControlCenter(true);
   sound.playTap(1.05);
   state.notifCenterOpen = true;
+  els.notifCenter.style.transform = '';
   renderNotifCenter();
   els.notifCenter.classList.remove('hidden');
 }
 
-function closeNotifCenter() {
-  sound.playTap(0.85);
+function closeNotifCenter(silent = false) {
+  if (!state.notifCenterOpen) return;
+  if (!silent) sound.playTap(0.85);
   state.notifCenterOpen = false;
   els.notifCenter.classList.add('hidden');
+  els.notifCenter.style.transform = '';
+}
+
+function openControlCenter() {
+  if (!els.introOverlay.classList.contains('hidden')) return;
+  closeNotifCenter(true);
+  sound.playTap(1.1);
+  state.controlCenterOpen = true;
+  syncControlCenterUi();
+  els.controlCenter.style.transform = '';
+  els.controlCenter.classList.remove('hidden');
+}
+
+function closeControlCenter(silent = false) {
+  if (!state.controlCenterOpen) return;
+  if (!silent) sound.playTap(0.85);
+  state.controlCenterOpen = false;
+  els.controlCenter.classList.add('hidden');
+  els.controlCenter.style.transform = '';
+}
+
+function getAllMusicTracks() {
+  const custom = (USER_MEDIA.musique || []).map((f, i) => ({
+    id: `user-music-${i}`,
+    title: f.title,
+    artist: 'Musique personnelle',
+    audioSrc: f.src,
+  }));
+  return [...custom, ...MUSIC_TRACKS];
+}
+
+function syncControlCenterUi() {
+  els.ccAirplane.classList.toggle('on-orange', state.ccAirplane);
+  els.ccCellular.classList.toggle('on-green', !state.ccAirplane && state.ccCellular);
+  els.ccWifi.classList.toggle('on-blue', !state.ccAirplane && state.ccWifi);
+  els.ccBluetooth.classList.toggle('on-blue', state.ccBluetooth);
+  els.ccRotlock.classList.toggle('active', state.ccRotLock);
+  els.ccTheme.classList.toggle('active', state.theme === 'light');
+  els.ccDnd.classList.toggle('active', state.ccDnd);
+  els.ccTorch.classList.toggle('active', state.torchOn);
+  els.ccMute.classList.toggle('active', !sound.enabled);
+
+  els.sbNetLabel.textContent = state.ccAirplane ? 'Avion' : state.ccCellular ? '5G' : state.ccWifi ? 'Wi-Fi' : '';
+
+  const tracks = getAllMusicTracks();
+  const track = tracks[(state.musicIndex || 0) % tracks.length] || tracks[0];
+  if (track) {
+    els.ccMusicTitle.textContent = track.title;
+    els.ccMusicArtist.textContent = track.artist;
+  }
+  els.ccMPlay.innerHTML = svgIcon(state.musicPlaying ? 'pause' : 'play', 20);
+  els.ccBrightFill.style.height = `${Math.round(state.brightness * 100)}%`;
+  els.ccVolFill.style.height = `${Math.round(sound.volume * 100)}%`;
 }
 
 function renderNotifCenter() {
@@ -6478,7 +7251,7 @@ function renderNotifCenter() {
     .map(
       (n) => `
       <div class="nc-item" data-nc-id="${n.id}">
-        <div class="nc-item-ico">${n.icon}</div>
+        <div class="nc-item-ico" style="background:${n.iconBg || 'rgba(255,255,255,0.14)'};color:#fff;">${svgIcon(n.iconKey || 'bell', 18)}</div>
         <div class="nc-item-body">
           <div class="nc-item-top"><span>${n.app}</span><span>${n.time}</span></div>
           <div class="nc-item-title">${n.title}</div>
@@ -6489,6 +7262,7 @@ function renderNotifCenter() {
     )
     .join('');
 
+  // Horizontal swipe dismisses individual card; vertical swipe UP bubbles cleanly to close Notification Center!
   els.ncList.querySelectorAll('.nc-item').forEach((card) => {
     let sx = null;
     let sy = null;
@@ -6506,19 +7280,16 @@ function renderNotifCenter() {
       if (sx === null) return;
       dx = e.clientX - sx;
       dy = e.clientY - sy;
-      if (dy < -12 && Math.abs(dy) > Math.abs(dx)) {
-        card.style.transform = `translateY(${dy}px)`;
-        card.style.opacity = String(Math.max(0.15, 1 + dy / 90));
-      } else if (dx > 12) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) {
         card.style.transform = `translateX(${dx}px)`;
-        card.style.opacity = String(Math.max(0.15, 1 - dx / 180));
+        card.style.opacity = String(Math.max(0.15, 1 - Math.abs(dx) / 180));
       }
     });
     const endCard = () => {
       if (sx === null) return;
       card.style.transition = '';
       const id = card.dataset.ncId;
-      if (dy < -36 || dx > 75) {
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy)) {
         sound.playTap(0.9);
         state.notifications = state.notifications.filter((x) => x.id !== id);
         renderNotifCenter();
@@ -6548,19 +7319,17 @@ function renderNotifCenter() {
   });
 }
 
-function initNotificationCenterGestures() {
-  // 1) Tap OR pull down the safe top pill handle (never conflicts with Samsung's physical top edge!)
+function initShadesGestures() {
+  // 1) Top center handle -> Notification Center
   let handleY = null;
-  els.notifPullHandle.addEventListener('pointerdown', (e) => {
-    handleY = e.clientY;
-  });
+  els.notifPullHandle.addEventListener('pointerdown', (e) => { handleY = e.clientY; });
   els.notifPullHandle.addEventListener('pointermove', (e) => {
-    if (handleY !== null && e.clientY - handleY > 24) {
+    if (handleY !== null && e.clientY - handleY > 22) {
       handleY = null;
       openNotifCenter();
     }
   });
-  els.notifPullHandle.addEventListener('pointerup', (e) => {
+  els.notifPullHandle.addEventListener('pointerup', () => {
     if (handleY !== null) {
       handleY = null;
       if (state.notifCenterOpen) closeNotifCenter();
@@ -6568,49 +7337,237 @@ function initNotificationCenterGestures() {
     }
   });
 
-  // 2) Safe upper-screen swipe-down zone (y between 28px and 150px inside the screen, safely below Samsung Android's edge!)
+  // 2) Top-right status bar trigger -> Control Center
+  let ccHandleY = null;
+  els.ccTriggerBtn.addEventListener('pointerdown', (e) => { ccHandleY = e.clientY; });
+  els.ccTriggerBtn.addEventListener('pointermove', (e) => {
+    if (ccHandleY !== null && e.clientY - ccHandleY > 22) {
+      ccHandleY = null;
+      openControlCenter();
+    }
+  });
+  els.ccTriggerBtn.addEventListener('pointerup', () => {
+    if (ccHandleY !== null) {
+      ccHandleY = null;
+      if (state.controlCenterOpen) closeControlCenter();
+      else openControlCenter();
+    }
+  });
+
+  // 3) Safe upper-screen swipe-down (LEFT/CENTER -> Notifications, TOP-RIGHT -> Control Center!)
   let safeStartY = null;
   let safeStartX = null;
+  let safeZoneSide = 'notif';
   els.iphoneScreen.addEventListener('pointerdown', (e) => {
-    if (state.notifCenterOpen || state.passcodeOpen || state.emergencyOpen || state.editMode) return;
+    if (state.notifCenterOpen || state.controlCenterOpen || state.passcodeOpen || state.emergencyOpen || state.editMode) return;
     if (e.target.closest('button, input, canvas')) return;
     const rect = els.iphoneScreen.getBoundingClientRect();
     const relY = e.clientY - rect.top;
-    if (relY >= 24 && relY <= 155) {
+    const relX = e.clientX - rect.left;
+    if (relY >= 20 && relY <= 155) {
       safeStartY = e.clientY;
       safeStartX = e.clientX;
+      safeZoneSide = relX >= rect.width * 0.6 ? 'cc' : 'notif';
     }
   });
   els.iphoneScreen.addEventListener('pointermove', (e) => {
     if (safeStartY === null) return;
     const dy = e.clientY - safeStartY;
     const dx = Math.abs(e.clientX - safeStartX);
-    if (dy > 48 && dy > dx * 1.4) {
+    if (dy > 44 && dy > dx * 1.35) {
+      const side = safeZoneSide;
       safeStartY = null;
-      openNotifCenter();
+      if (side === 'cc') openControlCenter();
+      else openNotifCenter();
     }
   });
   els.iphoneScreen.addEventListener('pointerup', () => { safeStartY = null; });
 
-  // 3) Swipe UP anywhere on Notification Center to close it
-  let ncY = null;
+  // 4) Swipe UP anywhere on Notification Center to close cleanly!
+  let ncStartY = null;
+  let ncStartX = null;
+  let ncDy = 0;
   els.notifCenter.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.nc-item, button')) return;
-    ncY = e.clientY;
+    if (e.target.closest('#nc-clear-btn')) return;
+    ncStartY = e.clientY;
+    ncStartX = e.clientX;
+    ncDy = 0;
+    els.notifCenter.style.transition = 'none';
   });
   els.notifCenter.addEventListener('pointermove', (e) => {
-    if (ncY !== null && ncY - e.clientY > 45) {
-      ncY = null;
-      closeNotifCenter();
+    if (ncStartY === null) return;
+    const dy = e.clientY - ncStartY;
+    const dx = Math.abs(e.clientX - ncStartX);
+    if (dy < -16 && Math.abs(dy) > dx * 1.2) {
+      ncDy = dy;
+      els.notifCenter.style.transform = `translateY(${dy}px)`;
     }
   });
-  els.notifCenter.addEventListener('pointerup', () => { ncY = null; });
+  const endNcSwipe = () => {
+    if (ncStartY === null) return;
+    els.notifCenter.style.transition = '';
+    if (ncDy < -55) {
+      closeNotifCenter();
+    } else {
+      els.notifCenter.style.transform = '';
+    }
+    ncStartY = null;
+    ncDy = 0;
+  };
+  els.notifCenter.addEventListener('pointerup', endNcSwipe);
+  els.notifCenter.addEventListener('pointercancel', endNcSwipe);
 
-  els.ncCloseBtn.addEventListener('click', closeNotifCenter);
+  // 5) Swipe UP anywhere on Control Center (outside vertical sliders) to close!
+  let ccStartY = null;
+  let ccDy = 0;
+  els.controlCenter.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.cc-vslider, button')) return;
+    ccStartY = e.clientY;
+    ccDy = 0;
+    els.controlCenter.style.transition = 'none';
+  });
+  els.controlCenter.addEventListener('pointermove', (e) => {
+    if (ccStartY === null) return;
+    const dy = e.clientY - ccStartY;
+    if (dy < -14) {
+      ccDy = dy;
+      els.controlCenter.style.transform = `translateY(${dy}px)`;
+    }
+  });
+  const endCcSwipe = () => {
+    if (ccStartY === null) return;
+    els.controlCenter.style.transition = '';
+    if (ccDy < -55) closeControlCenter();
+    else els.controlCenter.style.transform = '';
+    ccStartY = null;
+    ccDy = 0;
+  };
+  els.controlCenter.addEventListener('pointerup', endCcSwipe);
+  els.controlCenter.addEventListener('pointercancel', endCcSwipe);
+
+  els.ncCloseBtn.addEventListener('click', () => closeNotifCenter());
   els.ncClearBtn.addEventListener('click', () => {
     sound.playTap();
     state.notifications = [];
     renderNotifCenter();
+  });
+  els.ccCloseTop.addEventListener('click', () => closeControlCenter());
+  els.ccCloseBtn.addEventListener('click', () => closeControlCenter());
+
+  // Wire Control Center interactive tiles & vertical sliders!
+  els.ccAirplane.addEventListener('click', () => {
+    sound.playTap();
+    state.ccAirplane = !state.ccAirplane;
+    syncControlCenterUi();
+  });
+  els.ccCellular.addEventListener('click', () => {
+    sound.playTap();
+    state.ccAirplane = false;
+    state.ccCellular = !state.ccCellular;
+    syncControlCenterUi();
+  });
+  els.ccWifi.addEventListener('click', () => {
+    sound.playTap();
+    state.ccAirplane = false;
+    state.ccWifi = !state.ccWifi;
+    syncControlCenterUi();
+  });
+  els.ccBluetooth.addEventListener('click', () => {
+    sound.playTap();
+    state.ccBluetooth = !state.ccBluetooth;
+    syncControlCenterUi();
+  });
+  els.ccRotlock.addEventListener('click', () => {
+    sound.playTap();
+    state.ccRotLock = !state.ccRotLock;
+    syncControlCenterUi();
+  });
+  els.ccTheme.addEventListener('click', () => {
+    toggleTheme();
+    syncControlCenterUi();
+  });
+  els.ccDnd.addEventListener('click', () => {
+    sound.playTap();
+    state.ccDnd = !state.ccDnd;
+    syncControlCenterUi();
+  });
+  els.ccTorch.addEventListener('click', () => toggleRealTorch());
+  els.ccMute.addEventListener('click', () => {
+    toggleSound();
+    syncControlCenterUi();
+  });
+  els.ccCalc.addEventListener('click', () => {
+    closeControlCenter(true);
+    if (state.unlocked) openApp('calculator');
+    else openPasscodeSheet();
+  });
+  els.ccCam.addEventListener('click', () => {
+    closeControlCenter(true);
+    if (state.unlocked) openApp('camera');
+    else showToast(`${svgIcon('camera', 14)} <span>Appareil photo verrouillé</span>`, false, 1400);
+  });
+
+  // Control Center Music controls
+  const playCurrentTrack = () => {
+    const tracks = getAllMusicTracks();
+    const t = tracks[(state.musicIndex || 0) % tracks.length];
+    sound.stopMusic();
+    sound.stopCustomAudio();
+    if (t && t.audioSrc) sound.playCustomAudio(t.audioSrc);
+    else sound.startMusic();
+  };
+  els.ccMPlay.addEventListener('click', () => {
+    state.musicPlaying = !state.musicPlaying;
+    if (state.musicPlaying) playCurrentTrack();
+    else { sound.stopMusic(); sound.stopCustomAudio(); }
+    syncControlCenterUi();
+  });
+  els.ccMPrev.addEventListener('click', () => {
+    sound.playTap();
+    const tracks = getAllMusicTracks();
+    state.musicIndex = ((state.musicIndex || 0) - 1 + tracks.length) % tracks.length;
+    if (state.musicPlaying) playCurrentTrack();
+    syncControlCenterUi();
+  });
+  els.ccMNext.addEventListener('click', () => {
+    sound.playTap();
+    const tracks = getAllMusicTracks();
+    state.musicIndex = ((state.musicIndex || 0) + 1) % tracks.length;
+    if (state.musicPlaying) playCurrentTrack();
+    syncControlCenterUi();
+  });
+
+  // Interactive Vertical Liquid Glass Sliders (Brightness & Volume)
+  function wireVSlider(el, onVal) {
+    let active = false;
+    const apply = (clientY) => {
+      const rect = el.getBoundingClientRect();
+      const ratio = 1 - (clientY - rect.top) / rect.height;
+      onVal(Math.max(0, Math.min(1, ratio)));
+    };
+    el.addEventListener('pointerdown', (e) => {
+      active = true;
+      el.setPointerCapture?.(e.pointerId);
+      apply(e.clientY);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (active) apply(e.clientY);
+    });
+    el.addEventListener('pointerup', () => { active = false; });
+    el.addEventListener('pointercancel', () => { active = false; });
+  }
+
+  wireVSlider(els.ccBrightSlider, (v) => {
+    state.brightness = Math.max(0.18, v);
+    els.ccBrightFill.style.height = `${Math.round(state.brightness * 100)}%`;
+    els.brightnessVeil.style.opacity = String((1 - state.brightness) * 0.78);
+  });
+
+  wireVSlider(els.ccVolSlider, (v) => {
+    sound.setVolume(v);
+    els.ccVolFill.style.height = `${Math.round(v * 100)}%`;
+    els.ccMute.classList.toggle('active', !sound.enabled);
+    updateCompanionSoundIcon();
   });
 }
 
@@ -6618,16 +7575,16 @@ function initNotificationCenterGestures() {
 function triggerFaceIdAttempt() {
   if (state.unlocked) return;
   els.lockFaceIdStatus.classList.remove('failed');
-  els.lockPadlock.textContent = '🔒';
+  els.lockPadlock.innerHTML = svgIcon('lock', 13);
   els.lockFaceIdMsg.textContent = 'Visage ID…';
-  showToast('<span>👤</span><span>Scan Visage ID…</span>', false, 1000);
+  showToast(`${svgIcon('user', 14)} <span>Scan Visage ID…</span>`, false, 1000);
 
   setTimeout(() => {
     if (state.unlocked) return;
     sound.playError();
     els.lockFaceIdStatus.classList.add('failed');
     els.lockFaceIdMsg.textContent = 'Visage ID incorrect';
-    showToast('<span style="color:#ff453a">✕</span><span style="color:#ff948e">Visage ID non reconnu</span>', true, 2100);
+    showToast(`<span style="color:#ff453a">${svgIcon('close', 14)}</span><span style="color:#ff948e">Visage ID non reconnu</span>`, true, 2100);
   }, 950);
 }
 
@@ -6713,11 +7670,9 @@ function handlePhonePasscodeDigit(digit) {
       void els.pcDots.offsetWidth;
       els.pcDots.classList.add('shake');
 
-      if (state.failedPasscodeCount === 5) {
-        startLockout(15);
-      } else if (state.failedPasscodeCount >= 6) {
-        startLockout(30);
-      } else {
+      if (state.failedPasscodeCount === 5) startLockout(15);
+      else if (state.failedPasscodeCount >= 6) startLockout(30);
+      else {
         els.pcTitle.textContent = `Code incorrect (${state.failedPasscodeCount}/5)`;
         els.pcTitle.style.color = '#ff7b74';
       }
@@ -6740,7 +7695,7 @@ function unlockPhone() {
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.add('hidden');
   els.homeScreen.classList.remove('hidden');
-  showToast('<span style="color:#30d158">🔓</span><span>Déverrouillé</span>', false, 1500);
+  showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
   renderHomeGrid();
   updateCompanionPanel();
 
@@ -6749,7 +7704,8 @@ function unlockPhone() {
     setTimeout(() => {
       if (!state.unlocked) return;
       showBanner({
-        icon: '💬',
+        iconKey: 'message',
+        iconBg: '#22c55e',
         app: 'Messages',
         title: 'Léo',
         text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…",
@@ -6767,7 +7723,10 @@ function unlockPhone() {
 function lockPhone() {
   sound.playLock();
   sound.stopMemoAudio();
+  sound.stopCustomAudio();
   runAppCleanup();
+  closeControlCenter(true);
+  closeNotifCenter(true);
   state.unlocked = false;
   state.activeApp = null;
   state.passcodeOpen = false;
@@ -6781,6 +7740,7 @@ function lockPhone() {
   els.passcodeSheet.classList.add('hidden');
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.remove('hidden');
+  applyTheme();
   setTimeout(triggerFaceIdAttempt, 350);
 }
 
@@ -6790,7 +7750,7 @@ function initSwipeToUnlock() {
   let dragging = false;
 
   els.lockScreen.addEventListener('pointerdown', (e) => {
-    if (state.passcodeOpen || state.emergencyOpen || state.unlocked || state.notifCenterOpen) return;
+    if (state.passcodeOpen || state.emergencyOpen || state.unlocked || state.notifCenterOpen || state.controlCenterOpen) return;
     if (e.target.closest('button')) return;
     startY = e.clientY;
     dragging = true;
@@ -6806,11 +7766,7 @@ function initSwipeToUnlock() {
     }
   });
 
-  els.lockScreen.addEventListener('pointerup', () => {
-    dragging = false;
-    startY = null;
-  });
-
+  els.lockScreen.addEventListener('pointerup', () => { dragging = false; startY = null; });
   els.lockSwipeZone.addEventListener('click', openPasscodeSheet);
   els.lockScreen.querySelectorAll('[data-open-passcode]').forEach((el) => {
     el.addEventListener('click', openPasscodeSheet);
@@ -6821,14 +7777,14 @@ function initSwipeToUnlock() {
 function renderEmergencyContacts() {
   els.emContactsList.innerHTML = EMERGENCY_CONTACTS.map(
     (c) => `
-      <button class="em-contact-card" data-em-id="${c.id}">
+      <button type="button" class="em-contact-card liquid-glass" data-em-id="${c.id}">
         <div class="em-avatar" style="background:${c.avatarColor}">${c.avatarText}</div>
         <div class="em-info">
           <div class="em-name">${c.name}</div>
           <div class="em-rel">${c.relation} • Contact d’urgence</div>
           <div class="em-phone">${c.phone}</div>
         </div>
-        <div class="em-call-pill">📞</div>
+        <div class="em-call-pill">${svgIcon('phone', 18)}</div>
       </button>
     `
   ).join('');
@@ -6858,18 +7814,19 @@ function startCall(contact) {
   clearTimeout(callTimeout);
   sound.stopRingback();
   sound.stopMusic();
+  sound.stopCustomAudio();
   state.musicPlaying = false;
   activeCallContact = contact;
 
   els.callAvatar.style.background = contact.avatarColor || '#3a3a3c';
-  els.callAvatar.textContent = contact.avatarText || '👤';
+  els.callAvatar.innerHTML = contact.id === 'police' ? svgIcon('alert', 34) : (contact.avatarText || svgIcon('user', 34));
   els.callName.textContent = contact.name;
   els.callStatus.textContent = 'appel en cours…';
   els.callVoicemailBox.classList.add('hidden');
   els.callRetryBtn.classList.add('hidden');
   els.callScreen.classList.remove('hidden');
 
-  showToast(`<span style="color:#30d158">📞</span><span>${contact.name}</span>`, false, 2000);
+  showToast(`<span style="color:#30d158">${svgIcon('phone', 14)}</span><span>${contact.name}</span>`, false, 2000);
 
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -6946,7 +7903,7 @@ function buildAppTile(app, extraAttrs = '') {
 
   const lockDot =
     app.lockedBadge && isAppLocked(app.id)
-      ? `<span class="app-lock-dot" title="Protégée par un code">🔒</span>`
+      ? `<span class="app-lock-dot" title="Protégée par un code">${svgIcon('lock', 10)}</span>`
       : '';
 
   return `
@@ -6981,14 +7938,6 @@ function guessFolderName(idA, idB) {
   if (games.has(idA) && games.has(idB)) return 'Jeux';
   if (social.has(idA) && social.has(idB)) return 'Réseaux';
   return 'Dossier';
-}
-
-function enterEditMode() {
-  if (state.editMode) return;
-  state.editMode = true;
-  if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
-  els.homeEditBar.classList.remove('hidden');
-  renderHomeGrid();
 }
 
 function exitEditMode() {
@@ -7039,11 +7988,8 @@ function renderFolderContents(folder) {
       if (folder.apps.length <= 1) {
         const fIdx = state.homeLayout.findIndex((x) => x.id === folder.id);
         if (fIdx >= 0) {
-          if (folder.apps.length === 1) {
-            state.homeLayout[fIdx] = { type: 'app', id: folder.apps[0] };
-          } else {
-            state.homeLayout.splice(fIdx, 1);
-          }
+          if (folder.apps.length === 1) state.homeLayout[fIdx] = { type: 'app', id: folder.apps[0] };
+          else state.homeLayout.splice(fIdx, 1);
         }
         els.folderModal.classList.add('hidden');
         state.openFolderId = null;
@@ -7068,7 +8014,6 @@ function renderHomeGrid() {
 
   els.homeDock.innerHTML = DOCK_APPS.map((a) => buildAppTile(a)).join('');
 
-  // Dock & Widgets simple clicks
   els.homeDock.querySelectorAll('[data-open-app]').forEach((btn) => {
     btn.addEventListener('click', () => openApp(btn.dataset.openApp));
   });
@@ -7076,7 +8021,6 @@ function renderHomeGrid() {
     w.onclick = () => openApp(w.dataset.openApp);
   });
 
-  // Grid Tiles: tap to open, LONG-PRESS to move or merge into a folder!
   els.appGrid.querySelectorAll('[data-layout-idx]').forEach((tile) => {
     const idx = parseInt(tile.dataset.layoutIdx, 10);
     let holdTimer = null;
@@ -7086,7 +8030,7 @@ function renderHomeGrid() {
     let startY = 0;
     let ghost = null;
     let hoverIdx = null;
-    let hoverMode = null; // 'merge' | 'reorder'
+    let hoverMode = null;
 
     const startDrag = (clientX, clientY) => {
       dragging = true;
@@ -7111,23 +8055,8 @@ function renderHomeGrid() {
       holdTimer = null;
       tile.classList.remove('dragging');
       els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
-      if (ghost) {
-        ghost.remove();
-        ghost = null;
-      }
+      if (ghost) { ghost.remove(); ghost = null; }
     };
-
-    tile.addEventListener('pointerdown', (e) => {
-      startX = e.clientX;
-      startY = e.clientY;
-      moved = false;
-      dragging = false;
-      hoverIdx = null;
-      hoverMode = null;
-
-      const delay = state.editMode ? 120 : 420;
-      holdTimer = setTimeout(() => startDrag(startX, startY), delay);
-    });
 
     const onMove = (e) => {
       if (holdTimer && !dragging) {
@@ -7141,7 +8070,6 @@ function renderHomeGrid() {
       ghost.style.left = `${e.clientX}px`;
       ghost.style.top = `${e.clientY}px`;
 
-      // Hit-test grid tiles
       els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
       hoverIdx = null;
       hoverMode = null;
@@ -7152,12 +8080,7 @@ function renderHomeGrid() {
         const oIdx = parseInt(other.dataset.layoutIdx, 10);
         if (oIdx === idx) continue;
         const rect = other.getBoundingClientRect();
-        if (
-          e.clientX >= rect.left &&
-          e.clientX <= rect.right &&
-          e.clientY >= rect.top &&
-          e.clientY <= rect.bottom
-        ) {
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
           const distCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
@@ -7191,17 +8114,15 @@ function renderHomeGrid() {
               if (!dst.apps.includes(src.id)) dst.apps.push(src.id);
               state.homeLayout.splice(idx, 1);
             } else if (dst.type === 'app') {
-              const newFolder = {
+              state.homeLayout[hoverIdx] = {
                 type: 'folder',
                 id: `folder-${Date.now()}`,
                 name: guessFolderName(dst.id, src.id),
                 apps: [dst.id, src.id],
               };
-              state.homeLayout[hoverIdx] = newFolder;
               state.homeLayout.splice(idx, 1);
             }
           } else {
-            // Reorder!
             sound.playTap();
             const [item] = state.homeLayout.splice(idx, 1);
             state.homeLayout.splice(hoverIdx, 0, item);
@@ -7213,15 +8134,21 @@ function renderHomeGrid() {
       }
 
       if (!moved) {
-        if (tile.dataset.folderId) {
-          openFolderModal(tile.dataset.folderId);
-        } else if (tile.dataset.openApp && !state.editMode) {
-          openApp(tile.dataset.openApp);
-        }
+        if (tile.dataset.folderId) openFolderModal(tile.dataset.folderId);
+        else if (tile.dataset.openApp && !state.editMode) openApp(tile.dataset.openApp);
       }
     };
 
-    tile.addEventListener('pointerdown', () => {
+    tile.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+      dragging = false;
+      hoverIdx = null;
+      hoverMode = null;
+
+      const delay = state.editMode ? 120 : 420;
+      holdTimer = setTimeout(() => startDrag(startX, startY), delay);
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
@@ -7235,6 +8162,7 @@ function openApp(appId) {
   if (state.editMode) exitEditMode();
   state.activeApp = appId;
   els.appViewport.classList.remove('hidden');
+  applyTheme();
   renderApp(appId, els.appContainer, appContext);
 }
 
@@ -7244,6 +8172,7 @@ function closeActiveApp() {
   runAppCleanup();
   state.activeApp = null;
   els.appViewport.classList.add('hidden');
+  applyTheme();
   renderHomeGrid();
 }
 
@@ -7286,7 +8215,8 @@ function checkClimaxTrigger() {
         renderApp('messages', els.appContainer, appContext);
       }
       showBanner({
-        icon: '⚠️',
+        iconKey: 'alert',
+        iconBg: '#ef4444',
         app: 'Messages • Inconnu',
         title: '07 80 04 19 72',
         text: "Tu n'es pas Lucas. Pose ce téléphone où tu l'as trouvé. Tout de suite.",
@@ -7359,12 +8289,7 @@ function selectDialogueChoice(convId, choiceId) {
     setTimeout(() => {
       const rNow = new Date();
       const rt = `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
-      conv.messages.push({
-        id: `rep-${Date.now()}-${idx}`,
-        from: 'them',
-        text: rep.text,
-        time: rt,
-      });
+      conv.messages.push({ id: `rep-${Date.now()}-${idx}`, from: 'them', text: rep.text, time: rt });
       state.typingConvId = null;
       sound.playNotification();
 
@@ -7382,7 +8307,8 @@ function selectDialogueChoice(convId, choiceId) {
         conv.unread += 1;
         renderHomeGrid();
         showBanner({
-          icon: '💬',
+          iconKey: 'message',
+          iconBg: '#22c55e',
           app: 'Messages',
           title: conv.name,
           text: rep.text,
@@ -7414,6 +8340,10 @@ function showDemoEnding(endingChoice) {
 }
 
 /* ==================== COMPANION PANEL SYNC ==================== */
+function updateCompanionSoundIcon() {
+  if (els.cpSoundBtn) els.cpSoundBtn.innerHTML = svgIcon(sound.enabled ? 'speaker' : 'mute', 18);
+}
+
 function updateCompanionPanel() {
   const keys = Object.keys(CLUE_CATALOG);
   const found = keys.filter((k) => state.clues.has(k));
@@ -7438,21 +8368,25 @@ function updateCompanionPanel() {
 
 function toggleSound() {
   sound.setEnabled(!sound.enabled);
-  els.cpSoundBtn.textContent = sound.enabled ? '🔊' : '🔇';
+  updateCompanionSoundIcon();
 }
 
 function resetGame() {
   sound.stopRingback();
   sound.stopMusic();
   sound.stopMemoAudio();
+  sound.stopCustomAudio();
   runAppCleanup();
+  if (state.torchOn) toggleRealTorch();
   try { localStorage.removeItem(LAYOUT_KEY); } catch (_) {}
   if (lockoutInterval) { clearInterval(lockoutInterval); lockoutInterval = null; }
   state = createInitialState();
   phonePasscodeInput = '';
+  els.brightnessVeil.style.opacity = '0';
   els.endingOverlay.classList.add('hidden');
   els.callScreen.classList.add('hidden');
   els.notifCenter.classList.add('hidden');
+  els.controlCenter.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
@@ -7461,7 +8395,9 @@ function resetGame() {
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.remove('hidden');
   els.introOverlay.classList.remove('hidden');
+  applyTheme();
   updateNotifHandleCount();
+  syncControlCenterUi();
   updateCompanionPanel();
 }
 
@@ -7477,6 +8413,8 @@ const appContext = {
   lockPhone,
   resetGame,
   toggleSound,
+  toggleTheme,
+  syncControlCenterUi,
   showToast,
   setAppCleanup(fn) {
     runAppCleanup();
@@ -7494,7 +8432,6 @@ els.introStartBtn.addEventListener('click', () => {
   setTimeout(triggerFaceIdAttempt, 320);
 });
 
-// Full-hitbox instant pointerdown on every passcode button!
 els.pcKeypad.querySelectorAll('[data-digit]').forEach((btn) => {
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -7521,34 +8458,18 @@ els.pcEmergencyBtn.addEventListener('click', openEmergencySheet);
 els.emCloseBtn.addEventListener('click', closeEmergencySheet);
 
 els.callHangupBtn.addEventListener('click', endCall);
-els.callRetryBtn.addEventListener('click', () => {
-  if (activeCallContact) startCall(activeCallContact);
-});
-els.callMuteBtn.addEventListener('click', () => {
-  sound.playTap();
-  els.callMuteBtn.classList.toggle('active');
-});
-els.callSpeakerBtn.addEventListener('click', () => {
-  sound.playTap();
-  els.callSpeakerBtn.classList.toggle('active');
-});
+els.callRetryBtn.addEventListener('click', () => { if (activeCallContact) startCall(activeCallContact); });
+els.callMuteBtn.addEventListener('click', () => { sound.playTap(); els.callMuteBtn.classList.toggle('active'); });
+els.callSpeakerBtn.addEventListener('click', () => { sound.playTap(); els.callSpeakerBtn.classList.toggle('active'); });
 
-els.lockTorchBtn.addEventListener('click', () => {
-  sound.playTap();
-  state.torchOn = !state.torchOn;
-  els.lockTorchBtn.classList.toggle('on', state.torchOn);
-  els.torchOverlay.classList.toggle('hidden', !state.torchOn);
-});
+els.lockTorchBtn.addEventListener('click', () => toggleRealTorch());
 
 els.lockCamBtn.addEventListener('click', () => {
   sound.playShutter();
-  showToast('<span>📷</span><span>Appareil photo verrouillé</span>', false, 1400);
+  showToast(`${svgIcon('camera', 14)} <span>Appareil photo verrouillé</span>`, false, 1400);
 });
 
-els.homeEditDone.addEventListener('click', () => {
-  sound.playTap();
-  exitEditMode();
-});
+els.homeEditDone.addEventListener('click', () => { sound.playTap(); exitEditMode(); });
 
 els.folderModal.addEventListener('click', (e) => {
   if (e.target === els.folderModal) {
@@ -7574,15 +8495,18 @@ els.hwPowerBtn.addEventListener('click', () => {
 });
 
 els.cpSoundBtn.addEventListener('click', toggleSound);
+els.cpFoldBtn?.addEventListener('click', () => {
+  const unfolded = els.iphoneShell.classList.toggle('zfold-unfolded');
+  els.cpFoldBtn.textContent = unfolded ? 'Plier Z Fold' : 'Déplier Z Fold';
+  syncFoldableState(true);
+});
+els.cpThemeBtn?.addEventListener('click', toggleTheme);
 els.cpLockBtn.addEventListener('click', () => {
   if (state.unlocked) lockPhone();
   else triggerFaceIdAttempt();
 });
 els.cpResetBtn.addEventListener('click', resetGame);
-els.endingContinueBtn.addEventListener('click', () => {
-  sound.playTap();
-  els.endingOverlay.classList.add('hidden');
-});
+els.endingContinueBtn.addEventListener('click', () => { sound.playTap(); els.endingOverlay.classList.add('hidden'); });
 els.endingResetBtn.addEventListener('click', resetGame);
 
 window.addEventListener('keydown', (e) => {
@@ -7597,7 +8521,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-/* ==================== PWA SERVICE WORKER & INSTALL ==================== */
+/* ==================== PWA SERVICE WORKER ==================== */
 (function initPWA() {
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
@@ -7618,9 +8542,7 @@ window.addEventListener('keydown', (e) => {
       const res = await fetch('/__version', { cache: 'no-store' });
       if (!res.ok) return;
       const v = (await res.text()).trim();
-      if (lastVersion && v && v !== lastVersion) {
-        location.reload();
-      }
+      if (lastVersion && v && v !== lastVersion) location.reload();
       lastVersion = v;
     } catch (_) {}
   }, intervalMs);
@@ -7632,7 +8554,10 @@ setInterval(updateClock, 15000);
 initBattery();
 initSwipeToUnlock();
 initBannerGestures();
-initNotificationCenterGestures();
+initShadesGestures();
+applyTheme();
+syncControlCenterUi();
+syncFoldableState(false);
 updateNotifHandleCount();
 renderHomeGrid();
 updateCompanionPanel();

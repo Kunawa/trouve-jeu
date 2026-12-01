@@ -3,10 +3,52 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.volume = 0.85;
     this.ringTimer = null;
     this.ringNodes = [];
     this.musicNodes = null;
     this.memoTimer = null;
+  }
+
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    this.enabled = this.volume > 0.02;
+    if (this._activeVoice) this._activeVoice.volume = this.volume;
+    if (this._customAudio) this._customAudio.volume = this.volume;
+    if (!this.enabled) {
+      this.stopRingback();
+      this.stopMusic();
+      this.stopMemoAudio();
+    }
+  }
+
+  playCustomAudio(src, onEnded) {
+    this.stopCustomAudio();
+    if (!this.enabled) return null;
+    try {
+      const a = new Audio(src);
+      a.volume = this.volume;
+      this._customAudio = a;
+      a.onended = () => {
+        if (this._customAudio === a) this._customAudio = null;
+        if (onEnded) onEnded();
+      };
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return a;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  stopCustomAudio() {
+    if (this._customAudio) {
+      try {
+        this._customAudio.pause();
+        this._customAudio.currentTime = 0;
+      } catch (_) {}
+      this._customAudio = null;
+    }
   }
 
   ensureContext() {

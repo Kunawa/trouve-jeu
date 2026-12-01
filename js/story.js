@@ -855,6 +855,93 @@ export const KEFA_DMS = [
   },
 ];
 
+// Comments visible when opening any Kefa post
+export const KEFA_COMMENTS = {
+  kp1: [
+    { author: 'clara_shoot', time: 'il y a 18 min', text: "Attends quoi ?! Il était pas avec toi dans la fosse ? Appelle-moi Léo !" },
+    { author: 'lehangar_live', time: 'il y a 12 min', text: "Bonsoir, nos équipes ferment les portes A et B. Passez au guichet sécurité si besoin." },
+  ],
+  kp2: [
+    { author: 'leo_vlt', time: 'il y a 50 min', text: "Concert de fou mais mon pote a disparu avant le rappel…" },
+    { author: 'memepatate_fr', time: 'il y a 42 min', text: "Le son sur Midnight Echoes était lunaire !" },
+  ],
+  kp3: [
+    { author: 'clara_shoot', time: 'il y a 2 h', text: "Amusez-vous bien les gars, pense aux photos du rappel !" },
+  ],
+  kp4: [
+    { author: 'leo_vlt', time: 'il y a 3 h', text: "C'est impossible d'atteindre la dernière patate, elle est trop grosse dans le bocal !" },
+    { author: 'lucas_mrl', time: 'il y a 3 h', text: "Skill issue @leo_vlt, j'ai déjà fait 124 points." },
+  ],
+  kp7: [
+    { author: 'lucas_mrl', time: '21 mai', text: "Merci Clara ! T'inquiète j'ai fait attention en repartant." },
+    { author: 'petitcourrier', time: '21 mai', text: "Bonjour, notre rédaction enquête sur le secteur du Quai Nord. N'hésitez pas à nous écrire." },
+  ],
+  kp8: [
+    { author: 'lehangar_live', time: '20 mai', text: "Nous rappelons que la salle n'est pas liée aux véhicules stationnés sur la voie publique." },
+    { author: 'clara_shoot', time: '20 mai', text: "Bizarre quand même que les caméras du Parking Est soient coupées pile ce week-end..." },
+  ],
+  kp9: [
+    { author: 'clara_shoot', time: '19 mai', text: "Supprime ce post Lucas, on sait jamais qui lit ici..." },
+  ],
+  kp10: [
+    { author: 'leo_vlt', time: '18 mai', text: "Le meilleur dessin du monde, joyeux anniv frérot !" },
+  ],
+};
+
+// Interactive comment choices available ONLY on specific key tweets!
+export const KEFA_COMMENT_CHOICES = {
+  kp1: [
+    {
+      id: 'kc-leo-found',
+      text: "Léo, ce n'est pas Lucas. J'ai trouvé son pPhone près du Parking Est, regarde tes Messages !",
+      choiceTag: 'Commenté le post de Léo sur Kefa',
+      clueId: 'clue-kefa-leo',
+      replyAuthor: 'leo_vlt',
+      replyText: "QUOI ?! Je regarde mes Messages tout de suite, ne bouge pas !",
+    },
+    {
+      id: 'kc-leo-discreet',
+      text: "Quelqu'un surveille ce compte (@k_ombre77). Ne donne aucune info publique ici, passe en privé.",
+      choiceTag: 'Averti Léo discrètement sur Kefa',
+      clueId: 'clue-kefa-leo',
+      replyAuthor: 'leo_vlt',
+      replyText: "Ok reçu… je supprime rien mais j'attends tes messages en privé.",
+    },
+  ],
+  kp7: [
+    {
+      id: 'kc-clara-warn',
+      text: "Clara, j'ai retrouvé le téléphone de Lucas. Est-ce que tu sais ce qu'il a photographié mardi ?",
+      choiceTag: 'Questionné Clara publiquement sur Kefa',
+      clueId: 'clue-kefa-clara',
+      replyAuthor: 'clara_shoot',
+      replyText: "Oh non… Vérifie son appli Photos et ses commandes Amazoof, il avait peur qu'on le suive !",
+    },
+  ],
+  kp8: [
+    {
+      id: 'kc-press-tip',
+      text: "Un photographe présent ce soir au Hangar a peut-être des preuves photo de ces livraisons.",
+      choiceTag: 'Alerté Le Petit Courrier sur Kefa',
+      clueId: 'clue-news-article',
+      replyAuthor: 'petitcourrier',
+      replyText: "Merci pour ce signalement. Notre journaliste de permanence vous contacte au plus vite.",
+    },
+  ],
+};
+
+// PoireStore (Fake App Store — cannot install apps yet!)
+export const POIRESTORE_APPS = [
+  { id: 'ps1', name: 'Instagrom', sub: 'Photos & Stories', cat: 'Réseaux', rating: '4,7', icon: 'camera', bg: 'linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6)' },
+  { id: 'ps2', name: 'TockTock', sub: 'Vidéos courtes & trends', cat: 'Divertissement', rating: '4,8', icon: 'music', bg: 'linear-gradient(135deg, #111827, #06b6d4)' },
+  { id: 'ps3', name: 'Snappo', sub: 'Messages éphémères', cat: 'Réseaux', rating: '4,5', icon: 'sparkle', bg: 'linear-gradient(135deg, #facc15, #eab308)' },
+  { id: 'ps4', name: 'SpotiPoire', sub: 'Streaming musical', cat: 'Musique', rating: '4,9', icon: 'speaker', bg: 'linear-gradient(135deg, #22c55e, #15803d)' },
+  { id: 'ps5', name: 'Clash of Patates', sub: 'Stratégie & Purée', cat: 'Jeux', rating: '4,6', icon: 'gamepad', bg: 'linear-gradient(135deg, #ea580c, #b91c1c)' },
+  { id: 'ps6', name: 'MineCroûte', sub: 'Blocs & Survie', cat: 'Jeux', rating: '4,8', icon: 'box', bg: 'linear-gradient(135deg, #16a34a, #713f12)' },
+  { id: 'ps7', name: 'UberFrites', sub: 'Livraison express nuit', cat: 'Cuisine', rating: '4,4', icon: 'bag', bg: 'linear-gradient(135deg, #0f172a, #10b981)' },
+  { id: 'ps8', name: 'Vintedel', sub: 'Vêtements seconde main', cat: 'Shopping', rating: '4,7', icon: 'store', bg: 'linear-gradient(135deg, #0d9488, #0284c7)' },
+];
+
 export const MAP_PLACES = [
   {
     id: 'place-hangar',

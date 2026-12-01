@@ -1,0 +1,13 @@
+DOSSIERS MÉDIAS PERSONNELS — MODE D'EMPLOI
+==========================================
+
+Glisse directement tes fichiers dans ces 4 dossiers :
+
+1. media/photos/          -> Images (.jpg, .jpeg, .png, .webp) -> apparaissent dans l'app Photos !
+2. media/enregistrements/ -> Audio (.m4a, .mp3, .wav, .ogg)   -> apparaissent dans Dictaphone !
+3. media/boite-vocale/    -> Audio (.m4a, .mp3, .wav, .ogg)   -> apparaissent dans Téléphone > Messagerie !
+4. media/musique/         -> Audio (.mp3, .m4a, .wav, .ogg)   -> apparaissent dans l'app Musique !
+
+Ensuite :
+- Lance `node build.js` (ou dis-moi simplement « j'ai ajouté mes fichiers » pour que je recompile et pousse sur ton Samsung !).
+- Le nom du fichier sert automatiquement de titre dans le jeu (ex : "Appel_Suspect.m4a" -> "Appel Suspect").

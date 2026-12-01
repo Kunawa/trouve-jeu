@@ -234,6 +234,16 @@ export const HOME_APPS = [
     </svg>`,
   },
   {
+    id: 'appstore',
+    name: 'PoireStore',
+    bg: 'linear-gradient(155deg, #38bdf8, #2563eb 60%, #1d4ed8)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <line x1="30" y1="13" x2="16" y2="45" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+      <line x1="30" y1="13" x2="44" y2="45" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+      <line x1="12" y1="36" x2="48" y2="36" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
     id: 'settings',
     name: 'Réglages',
     bg: 'linear-gradient(180deg, #d1d1d6, #8e8e93)',
