@@ -3598,3 +3598,432 @@ html, body {
   border-radius: 99px;
   margin-top: 6px;
 }
+
+
+/* ==========================================================================
+   3-BUTTON NAV BAR, MULTITÂCHE (RECENTS), VIRTUAL KEYBOARD & FLUID EXIT ANIMS
+   ========================================================================== */
+
+/* Make room for the sleek 3-button navigation bar at bottom */
+.home-screen {
+  padding-bottom: 58px !important;
+  gap: 8px;
+}
+.home-screen .home-content {
+  padding-bottom: 18px;
+}
+.home-screen .home-dock {
+  flex-shrink: 0;
+}
+.app-container {
+  padding-bottom: 52px !important;
+}
+
+.nav-bar-3 {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  height: 42px;
+  z-index: 95;
+  border-radius: 99px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 0 8px;
+  animation: navBarUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes navBarUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nav3-btn {
+  width: 64px;
+  height: 36px;
+  border-radius: 99px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.nav3-btn:active {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(0.9);
+}
+.iphone-screen.light-mode .nav-bar-3 {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.iphone-screen.light-mode .nav3-btn {
+  color: #0f172a;
+}
+
+/* ==================== MULTITÂCHE / RECENT APPS SWITCHER ==================== */
+.recents-view {
+  z-index: 88;
+  background: rgba(10, 12, 22, 0.78);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  padding: 54px 16px 62px;
+  animation: recentsOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes recentsOpen {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+.recents-view.is-closing {
+  animation: recentsClose 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes recentsClose {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.06); }
+}
+
+.rv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  color: #fff;
+}
+.rv-count {
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.rv-cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  align-items: center;
+  padding: 8px 4px;
+  scroll-snap-type: x mandatory;
+}
+.rv-cards::-webkit-scrollbar { height: 0; }
+
+.rv-empty {
+  width: 100%;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14.5px;
+}
+
+.rv-card {
+  flex: 0 0 218px;
+  height: 360px;
+  max-height: 92%;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: center;
+  cursor: pointer;
+  touch-action: pan-x;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  animation: rvCardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes rvCardIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.rv-card.dismissing {
+  transform: translateY(-280px) scale(0.84) !important;
+  opacity: 0 !important;
+}
+
+.rv-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.rv-card-app {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+}
+.rv-card-mini-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rv-card-mini-ico svg, .rv-card-mini-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rv-card-x {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rv-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(20, 24, 38, 0.72), rgba(10, 12, 20, 0.92));
+}
+.rv-card-big-ico {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.rv-card-big-ico svg, .rv-card-big-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rv-card-hint {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.rv-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 10px;
+}
+.rv-close-all-btn {
+  padding: 10px 24px;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.rv-close-all-btn:active { transform: scale(0.94); }
+
+/* ==================== IN-GAME VIRTUAL KEYBOARD (LIQUID GLASS) ==================== */
+.virtual-keyboard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 180;
+  border-radius: 24px 24px 0 0;
+  padding: 8px 8px 14px;
+  background: rgba(18, 22, 34, 0.94);
+  animation: vkbSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes vkbSlideUp {
+  from { transform: translateY(100%); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.virtual-keyboard.is-closing {
+  animation: vkbSlideDown 0.2s ease forwards;
+}
+@keyframes vkbSlideDown {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(100%); opacity: 0; }
+}
+
+.vkb-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+.vkb-preview {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72%;
+}
+.vkb-done-btn {
+  border: none;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.vkb-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.vkb-key {
+  flex: 1;
+  min-width: 26px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.08s ease, transform 0.08s ease;
+}
+.vkb-key:active, .vkb-key.pressed {
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0.93);
+}
+.vkb-key.fn {
+  flex: 1.45;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vkb-key.space {
+  flex: 4.5;
+  font-size: 13px;
+}
+.vkb-num-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 2px 10px;
+}
+.vkb-num-grid .vkb-key {
+  height: 50px;
+  font-size: 22px;
+  border-radius: 14px;
+}
+
+/* ==================== CUSTOM APP ICON IMAGES & PHOTOS VIDEO SUPPORT ==================== */
+.app-custom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.photo-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-video-badge {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.photo-viewer-video {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  background: #000;
+  border-radius: 8px;
+}
+
+/* ==================== FLUID EXIT ANIMATIONS EVERYWHERE ==================== */
+.app-viewport.is-closing {
+  animation: appCloseAnim 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes appCloseAnim {
+  from { transform: scale(1); opacity: 1; border-radius: 0; }
+  to { transform: scale(0.86); opacity: 0; border-radius: 36px; }
+}
+
+.intro-overlay.is-closing,
+.ending-overlay.is-closing,
+.folder-modal.is-closing,
+.call-screen.is-closing {
+  animation: fadeZoomOut 0.24s ease forwards;
+}
+@keyframes fadeZoomOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+.passcode-sheet.is-closing,
+.emergency-sheet.is-closing {
+  animation: slideDownFadeOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes slideDownFadeOut {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(56px); opacity: 0; }
+}
+
+.notif-center.is-closing {
+  animation: ncSlideUpOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes ncSlideUpOut {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0.3; }
+}
+
+.control-center.is-closing {
+  animation: ccBloomClose 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes ccBloomClose {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.86) translateY(-28px); }
+}
+
+.system-toast.is-closing {
+  animation: toastOut 0.2s ease forwards;
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+}
+
+/* Smooth continuous blur transitions for Duo Z Fold opening/closing */
+.iphone-screen {
+  transition: filter 0.08s linear;
+}

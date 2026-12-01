@@ -37,10 +37,10 @@ export function renderBankApp(container, ctx) {
         </div>
 
         <label style="font-size:12px;color:#94a3b8;margin-bottom:4px;display:block;">Numéro d’identifiant</label>
-        <input class="bank-input" id="bank-id-input" type="text" inputmode="numeric" placeholder="Ex : 48291037" value="${escSC(ctx.state.bankDraftId || '')}" />
+        <input class="bank-input" id="bank-id-input" type="text" readonly inputmode="none" data-vkb="numeric" placeholder="Ex : 48291037" value="${escSC(ctx.state.bankDraftId || '')}" />
 
         <label style="font-size:12px;color:#94a3b8;margin-bottom:4px;display:block;">Mot de passe / Code secret</label>
-        <input class="bank-input" id="bank-pw-input" type="password" inputmode="numeric" placeholder="••••••••" />
+        <input class="bank-input" id="bank-pw-input" type="password" readonly inputmode="none" data-vkb="numeric" placeholder="••••••••" />
 
         <div id="bank-err" style="color:#f87171;font-size:12.5px;min-height:18px;margin-bottom:8px;"></div>
         <button type="button" class="bank-btn" id="bank-login-btn">Se connecter</button>
@@ -69,6 +69,8 @@ export function renderBankApp(container, ctx) {
     };
 
     container.querySelector('#bank-login-btn')?.addEventListener('click', tryLogin);
+    idInput?.addEventListener('click', () => ctx.openVirtualKeyboard(idInput, 'numeric', () => ctx.openVirtualKeyboard(pwInput, 'numeric', tryLogin)));
+    pwInput?.addEventListener('click', () => ctx.openVirtualKeyboard(pwInput, 'numeric', tryLogin));
     pwInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') tryLogin();
     });

@@ -606,7 +606,11 @@ class SoundEngine {
         this._activeVoice.pause();
         this._activeVoice.currentTime = 0;
       }
-      const audio = new Audio(`./assets/voices/patate_${clamped}.m4a?v=2`);
+      const customVoice =
+        typeof USER_MEDIA !== 'undefined' && USER_MEDIA.potatoVoices
+          ? USER_MEDIA.potatoVoices[`patate_${clamped}`]
+          : null;
+      const audio = new Audio(customVoice || `./assets/voices/patate_${clamped}.m4a?v=2`);
       audio.volume = 1.0;
       this._activeVoice = audio;
       this._activeVoiceTier = clamped;

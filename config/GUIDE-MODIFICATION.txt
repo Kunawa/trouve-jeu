@@ -1,0 +1,35 @@
+GUIDE POUR MODIFIER TON JEU MANUELLEMENT (SANS CODER)
+=====================================================
+
+1. MODIFIER LES CODES & LE PROPRIÉTAIRE
+   -> Ouvre `config/codes.json` (avec TextEdit ou VS Code) pour changer :
+      - le code du téléphone ("1805")
+      - le code de Photos ("1234") et Notes ("1234")
+      - les identifiants de NéoBanque
+      - le nom, l'email et le numéro du propriétaire.
+
+2. AJOUTER TES PROPRES PHOTOS ET VIDÉOS
+   -> Glisse tes images (.jpg, .png, .webp) ET tes vidéos (.mp4, .mov, .webm)
+      dans le dossier `media/photos/`. Elles apparaîtront directement dans l'app Photos !
+
+3. REMPLACER LES ICÔNES DES APPLICATIONS PAR TES PROPRES ARTS
+   -> Glisse une image carrée (.png, .jpg, .webp) dans `media/icones/` en la nommant exactement :
+      photos.png, notes.png, voicememos.png, maps.png, calendar.png, clock.png,
+      camera.png, weather.png, calculator.png, bank.png, kefa.png, amazoof.png,
+      appstore.png, flappypatate.png, patatebocal.png, stickgrappin.png, groinsaut.png,
+      settings.png, phone.png, messages.png, safari.png, music.png
+
+4. REMPLACER LES FONDS D'ÉCRAN
+   -> Glisse dans `media/fonds-ecran/` :
+      - `verrouille.jpg` (ou .png) -> fond de l'écran verrouillé
+      - `accueil.jpg` (ou .png)    -> fond de l'écran d'accueil
+
+5. AJOUTER TES PROPRES SONS & MUSIQUES
+   -> `media/enregistrements/` : tes audios (.mp3, .m4a, .wav) pour le Dictaphone
+   -> `media/boite-vocale/`    : tes audios pour Téléphone > Messagerie
+   -> `media/musique/`         : tes musiques pour l'app Musique
+   -> `media/voix-patates/`    : `patate_0.m4a` à `patate_7.m4a` (ou .mp3) pour Patate Bocal
+
+6. METTRE À JOUR TON SAMSUNG EN 1 CLIC
+   -> Double-clique sur le fichier `Mettre_a_jour_le_jeu.command` à la racine du dossier !
+      Il recompile automatiquement tes ajouts et les envoie sur ton Samsung via GitHub.

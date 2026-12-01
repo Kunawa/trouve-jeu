@@ -365,7 +365,7 @@
           <!-- Folder Modal Overlay -->
           <div class="folder-modal hidden" id="folder-modal">
             <div class="folder-modal-card liquid-glass" id="folder-modal-card">
-              <input class="folder-name-input" id="folder-name-input" type="text" maxlength="20" value="Dossier" />
+              <input class="folder-name-input" id="folder-name-input" type="text" maxlength="20" value="Dossier" readonly inputmode="none" data-vkb="text" />
               <div class="folder-modal-grid" id="folder-modal-grid"></div>
             </div>
           </div>
@@ -377,10 +377,41 @@
         <!-- Screen 3: Active App Container -->
         <section class="screen app-viewport hidden" id="app-viewport">
           <div class="app-container" id="app-container"></div>
-          <button type="button" class="home-indicator-hitbox" id="app-home-btn" aria-label="Retour à l'écran d'accueil" title="Retour à l'accueil">
-            <div class="home-bar dark-adaptive"></div>
-          </button>
         </section>
+
+        <!-- Screen 3B: Multitâche / Recent Apps Switcher -->
+        <section class="screen recents-view hidden" id="recents-view">
+          <div class="rv-header">
+            <span>Applications ouvertes</span>
+            <span class="rv-count" id="rv-count">0</span>
+          </div>
+          <div class="rv-cards" id="rv-cards"></div>
+          <div class="rv-footer">
+            <button type="button" class="rv-close-all-btn liquid-glass" id="rv-close-all-btn">Tout fermer</button>
+          </div>
+        </section>
+
+        <!-- Persistent 3-Button Bottom Navigation Bar (Recents / Home / Back) -->
+        <nav class="nav-bar-3 liquid-glass hidden" id="nav-bar-3" aria-label="Navigation du téléphone">
+          <button type="button" class="nav3-btn" id="nav-recents-btn" title="Applications ouvertes" aria-label="Applications ouvertes">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M9 19h9a2 2 0 002-2V9"/></svg>
+          </button>
+          <button type="button" class="nav3-btn nav3-home" id="nav-home-btn" title="Accueil" aria-label="Accueil">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="7.5"/></svg>
+          </button>
+          <button type="button" class="nav3-btn" id="nav-back-btn" title="Retour" aria-label="Retour">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+        </nav>
+
+        <!-- Liquid Glass In-Game Virtual Keyboard (prevents real Samsung keyboard from opening!) -->
+        <div class="virtual-keyboard liquid-glass hidden" id="virtual-keyboard">
+          <div class="vkb-toolbar">
+            <span class="vkb-preview" id="vkb-preview"></span>
+            <button type="button" class="vkb-done-btn" id="vkb-done-btn">OK</button>
+          </div>
+          <div class="vkb-keys" id="vkb-keys"></div>
+        </div>
 
         <!-- Screen 4: Full-screen Call Overlay (100% SVG icons) -->
         <section class="screen call-screen hidden" id="call-screen">
@@ -487,6 +518,14 @@
         <button type="button" class="cp-btn" id="cp-theme-btn">Mode Clair</button>
         <button type="button" class="cp-btn" id="cp-lock-btn">Verrouiller</button>
         <button type="button" class="cp-btn" id="cp-reset-btn">Réinitialiser</button>
+      </div>
+
+      <div class="cp-section" style="padding:10px 12px;">
+        <div class="cp-section-head" style="margin-bottom:4px;">
+          <span>Ouverture Z Fold (Duo)</span>
+          <span class="cp-count" id="cp-fold-pct">0%</span>
+        </div>
+        <input type="range" id="cp-fold-slider" min="0" max="100" value="0" style="width:100%;accent-color:#38bdf8;cursor:pointer;" />
       </div>
 
       <details class="cp-spoiler">

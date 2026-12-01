@@ -1,0 +1,16 @@
+{
+  "codeTelephone": "1805",
+  "codePhotos": "1234",
+  "codeNotes": "1234",
+  "banqueIdentifiant": "48291037",
+  "banqueMotDePasse": "739104",
+  "proprietaire": {
+    "firstName": "Lucas",
+    "lastName": "Morel",
+    "birthday": "18 mai",
+    "email": "l.morel99@pcloud.fr",
+    "phone": "06 78 14 52 90",
+    "venue": "Le Hangar",
+    "concert": "NEON PULSE — Live Tour"
+  }
+}

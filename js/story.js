@@ -1,22 +1,27 @@
 // Complete narrative data, contacts, apps content, and branching choice trees for the demo
+import { USER_MEDIA } from './media-manifest.js';
 
-export const PASSCODE_PHONE = '1805'; // Date on the birthday gift drawing: 18 / 05
-export const PASSCODE_PHOTOS = '1234'; // Temporary demo passcode for Photos app
-export const PASSCODE_NOTES = '1234'; // Temporary demo passcode for Notes app
+const _cfg = (typeof USER_MEDIA !== 'undefined' && USER_MEDIA.config) || {};
+export const PASSCODE_PHONE = String(_cfg.codeTelephone || '1805');
+export const PASSCODE_PHOTOS = String(_cfg.codePhotos || '1234');
+export const PASSCODE_NOTES = String(_cfg.codeNotes || '1234');
 export const BANK_CREDENTIALS = {
-  userId: '48291037',
-  password: '739104',
+  userId: String(_cfg.banqueIdentifiant || '48291037'),
+  password: String(_cfg.banqueMotDePasse || '739104'),
 };
 
-export const OWNER_PROFILE = {
-  firstName: 'Lucas',
-  lastName: 'Morel',
-  birthday: '18 mai',
-  email: 'l.morel99@pcloud.fr',
-  phone: '06 78 14 52 90',
-  venue: 'Le Hangar',
-  concert: 'NEON PULSE — Live Tour',
-};
+export const OWNER_PROFILE = Object.assign(
+  {
+    firstName: 'Lucas',
+    lastName: 'Morel',
+    birthday: '18 mai',
+    email: 'l.morel99@pcloud.fr',
+    phone: '06 78 14 52 90',
+    venue: 'Le Hangar',
+    concert: 'NEON PULSE — Live Tour',
+  },
+  _cfg.proprietaire || {}
+);
 
 export const EMERGENCY_CONTACTS = [
   {

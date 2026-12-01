@@ -73,6 +73,8 @@ function createInitialState() {
     emergencyOpen: false,
     notifCenterOpen: false,
     controlCenterOpen: false,
+    recentsOpen: false,
+    openApps: [],
     editMode: false,
     openFolderId: null,
     activeApp: null,
@@ -151,6 +153,47 @@ let lockoutInterval = null;
 let activeAppCleanup = null;
 let hwTorchStream = null;
 let lastFoldUnfolded = null;
+let foldAnimRaf = null;
+let currentFoldP = 0;
+
+function hideAnimated(el, ms = 240, onDone = null) {
+  if (!el || el.classList.contains('hidden')) {
+    if (onDone) onDone();
+    return;
+  }
+  el.classList.remove('is-closing');
+  void el.offsetWidth;
+  el.classList.add('is-closing');
+  setTimeout(() => {
+    el.classList.add('hidden');
+    el.classList.remove('is-closing');
+    if (onDone) onDone();
+  }, ms);
+}
+
+function renderAppArt(app) {
+  const custom = USER_MEDIA && USER_MEDIA.icons ? USER_MEDIA.icons[app.id] : null;
+  if (custom) {
+    return `<img class="app-custom-img" src="${custom}" alt="${app.name}" />`;
+  }
+  return app.svg;
+}
+
+function applyCustomWallpapers() {
+  const wp = (USER_MEDIA && USER_MEDIA.wallpapers) || {};
+  if (wp.lock) {
+    const lw = document.querySelector('.lock-wallpaper');
+    if (lw) {
+      lw.style.backgroundImage = `url('${wp.lock}')`;
+      lw.style.backgroundSize = 'cover';
+      lw.style.backgroundPosition = 'center';
+    }
+  }
+  if (wp.home) {
+    const hw = document.querySelector('.home-wallpaper');
+    if (hw) hw.style.backgroundImage = `url('${wp.home}')`;
+  }
+}
 
 function runAppCleanup() {
   if (typeof activeAppCleanup === 'function') {
@@ -238,7 +281,20 @@ const els = {
   folderModalGrid: $('folder-modal-grid'),
   appViewport: $('app-viewport'),
   appContainer: $('app-container'),
-  appHomeBtn: $('app-home-btn'),
+  recentsView: $('recents-view'),
+  rvCount: $('rv-count'),
+  rvCards: $('rv-cards'),
+  rvCloseAllBtn: $('rv-close-all-btn'),
+  navBar3: $('nav-bar-3'),
+  navRecentsBtn: $('nav-recents-btn'),
+  navHomeBtn: $('nav-home-btn'),
+  navBackBtn: $('nav-back-btn'),
+  virtualKeyboard: $('virtual-keyboard'),
+  vkbPreview: $('vkb-preview'),
+  vkbDoneBtn: $('vkb-done-btn'),
+  vkbKeys: $('vkb-keys'),
+  cpFoldSlider: $('cp-fold-slider'),
+  cpFoldPct: $('cp-fold-pct'),
   callScreen: $('call-screen'),
   callAvatar: $('call-avatar'),
   callName: $('call-name'),
@@ -271,29 +327,88 @@ const els = {
   cpBatteryInfo: $('cp-battery-info'),
 };
 
-/* ==================== Z FOLD 8 ULTRA & DUO UNFOLD ANIMATION ==================== */
-function triggerDuoFoldAnimation() {
-  els.iphoneShell.classList.remove('folding-anim');
-  els.foldHingeFx.classList.add('hidden');
-  void els.iphoneShell.offsetWidth;
-  els.iphoneShell.classList.add('folding-anim');
-  els.foldHingeFx.classList.remove('hidden');
-  setTimeout(() => {
-    els.iphoneShell.classList.remove('folding-anim');
+/* ==================== Z FOLD 8 ULTRA — CONTINUOUS DUO PROGRESSIVE BLUR ANIMATION ==================== */
+function applyFoldProgress(p, isDesktopSlider = false) {
+  const clamped = Math.max(0, Math.min(1, p));
+  currentFoldP = clamped;
+
+  // Bell curve blur: sharp at 0 (folded) -> peak blur ~20px at 0.5 (mid-hinge) -> sharp at 1 (unfolded)!
+  const blurPx = Math.sin(clamped * Math.PI) * 20;
+  const scaleX = 1 - Math.sin(clamped * Math.PI) * 0.04;
+  els.iphoneScreen.style.filter = blurPx > 0.25 ? `blur(${blurPx.toFixed(1)}px)` : '';
+  els.iphoneScreen.style.transform = blurPx > 0.25 ? `scaleX(${scaleX.toFixed(4)})` : '';
+
+  // Hinge glass glint intensity follows mid-fold curve
+  const glintOpacity = Math.sin(clamped * Math.PI);
+  if (glintOpacity > 0.05) {
+    els.foldHingeFx.classList.remove('hidden');
+    els.foldHingeFx.style.animation = 'none';
+    els.foldHingeFx.style.opacity = String(glintOpacity.toFixed(2));
+    els.foldHingeFx.style.width = `${Math.round(8 + glintOpacity * 34)}px`;
+  } else {
     els.foldHingeFx.classList.add('hidden');
-  }, 600);
+    els.foldHingeFx.style.opacity = '';
+  }
+
+  const unfolded = clamped >= 0.5;
+  els.iphoneScreen.classList.toggle('is-unfolded', unfolded);
+
+  if (isDesktopSlider) {
+    const minW = 393;
+    const maxW = Math.min(740, Math.max(540, window.innerWidth - 390));
+    if (clamped > 0.02) {
+      els.iphoneShell.classList.add('zfold-unfolded');
+      els.iphoneShell.style.width = `${Math.round(minW + (maxW - minW) * clamped)}px`;
+    } else {
+      els.iphoneShell.classList.remove('zfold-unfolded');
+      els.iphoneShell.style.width = '';
+    }
+    if (els.cpFoldBtn) els.cpFoldBtn.textContent = unfolded ? 'Plier Z Fold' : 'Déplier Z Fold';
+  }
+  if (els.cpFoldSlider) els.cpFoldSlider.value = String(Math.round(clamped * 100));
+  if (els.cpFoldPct) els.cpFoldPct.textContent = `${Math.round(clamped * 100)}%`;
+}
+
+function animateFoldTransition(targetP, isDesktop = false) {
+  if (foldAnimRaf) cancelAnimationFrame(foldAnimRaf);
+  const startP = currentFoldP;
+  const startT = performance.now();
+  const dur = 560;
+  sound.playTap(targetP > startP ? 1.18 : 0.85);
+
+  const step = (now) => {
+    const t = Math.min(1, (now - startT) / dur);
+    // Smooth easeInOutCubic
+    const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const p = startP + (targetP - startP) * ease;
+    applyFoldProgress(p, isDesktop);
+    if (t < 1) {
+      foldAnimRaf = requestAnimationFrame(step);
+    } else {
+      applyFoldProgress(targetP, isDesktop);
+      foldAnimRaf = null;
+    }
+  };
+  foldAnimRaf = requestAnimationFrame(step);
 }
 
 function syncFoldableState(animateOnChange = true) {
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 1024;
-  const realUnfolded = isTouchDevice && window.innerWidth >= 560;
-  const previewUnfolded = els.iphoneShell.classList.contains('zfold-unfolded');
-  const nowUnfolded = realUnfolded || previewUnfolded;
+  if (!isTouchDevice) return;
+  const w = window.innerWidth;
+  // Continuous mapping between folded cover screen (~390px) and unfolded inner Z Fold (~680px+)
+  const rawP = Math.max(0, Math.min(1, (w - 430) / 220));
+  const nowUnfolded = w >= 560;
 
-  els.iphoneScreen.classList.toggle('is-unfolded', nowUnfolded);
-  if (animateOnChange && lastFoldUnfolded !== null && lastFoldUnfolded !== nowUnfolded) {
-    triggerDuoFoldAnimation();
-    sound.playTap(nowUnfolded ? 1.2 : 0.85);
+  if (animateOnChange && lastFoldUnfolded !== null) {
+    // If real foldable reports intermediate widths continuously, track live; if it snaps abruptly, run smooth Duo blur animation!
+    if (rawP > 0.08 && rawP < 0.92) {
+      applyFoldProgress(rawP, false);
+    } else if (lastFoldUnfolded !== nowUnfolded) {
+      animateFoldTransition(nowUnfolded ? 1 : 0, false);
+    }
+  } else {
+    applyFoldProgress(nowUnfolded ? 1 : 0, false);
   }
   lastFoldUnfolded = nowUnfolded;
 }
@@ -413,12 +528,12 @@ function initBattery() {
 /* ==================== SYSTEM TOAST & SWIPEABLE BANNER ==================== */
 function showToast(html, isError = false, duration = 2000) {
   clearTimeout(toastTimer);
+  els.systemToast.classList.remove('is-closing');
   els.systemToast.innerHTML = html;
   els.systemToast.classList.toggle('error', !!isError);
   els.systemToast.classList.remove('hidden');
   toastTimer = setTimeout(() => {
-    els.systemToast.classList.add('hidden');
-    els.systemToast.classList.remove('error');
+    hideAnimated(els.systemToast, 200, () => els.systemToast.classList.remove('error'));
   }, duration);
 }
 
@@ -527,8 +642,7 @@ function closeNotifCenter(silent = false) {
   if (!state.notifCenterOpen) return;
   if (!silent) sound.playTap(0.85);
   state.notifCenterOpen = false;
-  els.notifCenter.classList.add('hidden');
-  els.notifCenter.style.transform = '';
+  hideAnimated(els.notifCenter, 230, () => { els.notifCenter.style.transform = ''; });
 }
 
 function openControlCenter() {
@@ -537,6 +651,7 @@ function openControlCenter() {
   sound.playTap(1.1);
   state.controlCenterOpen = true;
   syncControlCenterUi();
+  els.controlCenter.classList.remove('is-closing');
   els.controlCenter.style.transform = '';
   els.controlCenter.classList.remove('hidden');
 }
@@ -545,8 +660,7 @@ function closeControlCenter(silent = false) {
   if (!state.controlCenterOpen) return;
   if (!silent) sound.playTap(0.85);
   state.controlCenterOpen = false;
-  els.controlCenter.classList.add('hidden');
-  els.controlCenter.style.transform = '';
+  hideAnimated(els.controlCenter, 230, () => { els.controlCenter.style.transform = ''; });
 }
 
 function getAllMusicTracks() {
@@ -981,7 +1095,7 @@ function closePasscodeSheet() {
   sound.playTap(0.85);
   state.passcodeOpen = false;
   phonePasscodeInput = '';
-  els.passcodeSheet.classList.add('hidden');
+  hideAnimated(els.passcodeSheet, 230);
 }
 
 function updatePhonePasscodeDots() {
@@ -1038,6 +1152,7 @@ function unlockPhone() {
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.add('hidden');
   els.homeScreen.classList.remove('hidden');
+  els.navBar3.classList.remove('hidden');
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
   renderHomeGrid();
   updateCompanionPanel();
@@ -1068,6 +1183,8 @@ function lockPhone() {
   sound.stopMemoAudio();
   sound.stopCustomAudio();
   runAppCleanup();
+  closeVirtualKeyboard(true);
+  closeRecentsView(true);
   closeControlCenter(true);
   closeNotifCenter(true);
   state.unlocked = false;
@@ -1076,6 +1193,7 @@ function lockPhone() {
   state.emergencyOpen = false;
   state.editMode = false;
   state.openFolderId = null;
+  els.navBar3.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
@@ -1150,7 +1268,7 @@ function openEmergencySheet() {
 function closeEmergencySheet() {
   sound.playTap(0.85);
   state.emergencyOpen = false;
-  els.emergencySheet.classList.add('hidden');
+  hideAnimated(els.emergencySheet, 230);
 }
 
 function startCall(contact) {
@@ -1218,7 +1336,7 @@ function endCall() {
   clearTimeout(callTimeout);
   sound.stopRingback();
   sound.playTap(0.75);
-  els.callScreen.classList.add('hidden');
+  hideAnimated(els.callScreen, 230);
   activeCallContact = null;
 }
 
@@ -1252,7 +1370,7 @@ function buildAppTile(app, extraAttrs = '') {
   return `
     <button type="button" class="app-icon-tile ${state.editMode ? 'jiggle' : ''}" data-open-app="${app.id}" ${extraAttrs}>
       <div class="app-squircle" style="background:${app.bg}">
-        ${app.svg}
+        ${renderAppArt(app)}
         ${badgeHtml}
         ${lockDot}
       </div>
@@ -1267,7 +1385,7 @@ function buildFolderTile(folder, idx) {
     <button type="button" class="app-icon-tile ${state.editMode ? 'jiggle' : ''}" data-folder-id="${folder.id}" data-layout-idx="${idx}">
       <div class="app-squircle folder-squircle">
         ${previewApps
-          .map((a) => `<div class="folder-mini-ico" style="background:${a.bg}">${a.svg}</div>`)
+          .map((a) => `<div class="folder-mini-ico" style="background:${a.bg}">${renderAppArt(a)}</div>`)
           .join('')}
       </div>
       <span class="app-label">${folder.name}</span>
@@ -1502,21 +1620,336 @@ function renderHomeGrid() {
 function openApp(appId) {
   sound.playTap(1.05);
   runAppCleanup();
+  closeVirtualKeyboard(true);
+  closeRecentsView(true);
   if (state.editMode) exitEditMode();
   state.activeApp = appId;
+  // Track in open apps list (most recent first!)
+  state.openApps = [appId, ...state.openApps.filter((id) => id !== appId)];
+  els.appViewport.classList.remove('is-closing');
   els.appViewport.classList.remove('hidden');
   applyTheme();
   renderApp(appId, els.appContainer, appContext);
 }
 
 function closeActiveApp() {
+  if (!state.activeApp) return;
   sound.playTap(0.9);
   sound.stopMemoAudio();
+  closeVirtualKeyboard(true);
   runAppCleanup();
   state.activeApp = null;
-  els.appViewport.classList.add('hidden');
-  applyTheme();
-  renderHomeGrid();
+  hideAnimated(els.appViewport, 230, () => {
+    applyTheme();
+    renderHomeGrid();
+  });
+}
+
+/* ==================== MULTITÂCHE (RECENT OPEN APPS) & 3-BUTTON NAV ==================== */
+function openRecentsView() {
+  if (!state.unlocked) return;
+  sound.playTap(1.05);
+  closeVirtualKeyboard(true);
+  closeControlCenter(true);
+  closeNotifCenter(true);
+  state.recentsOpen = true;
+  els.recentsView.classList.remove('is-closing');
+  renderRecentsCards();
+  els.recentsView.classList.remove('hidden');
+}
+
+function closeRecentsView(silent = false) {
+  if (!state.recentsOpen) return;
+  if (!silent) sound.playTap(0.88);
+  state.recentsOpen = false;
+  hideAnimated(els.recentsView, 220);
+}
+
+function renderRecentsCards() {
+  els.rvCount.textContent = String(state.openApps.length);
+  els.rvCloseAllBtn.classList.toggle('hidden', state.openApps.length === 0);
+
+  if (state.openApps.length === 0) {
+    els.rvCards.innerHTML = `<div class="rv-empty">Aucune application ouverte récemment.</div>`;
+    return;
+  }
+
+  els.rvCards.innerHTML = state.openApps
+    .map((appId, idx) => {
+      const app = getAppDef(appId);
+      if (!app) return '';
+      return `
+        <div class="rv-card liquid-glass" data-rv-app="${app.id}" style="animation-delay:${idx * 0.04}s;">
+          <div class="rv-card-head">
+            <div class="rv-card-app">
+              <div class="rv-card-mini-ico" style="background:${app.bg}">${renderAppArt(app)}</div>
+              <span>${app.name}</span>
+            </div>
+            <button type="button" class="rv-card-x" data-rv-close="${app.id}" aria-label="Fermer">${svgIcon('close', 14)}</button>
+          </div>
+          <div class="rv-card-body">
+            <div class="rv-card-big-ico" style="background:${app.bg}">${renderAppArt(app)}</div>
+            <div class="rv-card-hint">Glisser vers le haut pour fermer</div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  els.rvCards.querySelectorAll('[data-rv-close]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissRecentAppCard(btn.dataset.rvClose, btn.closest('.rv-card'));
+    });
+  });
+
+  els.rvCards.querySelectorAll('.rv-card').forEach((card) => {
+    let sy = null;
+    let sx = null;
+    let dy = 0;
+
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      sy = e.clientY;
+      sx = e.clientX;
+      dy = 0;
+      card.style.transition = 'none';
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (sy === null) return;
+      const ddy = e.clientY - sy;
+      const ddx = Math.abs(e.clientX - sx);
+      if (ddy < -12 && Math.abs(ddy) > ddx) {
+        dy = ddy;
+        card.style.transform = `translateY(${ddy}px) scale(${Math.max(0.86, 1 + ddy / 600)})`;
+        card.style.opacity = String(Math.max(0.15, 1 + ddy / 220));
+      }
+    });
+    const endDrag = () => {
+      if (sy === null) return;
+      card.style.transition = '';
+      const id = card.dataset.rvApp;
+      if (dy < -70) {
+        dismissRecentAppCard(id, card);
+      } else if (Math.abs(dy) < 10) {
+        openApp(id);
+      } else {
+        card.style.transform = '';
+        card.style.opacity = '';
+      }
+      sy = null;
+      dy = 0;
+    };
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+  });
+}
+
+function dismissRecentAppCard(appId, cardEl) {
+  sound.playTap(0.95);
+  if (cardEl) cardEl.classList.add('dismissing');
+  setTimeout(() => {
+    state.openApps = state.openApps.filter((id) => id !== appId);
+    if (state.activeApp === appId) {
+      sound.stopMemoAudio();
+      runAppCleanup();
+      state.activeApp = null;
+      els.appViewport.classList.add('hidden');
+    }
+    renderRecentsCards();
+  }, 210);
+}
+
+function closeAllRecentApps() {
+  if (state.openApps.length === 0) return;
+  sound.playSend();
+  const cards = Array.from(els.rvCards.querySelectorAll('.rv-card'));
+  cards.forEach((c, i) => {
+    setTimeout(() => c.classList.add('dismissing'), i * 55);
+  });
+  setTimeout(() => {
+    state.openApps = [];
+    if (state.activeApp) {
+      sound.stopMemoAudio();
+      runAppCleanup();
+      state.activeApp = null;
+      els.appViewport.classList.add('hidden');
+    }
+    closeRecentsView(true);
+    applyTheme();
+    renderHomeGrid();
+  }, cards.length * 55 + 240);
+}
+
+function handleNavBack() {
+  sound.playTap(0.92);
+  if (!els.virtualKeyboard.classList.contains('hidden')) { closeVirtualKeyboard(); return; }
+  if (state.controlCenterOpen) { closeControlCenter(); return; }
+  if (state.notifCenterOpen) { closeNotifCenter(); return; }
+  if (state.recentsOpen) { closeRecentsView(); return; }
+  if (state.openFolderId) {
+    state.openFolderId = null;
+    hideAnimated(els.folderModal, 220);
+    return;
+  }
+  if (!state.activeApp) {
+    if (state.editMode) exitEditMode();
+    return;
+  }
+
+  // Intelligent 1-level step back inside the active app!
+  const app = state.activeApp;
+  let steppedBack = false;
+  if (app === 'messages' && state.activeConversationId) {
+    state.activeConversationId = null;
+    steppedBack = true;
+  } else if (app === 'photos' && state.activePhotoId) {
+    state.activePhotoId = null;
+    state.photoInfoOpen = false;
+    steppedBack = true;
+  } else if (app === 'notes' && state.activeNoteId) {
+    state.activeNoteId = null;
+    steppedBack = true;
+  } else if (app === 'safari' && state.safariOpenPageId) {
+    state.safariOpenPageId = null;
+    steppedBack = true;
+  } else if (app === 'bank' && state.bankSelectedTx) {
+    state.bankSelectedTx = null;
+    steppedBack = true;
+  } else if (app === 'kefa') {
+    if (state.kefaProfileHandle) { state.kefaProfileHandle = null; steppedBack = true; }
+    else if (state.kefaOpenPostId) { state.kefaOpenPostId = null; steppedBack = true; }
+    else if (state.kefaDmId) { state.kefaDmId = null; steppedBack = true; }
+  }
+
+  if (steppedBack) {
+    renderApp(app, els.appContainer, appContext);
+  } else {
+    closeActiveApp();
+  }
+}
+
+/* ==================== IN-GAME LIQUID GLASS VIRTUAL KEYBOARD ==================== */
+let vkbTargetInput = null;
+let vkbMode = 'text'; // 'numeric' | 'text'
+let vkbShift = true;
+let vkbSymbols = false;
+let vkbOnSubmit = null;
+
+function openVirtualKeyboard(inputEl, mode = 'text', onSubmit = null) {
+  vkbTargetInput = inputEl;
+  vkbMode = mode;
+  vkbOnSubmit = onSubmit;
+  vkbShift = mode === 'text' && (!inputEl.value || inputEl.value.length === 0);
+  vkbSymbols = false;
+  els.virtualKeyboard.classList.remove('is-closing');
+  els.virtualKeyboard.classList.remove('hidden');
+  renderVirtualKeyboard();
+}
+
+function closeVirtualKeyboard(silent = false) {
+  if (els.virtualKeyboard.classList.contains('hidden')) return;
+  if (!silent) sound.playTap(0.88);
+  vkbTargetInput = null;
+  vkbOnSubmit = null;
+  hideAnimated(els.virtualKeyboard, 200);
+}
+
+function renderVirtualKeyboard() {
+  if (!vkbTargetInput) return;
+  const isPw = vkbTargetInput.type === 'password';
+  const val = vkbTargetInput.value || '';
+  els.vkbPreview.textContent = val ? (isPw ? '•'.repeat(val.length) : val) : (vkbTargetInput.placeholder || 'Saisie…');
+
+  if (vkbMode === 'numeric') {
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'DEL'];
+    els.vkbKeys.innerHTML = `
+      <div class="vkb-num-grid">
+        ${keys
+          .map((k) => {
+            const label = k === 'DEL' ? svgIcon('backspace', 20) : k === 'CLR' ? 'C' : k;
+            return `<button type="button" class="vkb-key ${k === 'DEL' || k === 'CLR' ? 'fn' : ''}" data-vkey="${k}">${label}</button>`;
+          })
+          .join('')}
+      </div>
+    `;
+  } else {
+    const rows = vkbSymbols
+      ? [
+          ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+          ['-', '/', ':', ';', '(', ')', '€', '&', '@', '"'],
+          ['ABC', '.', ',', '?', '!', "'", 'DEL'],
+        ]
+      : [
+          ['a', 'z', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+          ['q', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm'],
+          ['SHIFT', 'w', 'x', 'c', 'v', 'b', 'n', 'DEL'],
+        ];
+
+    els.vkbKeys.innerHTML =
+      rows
+        .map(
+          (row) => `
+        <div class="vkb-row">
+          ${row
+            .map((k) => {
+              if (k === 'SHIFT') return `<button type="button" class="vkb-key fn" data-vkey="SHIFT">${vkbShift ? 'MAJ' : 'min'}</button>`;
+              if (k === 'DEL') return `<button type="button" class="vkb-key fn" data-vkey="DEL">${svgIcon('backspace', 18)}</button>`;
+              if (k === 'ABC') return `<button type="button" class="vkb-key fn" data-vkey="SYM">ABC</button>`;
+              const ch = !vkbSymbols && vkbShift ? k.toUpperCase() : k;
+              return `<button type="button" class="vkb-key" data-vkey="${ch}">${ch}</button>`;
+            })
+            .join('')}
+        </div>
+      `
+        )
+        .join('') +
+      `
+        <div class="vkb-row" style="margin-bottom:0;">
+          <button type="button" class="vkb-key fn" data-vkey="SYM">${vkbSymbols ? 'ABC' : '123'}</button>
+          <button type="button" class="vkb-key space" data-vkey="SPACE">Espace</button>
+          <button type="button" class="vkb-key fn" data-vkey="ENTER" style="background:#0a84ff;">Valider</button>
+        </div>
+      `;
+  }
+
+  els.vkbKeys.querySelectorAll('[data-vkey]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!vkbTargetInput) return;
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 90);
+      sound.playTap(1.08);
+
+      const k = btn.dataset.vkey;
+      if (k === 'DEL') {
+        vkbTargetInput.value = (vkbTargetInput.value || '').slice(0, -1);
+      } else if (k === 'CLR') {
+        vkbTargetInput.value = '';
+      } else if (k === 'SHIFT') {
+        vkbShift = !vkbShift;
+        renderVirtualKeyboard();
+        return;
+      } else if (k === 'SYM') {
+        vkbSymbols = !vkbSymbols;
+        renderVirtualKeyboard();
+        return;
+      } else if (k === 'ENTER') {
+        const cb = vkbOnSubmit;
+        closeVirtualKeyboard(true);
+        if (cb) cb();
+        return;
+      } else {
+        const maxLen = parseInt(vkbTargetInput.getAttribute('maxlength') || '30', 10);
+        if ((vkbTargetInput.value || '').length < maxLen) {
+          vkbTargetInput.value += k === 'SPACE' ? ' ' : k;
+          if (vkbMode === 'text' && vkbShift) vkbShift = false;
+        }
+      }
+      vkbTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
+      renderVirtualKeyboard();
+    });
+  });
 }
 
 /* ==================== NARRATIVE ENGINE & BRANCHING CHOICES ==================== */
@@ -1730,6 +2163,9 @@ function resetGame() {
   els.callScreen.classList.add('hidden');
   els.notifCenter.classList.add('hidden');
   els.controlCenter.classList.add('hidden');
+  els.recentsView.classList.add('hidden');
+  els.virtualKeyboard.classList.add('hidden');
+  els.navBar3.classList.add('hidden');
   els.folderModal.classList.add('hidden');
   els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
@@ -1758,6 +2194,8 @@ const appContext = {
   toggleSound,
   toggleTheme,
   syncControlCenterUi,
+  openVirtualKeyboard,
+  closeVirtualKeyboard,
   showToast,
   setAppCleanup(fn) {
     runAppCleanup();
@@ -1767,7 +2205,7 @@ const appContext = {
 
 /* ==================== EVENT WIRING ==================== */
 els.introStartBtn.addEventListener('click', () => {
-  els.introOverlay.classList.add('hidden');
+  hideAnimated(els.introOverlay, 240);
   try {
     sound.ensureContext();
     sound.playTap();
@@ -1817,9 +2255,14 @@ els.homeEditDone.addEventListener('click', () => { sound.playTap(); exitEditMode
 els.folderModal.addEventListener('click', (e) => {
   if (e.target === els.folderModal) {
     sound.playTap(0.9);
-    els.folderModal.classList.add('hidden');
+    closeVirtualKeyboard(true);
     state.openFolderId = null;
+    hideAnimated(els.folderModal, 220);
   }
+});
+
+els.folderNameInput.addEventListener('click', () => {
+  openVirtualKeyboard(els.folderNameInput, 'text', () => closeVirtualKeyboard(true));
 });
 
 els.folderNameInput.addEventListener('input', () => {
@@ -1831,7 +2274,31 @@ els.folderNameInput.addEventListener('input', () => {
   }
 });
 
-els.appHomeBtn.addEventListener('click', closeActiveApp);
+// 3-Button Navigation Bar + Multitâche + Virtual Keyboard Done
+els.navRecentsBtn.addEventListener('click', () => {
+  if (state.recentsOpen) closeRecentsView();
+  else openRecentsView();
+});
+els.navHomeBtn.addEventListener('click', () => {
+  closeVirtualKeyboard(true);
+  closeControlCenter(true);
+  closeNotifCenter(true);
+  if (state.recentsOpen) closeRecentsView();
+  if (state.openFolderId) {
+    state.openFolderId = null;
+    hideAnimated(els.folderModal, 220);
+  }
+  if (state.activeApp) closeActiveApp();
+  else if (state.editMode) exitEditMode();
+});
+els.navBackBtn.addEventListener('click', handleNavBack);
+els.rvCloseAllBtn.addEventListener('click', closeAllRecentApps);
+els.vkbDoneBtn.addEventListener('click', () => {
+  const cb = vkbOnSubmit;
+  closeVirtualKeyboard();
+  if (cb) cb();
+});
+
 els.hwPowerBtn.addEventListener('click', () => {
   if (state.unlocked) lockPhone();
   else triggerFaceIdAttempt();
@@ -1839,9 +2306,12 @@ els.hwPowerBtn.addEventListener('click', () => {
 
 els.cpSoundBtn.addEventListener('click', toggleSound);
 els.cpFoldBtn?.addEventListener('click', () => {
-  const unfolded = els.iphoneShell.classList.toggle('zfold-unfolded');
-  els.cpFoldBtn.textContent = unfolded ? 'Plier Z Fold' : 'Déplier Z Fold';
-  syncFoldableState(true);
+  const nextTarget = currentFoldP >= 0.5 ? 0 : 1;
+  animateFoldTransition(nextTarget, true);
+});
+els.cpFoldSlider?.addEventListener('input', (e) => {
+  const p = parseInt(e.target.value, 10) / 100;
+  applyFoldProgress(p, true);
 });
 els.cpThemeBtn?.addEventListener('click', toggleTheme);
 els.cpLockBtn.addEventListener('click', () => {
@@ -1849,7 +2319,10 @@ els.cpLockBtn.addEventListener('click', () => {
   else triggerFaceIdAttempt();
 });
 els.cpResetBtn.addEventListener('click', resetGame);
-els.endingContinueBtn.addEventListener('click', () => { sound.playTap(); els.endingOverlay.classList.add('hidden'); });
+els.endingContinueBtn.addEventListener('click', () => {
+  sound.playTap();
+  hideAnimated(els.endingOverlay, 240);
+});
 els.endingResetBtn.addEventListener('click', resetGame);
 
 window.addEventListener('keydown', (e) => {
@@ -1892,6 +2365,7 @@ window.addEventListener('keydown', (e) => {
 })();
 
 /* ==================== BOOT ==================== */
+applyCustomWallpapers();
 updateClock();
 setInterval(updateClock, 15000);
 initBattery();

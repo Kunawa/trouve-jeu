@@ -544,12 +544,13 @@ function renderPhotosApp(container, ctx) {
     return;
   }
 
-  // Merge user-dropped photos from media/photos/ automatically!
+  // Merge user-dropped photos AND videos from media/photos/ automatically!
   const userPhotos = (USER_MEDIA.photos || []).map((f, i) => ({
     id: `user-photo-${i}`,
     src: f.src,
+    mediaType: f.mediaType || 'image',
     title: f.title,
-    date: 'Photo ajoutée',
+    date: f.mediaType === 'video' ? 'Vidéo ajoutée' : 'Photo ajoutée',
     location: 'Dossier media/photos',
     album: 'Récents',
     caption: `Fichier personnel : ${f.file}`,
@@ -569,6 +570,7 @@ function renderPhotosApp(container, ctx) {
       const list = photoIdx >= 0 ? filtered : allPhotos;
       const slideClass = ctx.state.photoSlideDir ? `slide-${ctx.state.photoSlideDir}` : '';
       const infoOpen = !!ctx.state.photoInfoOpen;
+      const isVideo = photo.mediaType === 'video';
 
       container.innerHTML = `
         <div class="photo-viewer">
@@ -583,7 +585,11 @@ function renderPhotosApp(container, ctx) {
 
           <div class="photo-viewer-stage" id="photo-stage">
             <button type="button" class="photo-nav-arrow prev" id="photo-prev" ${idx <= 0 ? 'disabled' : ''} aria-label="Photo précédente">${svgIcon('chevronLeft', 20)}</button>
-            <img class="photo-viewer-img ${slideClass}" id="photo-img" src="${photo.src}" alt="${esc(photo.title)}" />
+            ${
+              isVideo
+                ? `<video class="photo-viewer-video ${slideClass}" id="photo-img" src="${photo.src}" controls playsinline></video>`
+                : `<img class="photo-viewer-img ${slideClass}" id="photo-img" src="${photo.src}" alt="${esc(photo.title)}" />`
+            }
             <button type="button" class="photo-nav-arrow next" id="photo-next" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="Photo suivante">${svgIcon('chevronRight', 20)}</button>
           </div>
 
@@ -594,8 +600,8 @@ function renderPhotosApp(container, ctx) {
             <p>${esc(photo.caption)}</p>
             <div class="photo-exif-row">
               <span class="photo-exif-pill">pPhone 16 Pro</span>
-              <span class="photo-exif-pill">24 mm • f/1.8</span>
-              <span class="photo-exif-pill">12 MP • HEIC</span>
+              <span class="photo-exif-pill">${isVideo ? '4K • 60 fps • MP4' : '24 mm • f/1.8'}</span>
+              <span class="photo-exif-pill">${isVideo ? 'Vidéo' : '12 MP • HEIC'}</span>
             </div>
           </div>
 
@@ -709,8 +715,12 @@ function renderPhotosApp(container, ctx) {
         ${filtered
           .map(
             (p) => `
-          <button class="photo-thumb" data-photo="${p.id}">
-            <img src="${p.src}" alt="${esc(p.title)}" />
+          <button type="button" class="photo-thumb" data-photo="${p.id}">
+            ${
+              p.mediaType === 'video'
+                ? `<video src="${p.src}" muted playsinline preload="metadata"></video><span class="photo-video-badge">${svgIcon('play', 10)} VID</span>`
+                : `<img src="${p.src}" alt="${esc(p.title)}" />`
+            }
             ${p.eerie ? '<span class="photo-eerie-dot" title="Photo récente"></span>' : ''}
           </button>
         `
