@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="stage-bg">
-    <!-- Main iPhone Chassis -->
+    <!-- Main Demo Phone Chassis (desktop preview only; fullscreen on real mobile!) -->
     <div class="iphone-shell" id="iphone-shell">
       <div class="hw-btn hw-mute"></div>
       <div class="hw-btn hw-vol-up"></div>
@@ -22,19 +22,19 @@
       <button class="hw-btn hw-power" id="hw-power-btn" title="Verrouiller / Réveiller l'écran" aria-label="Verrouiller l'écran"></button>
 
       <div class="iphone-screen" id="iphone-screen">
-        <!-- Global Status Bar -->
+        <!-- Clean Minimal Status Bar (No Dynamic Island!) -->
         <header class="status-bar" id="status-bar">
           <div class="sb-left">
             <span class="sb-time" id="sb-time">00:19</span>
           </div>
 
-          <div class="dynamic-island" id="dynamic-island">
-            <div class="di-camera"></div>
-            <div class="di-content" id="di-content"></div>
-          </div>
+          <!-- Safe in-game pull-down handle for Notification Center (avoids Samsung OS pull-down!) -->
+          <button class="notif-pull-handle" id="notif-pull-handle" title="Ouvrir les notifications du téléphone" aria-label="Notifications">
+            <span class="nph-pill"></span>
+            <span class="nph-count" id="nph-count">4</span>
+          </button>
 
           <div class="sb-right">
-            <!-- Signal Bars -->
             <svg class="sb-icon" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
               <rect x="0" y="8" width="3" height="4" rx="1"/>
               <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
@@ -42,7 +42,6 @@
               <rect x="13.5" y="0.5" width="3" height="11.5" rx="1" opacity="0.35"/>
             </svg>
             <span class="sb-5g">5G</span>
-            <!-- Real Battery Indicator -->
             <div class="sb-battery" id="sb-battery" title="Batterie synchronisée">
               <div class="sb-bat-body">
                 <div class="sb-bat-fill" id="sb-bat-fill" style="width: 74%;"></div>
@@ -56,7 +55,10 @@
           </div>
         </header>
 
-        <!-- Dynamic iOS Notification Banner -->
+        <!-- Clean Floating Status Toast (replaces Dynamic Island) -->
+        <div class="system-toast hidden" id="system-toast"></div>
+
+        <!-- Swipeable Top Notification Banner (swipe UP to dismiss!) -->
         <div class="ios-banner hidden" id="ios-banner" role="button" tabindex="0">
           <div class="banner-icon" id="banner-icon">💬</div>
           <div class="banner-body">
@@ -69,7 +71,22 @@
           </div>
         </div>
 
-        <!-- Intro Narrative Overlay (First Launch) -->
+        <!-- In-Game Notification Center Shade (pull down from upper safe zone or tap top handle) -->
+        <section class="notif-center hidden" id="notif-center">
+          <div class="nc-header">
+            <div>
+              <div class="nc-title">Notifications</div>
+              <div class="nc-sub">Glissez vers le haut pour fermer</div>
+            </div>
+            <button class="nc-clear-btn" id="nc-clear-btn">Tout effacer</button>
+          </div>
+          <div class="nc-list" id="nc-list"></div>
+          <button class="nc-close-zone" id="nc-close-btn" aria-label="Fermer les notifications">
+            <div class="home-bar"></div>
+          </button>
+        </section>
+
+        <!-- Intro Narrative Overlay -->
         <div class="intro-overlay" id="intro-overlay">
           <div class="intro-card">
             <div class="intro-badge">DÉMO INTERACTIVE • HISTOIRE À CHOIX</div>
@@ -100,7 +117,6 @@
             <div class="lock-clock" id="lock-clock">00:19</div>
           </div>
 
-          <!-- Keep middle clear so the child's birthday drawing "BON ANNIVERSAIRE 18 / 05" shines! -->
           <div class="lock-bottom-stack">
             <div class="lock-notifs" id="lock-notifs">
               <div class="lock-notif" data-open-passcode="true">
@@ -139,7 +155,7 @@
             </div>
           </div>
 
-          <!-- Passcode Overlay (slides up over Lock Screen) -->
+          <!-- Passcode Overlay -->
           <div class="passcode-sheet hidden" id="passcode-sheet">
             <div class="pc-faceid-fail" id="pc-faceid-fail">
               <span class="pc-face-icon">
@@ -151,6 +167,7 @@
               <span>Visage ID non reconnu</span>
             </div>
             <div class="pc-title" id="pc-title">Saisir le code</div>
+            <div class="pc-lockout-banner hidden" id="pc-lockout-banner"></div>
             <div class="pc-dots" id="pc-dots">
               <span class="pc-dot"></span>
               <span class="pc-dot"></span>
@@ -159,28 +176,28 @@
             </div>
 
             <div class="pc-keypad" id="pc-keypad">
-              <button class="pc-key" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
-              <button class="pc-key" data-digit="2"><strong>2</strong><span>ABC</span></button>
-              <button class="pc-key" data-digit="3"><strong>3</strong><span>DEF</span></button>
-              <button class="pc-key" data-digit="4"><strong>4</strong><span>GHI</span></button>
-              <button class="pc-key" data-digit="5"><strong>5</strong><span>JKL</span></button>
-              <button class="pc-key" data-digit="6"><strong>6</strong><span>MNO</span></button>
-              <button class="pc-key" data-digit="7"><strong>7</strong><span>PQRS</span></button>
-              <button class="pc-key" data-digit="8"><strong>8</strong><span>TUV</span></button>
-              <button class="pc-key" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
+              <button type="button" class="pc-key" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
+              <button type="button" class="pc-key" data-digit="2"><strong>2</strong><span>ABC</span></button>
+              <button type="button" class="pc-key" data-digit="3"><strong>3</strong><span>DEF</span></button>
+              <button type="button" class="pc-key" data-digit="4"><strong>4</strong><span>GHI</span></button>
+              <button type="button" class="pc-key" data-digit="5"><strong>5</strong><span>JKL</span></button>
+              <button type="button" class="pc-key" data-digit="6"><strong>6</strong><span>MNO</span></button>
+              <button type="button" class="pc-key" data-digit="7"><strong>7</strong><span>PQRS</span></button>
+              <button type="button" class="pc-key" data-digit="8"><strong>8</strong><span>TUV</span></button>
+              <button type="button" class="pc-key" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
               <div class="pc-key-empty"></div>
-              <button class="pc-key" data-digit="0"><strong>0</strong><span>&nbsp;</span></button>
+              <button type="button" class="pc-key" data-digit="0"><strong>0</strong><span>&nbsp;</span></button>
               <div class="pc-key-empty"></div>
             </div>
 
             <div class="pc-footer">
-              <button class="pc-text-btn" id="pc-emergency-btn">Urgence</button>
-              <button class="pc-text-btn" id="pc-cancel-btn">Annuler</button>
+              <button type="button" class="pc-text-btn" id="pc-emergency-btn">Urgence</button>
+              <button type="button" class="pc-text-btn" id="pc-cancel-btn">Annuler</button>
             </div>
             <div class="home-bar"></div>
           </div>
 
-          <!-- Emergency Contacts / Medical ID Overlay -->
+          <!-- Emergency Contacts Overlay -->
           <div class="emergency-sheet hidden" id="emergency-sheet">
             <div class="em-header">
               <button class="em-back-btn" id="em-close-btn">Annuler</button>
@@ -194,9 +211,7 @@
               <p>Seuls les contacts d’urgence enregistrés peuvent être appelés sans déverrouiller le pPhone.</p>
             </div>
 
-            <div class="em-list" id="em-contacts-list">
-              <!-- Populated by JS: ONLY Maman ❤️ -->
-            </div>
+            <div class="em-list" id="em-contacts-list"></div>
 
             <div class="em-footer-note">
               Appuyez sur un contact pour lancer l’appel immédiatement.
@@ -204,12 +219,16 @@
           </div>
         </section>
 
-        <!-- Screen 2: Home Screen -->
+        <!-- Screen 2: Home Screen (with draggable icons & folders!) -->
         <section class="screen home-screen hidden" id="home-screen">
           <div class="home-wallpaper"></div>
 
-          <div class="home-content">
-            <!-- Top iOS Widgets row -->
+          <div class="home-edit-bar hidden" id="home-edit-bar">
+            <span>Glissez une icône sur une autre pour créer un dossier</span>
+            <button class="home-edit-done" id="home-edit-done">OK</button>
+          </div>
+
+          <div class="home-content" id="home-content">
             <div class="widgets-row">
               <div class="ios-widget widget-weather" data-open-app="weather">
                 <div class="w-city">Le Hangar</div>
@@ -230,16 +249,19 @@
               </div>
             </div>
 
-            <!-- App Grid -->
-            <div class="app-grid" id="app-grid">
-              <!-- Populated by JS -->
+            <div class="app-grid" id="app-grid"></div>
+          </div>
+
+          <!-- Folder Modal Overlay -->
+          <div class="folder-modal hidden" id="folder-modal">
+            <div class="folder-modal-card" id="folder-modal-card">
+              <input class="folder-name-input" id="folder-name-input" type="text" maxlength="20" value="Dossier" />
+              <div class="folder-modal-grid" id="folder-modal-grid"></div>
             </div>
           </div>
 
           <!-- Dock -->
-          <div class="home-dock" id="home-dock">
-            <!-- Populated by JS: Phone, Messages, Safari, Music -->
-          </div>
+          <div class="home-dock" id="home-dock"></div>
         </section>
 
         <!-- Screen 3: Active App Container -->
@@ -250,7 +272,7 @@
           </button>
         </section>
 
-        <!-- Screen 4: Full-screen Call Overlay (works from Lock Screen OR Phone App!) -->
+        <!-- Screen 4: Full-screen Call Overlay -->
         <section class="screen call-screen hidden" id="call-screen">
           <div class="call-bg"></div>
           <div class="call-top">
@@ -302,12 +324,11 @@
           </div>
         </div>
 
-        <!-- Flashlight Glow Effect -->
         <div class="torch-overlay hidden" id="torch-overlay"></div>
       </div>
     </div>
 
-    <!-- Discreet Desktop Companion Panel (Journal d'enquête & Contrôles Démo) -->
+    <!-- Discreet Desktop Companion Panel -->
     <aside class="companion-panel" id="companion-panel">
       <div class="cp-header">
         <div>
@@ -324,7 +345,7 @@
       <div class="cp-section">
         <div class="cp-section-head">
           <span>Indices découverts</span>
-          <span class="cp-count" id="cp-clue-count">0 / 12</span>
+          <span class="cp-count" id="cp-clue-count">0 / 16</span>
         </div>
         <ul class="cp-clues" id="cp-clues-list">
           <li class="cp-empty">Déverrouillez le téléphone pour commencer votre enquête…</li>
@@ -348,8 +369,9 @@
       <details class="cp-spoiler">
         <summary>🔑 Codes de test (Démo)</summary>
         <div class="cp-spoiler-body">
-          <p><strong>Code téléphone :</strong> <code>1805</code> (date d’anniversaire sur le dessin du fond d’écran)</p>
-          <p><strong>Code app Photos :</strong> <code>1234</code> (temporaire pour la démo)</p>
+          <p><strong>Code téléphone :</strong> <code>1805</code> (dessin d’anniversaire)</p>
+          <p><strong>Code Photos & Notes :</strong> <code>1234</code></p>
+          <p><strong>NéoBanque :</strong> ID <code>48291037</code> • Code <code>739104</code> (dans Notes)</p>
           <p><strong>Batterie :</strong> <span id="cp-battery-info">Synchronisation…</span></p>
         </div>
       </details>

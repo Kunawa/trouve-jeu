@@ -5,15 +5,18 @@ import {
   DIALOGUE_CHOICES,
   PHOTOS_GALLERY,
   PASSCODE_PHOTOS,
+  PASSCODE_NOTES,
   NOTES_DATA,
   VOICE_MEMOS,
-  SAFARI_TABS,
+  GOOGOL_TABS,
   MAP_PLACES,
   MUSIC_TRACKS,
   OWNER_PROFILE,
 } from './story.js';
 import { sound } from './sound.js';
 import { batteryMonitor } from './battery.js';
+import { renderBankApp, renderKefaApp, renderAmazoofApp } from './social-commerce.js';
+import { renderStickGrappinApp, renderGroinSautApp } from './extra-games.js';
 
 function esc(str) {
   return String(str)
@@ -55,6 +58,16 @@ export function renderApp(appId, container, ctx) {
       return renderFlappyPatateApp(container, ctx);
     case 'patatebocal':
       return renderPatateBocalApp(container, ctx);
+    case 'stickgrappin':
+      return renderStickGrappinApp(container, ctx);
+    case 'groinsaut':
+      return renderGroinSautApp(container, ctx);
+    case 'bank':
+      return renderBankApp(container, ctx);
+    case 'kefa':
+      return renderKefaApp(container, ctx);
+    case 'amazoof':
+      return renderAmazoofApp(container, ctx);
     case 'settings':
       return renderSettingsApp(container, ctx);
     default:
@@ -494,9 +507,15 @@ function renderPhotosApp(container, ctx) {
     };
 
     container.querySelectorAll('[data-pdigit]').forEach((b) => {
-      b.addEventListener('click', () => handleDigit(b.dataset.pdigit));
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 110);
+        handleDigit(b.dataset.pdigit);
+      });
     });
-    container.querySelector('#pl-del')?.addEventListener('click', () => {
+    container.querySelector('#pl-del')?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       sound.playTap(0.8);
       entered = entered.slice(0, -1);
       refreshDots();
@@ -698,8 +717,83 @@ function renderPhotosApp(container, ctx) {
   });
 }
 
-/* ==================== 4. NOTES ==================== */
+/* ==================== 4. NOTES (Locked with passcode 1234 + Clues + Bank Creds) ==================== */
 function renderNotesApp(container, ctx) {
+  if (!ctx.state.notesUnlocked) {
+    let entered = '';
+    container.innerHTML = `
+      <div class="photos-lock-screen">
+        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">📝</div>
+        <h3>Notes est verrouillée</h3>
+        <p id="nl-subtitle">Saisissez le code à 4 chiffres pour ouvrir les notes</p>
+        <div class="pc-dots" id="nl-dots">
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+        </div>
+        <div class="pc-keypad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+            .map((n) => `<button type="button" class="pc-key" data-ndigit="${n}"><strong>${n}</strong></button>`)
+            .join('')}
+          <div class="pc-key-empty"></div>
+          <button type="button" class="pc-key" data-ndigit="0"><strong>0</strong></button>
+          <button type="button" class="pc-key" id="nl-del" style="background:transparent;font-size:20px;">⌫</button>
+        </div>
+      </div>
+    `;
+
+    const dots = container.querySelectorAll('#nl-dots .pc-dot');
+    const dotsWrap = container.querySelector('#nl-dots');
+    const sub = container.querySelector('#nl-subtitle');
+
+    const refreshDots = () => {
+      dots.forEach((d, idx) => d.classList.toggle('filled', idx < entered.length));
+    };
+
+    const handleDigit = (d) => {
+      if (entered.length >= 4) return;
+      sound.playTap(1.1);
+      entered += d;
+      refreshDots();
+      if (entered.length === 4) {
+        if (entered === PASSCODE_NOTES) {
+          sound.playUnlock();
+          ctx.state.notesUnlocked = true;
+          ctx.renderHomeGrid();
+          setTimeout(() => renderNotesApp(container, ctx), 180);
+        } else {
+          sound.playError();
+          dotsWrap.classList.remove('shake');
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add('shake');
+          sub.textContent = 'Code incorrect. Réessayez.';
+          sub.style.color = '#ff6961';
+          setTimeout(() => {
+            entered = '';
+            refreshDots();
+          }, 380);
+        }
+      }
+    };
+
+    container.querySelectorAll('[data-ndigit]').forEach((b) => {
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 110);
+        handleDigit(b.dataset.ndigit);
+      });
+    });
+    container.querySelector('#nl-del')?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.playTap(0.8);
+      entered = entered.slice(0, -1);
+      refreshDots();
+    });
+    return;
+  }
+
   if (ctx.state.activeNoteId) {
     const note = NOTES_DATA.find((n) => n.id === ctx.state.activeNoteId);
     if (note) {
@@ -727,7 +821,7 @@ function renderNotesApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#ffd60a;">Notes</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">${NOTES_DATA.length} notes</span>
+      <button class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">🔒 Verrouiller</button>
     </div>
     <h1 class="ios-large-title">Toutes les notes</h1>
     <div class="app-scroll">
@@ -748,6 +842,13 @@ function renderNotesApp(container, ctx) {
       ctx.state.activeNoteId = btn.dataset.note;
       renderNotesApp(container, ctx);
     });
+  });
+
+  container.querySelector('#notes-relock')?.addEventListener('click', () => {
+    sound.playLock();
+    ctx.state.notesUnlocked = false;
+    ctx.renderHomeGrid();
+    renderNotesApp(container, ctx);
   });
 }
 
@@ -864,68 +965,95 @@ function renderVoiceMemosApp(container, ctx) {
   });
 }
 
-/* ==================== 6. SAFARI ==================== */
+/* ==================== 6. SURFARI (3 Googol Search Tabs + Full Clickable Websites!) ==================== */
 function renderSafariApp(container, ctx) {
-  const activeTabId = ctx.state.safariTabId || SAFARI_TABS[0].id;
-  const tab = SAFARI_TABS.find((t) => t.id === activeTabId) || SAFARI_TABS[0];
-  if (tab.clueId) ctx.discoverClue(tab.clueId);
+  const activeTabId = ctx.state.safariTabId || GOOGOL_TABS[0].id;
+  const tab = GOOGOL_TABS.find((t) => t.id === activeTabId) || GOOGOL_TABS[0];
+  const openPageId = ctx.state.safariOpenPageId;
+  const openRes = openPageId ? tab.results.find((r) => r.id === openPageId) : null;
 
-  let pageHtml = '';
-  if (tab.type === 'ticket') {
-    pageHtml = `
-      <div style="background:linear-gradient(135deg,#2b1055,#1c3b70);border-radius:14px;padding:16px;margin-bottom:12px;">
-        <div style="font-size:11px;letter-spacing:1.2px;color:#7cc4ff;font-weight:700;">E-BILLET CONFIRMÉ • PASS FOSSE</div>
-        <h2 style="margin:6px 0 4px;font-size:21px;">NEON PULSE — Live Tour</h2>
-        <div style="font-size:13px;opacity:0.85;">Samedi 23 mai • 21h00 — Salle Le Hangar</div>
+  if (openRes) {
+    if (openRes.clueId) ctx.discoverClue(openRes.clueId);
+    const accent =
+      openRes.pageTheme === 'news'
+        ? '#f59e0b'
+        : openRes.pageTheme === 'ticket'
+        ? '#8b5cf6'
+        : openRes.pageTheme === 'forum'
+        ? '#38bdf8'
+        : '#10b981';
+
+    container.innerHTML = `
+      <div class="ios-nav">
+        <button class="ios-back-btn" id="surf-back">‹ Googol</button>
+        <span class="ios-nav-title">Surfari</span>
+        <span style="width:52px"></span>
       </div>
-      <div style="font-size:13.5px;line-height:1.7;">
-        <div><strong>Titulaire :</strong> ${esc(OWNER_PROFILE.firstName)} ${esc(OWNER_PROFILE.lastName)}</div>
-        <div><strong>Date de naissance :</strong> 18/05/2004</div>
-        <div><strong>Email :</strong> ${esc(OWNER_PROFILE.email)}</div>
-        <div><strong>Entrée :</strong> Porte B — Placement libre</div>
-        <div><strong>Commande :</strong> #HGR-8942-LM (2 places avec Léo V.)</div>
-      </div>
-    `;
-  } else if (tab.type === 'article') {
-    pageHtml = `
-      <div style="font-size:11px;color:#ff9f0a;font-weight:700;letter-spacing:0.6px;">LE PETIT COURRIER • FAITS DIVERS</div>
-      <h3 style="margin:6px 0 8px;font-size:18px;line-height:1.3;">Riverains inquiets : des livraisons nocturnes suspectes derrière la salle Le Hangar</h3>
-      <div style="font-size:11.5px;color:var(--ios-text-sec);margin-bottom:10px;">Publié il y a 3 jours • Rédaction locale</div>
-      <p style="font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.88);margin:0 0 10px;">
-        Plusieurs riverains de la rue du Quai Nord signalent depuis deux semaines des allées et venues inhabituelles tard dans la nuit près du <strong>Parking Souterrain Est</strong> et de la porte de service du Hangar.
-      </p>
-      <p style="font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.88);margin:0;">
-        « Une berline sombre stationne phares allumés et des hommes en veste noire déchargent des caisses en dehors des soirs de concert », témoigne un voisin. La direction de la salle affirme ne pas être au courant.
-      </p>
-    `;
-  } else {
-    pageHtml = `
-      <div style="font-size:12px;color:var(--ios-text-sec);margin-bottom:10px;">Recherches récentes (23:34)</div>
-      <div style="background:#242428;border-radius:12px;padding:12px;margin-bottom:10px;">
-        <div style="color:#64b5f6;font-size:14.5px;font-weight:600;">Partager sa position d’urgence sur pPhone</div>
-        <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">Support Poire — Maintenez le bouton latéral pour appeler vos contacts d’urgence ou activer Localiser…</div>
-      </div>
-      <div style="background:#242428;border-radius:12px;padding:12px;">
-        <div style="color:#64b5f6;font-size:14.5px;font-weight:600;">Enregistrer un mémo vocal discrètement écran verrouillé</div>
-        <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">Astuce pOS — Vous pouvez lancer le Dictaphone avant de verrouiller votre écran…</div>
+      <div class="safari-url-bar">🔒 ${esc(openRes.site.split(' ')[0])}</div>
+      <div class="app-scroll">
+        <div class="safari-page">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:${accent};margin-bottom:6px;">
+            ${esc(openRes.pageBrand)}
+          </div>
+          <h2 style="margin:0 0 6px;font-size:19px;line-height:1.28;">${esc(openRes.pageHeading)}</h2>
+          <div style="font-size:11.5px;color:var(--ios-text-sec);padding-bottom:10px;margin-bottom:12px;border-bottom:0.5px solid var(--ios-sep-dark);">
+            ${esc(openRes.pageMeta)}
+          </div>
+          ${openRes.pageBody
+            .map(
+              (para) =>
+                `<p style="font-size:13.8px;line-height:1.55;color:rgba(255,255,255,0.9);margin:0 0 12px;">${esc(para)}</p>`
+            )
+            .join('')}
+        </div>
       </div>
     `;
+
+    container.querySelector('#surf-back')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.safariOpenPageId = null;
+      renderSafariApp(container, ctx);
+    });
+    return;
   }
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Surfari</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">${SAFARI_TABS.length} onglets</span>
+      <span style="font-size:12px;color:var(--ios-text-sec);">${GOOGOL_TABS.length} onglets</span>
     </div>
     <div class="safari-tabs-bar">
-      ${SAFARI_TABS.map(
+      ${GOOGOL_TABS.map(
         (t, idx) =>
-          `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.title.slice(0, 18))}…</button>`
+          `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.shortTitle)}</button>`
       ).join('')}
     </div>
-    <div class="safari-url-bar">🔒 ${esc(tab.url)}</div>
-    <div class="app-scroll">
-      <div class="safari-page">${pageHtml}</div>
+    <div class="safari-url-bar">🔒 googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
+    <div class="app-scroll" style="padding:8px 12px 16px;">
+      <div class="googol-logo">
+        <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">o</span><span style="color:#ea4335">l</span>
+      </div>
+      <div class="googol-searchbox">
+        <span>🔍</span>
+        <span>${esc(tab.query)}</span>
+      </div>
+      <div style="display:flex;gap:14px;font-size:12px;color:#9aa0a6;padding:0 6px 10px;border-bottom:0.5px solid rgba(255,255,255,0.1);margin-bottom:10px;">
+        <span style="color:#8ab4f8;font-weight:700;">Tous</span>
+        <span>Actualités</span>
+        <span>Images</span>
+        <span>Cartes</span>
+      </div>
+      ${tab.results
+        .map(
+          (r) => `
+        <button class="googol-result" data-open-res="${r.id}">
+          <div class="gr-site">🌐 ${esc(r.site)}</div>
+          <div class="gr-title">${esc(r.title)}</div>
+          <div class="gr-snip">${esc(r.snippet)}</div>
+        </button>
+      `
+        )
+        .join('')}
     </div>
   `;
 
@@ -933,6 +1061,15 @@ function renderSafariApp(container, ctx) {
     b.addEventListener('click', () => {
       sound.playTap();
       ctx.state.safariTabId = b.dataset.stab;
+      ctx.state.safariOpenPageId = null;
+      renderSafariApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-open-res]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap(1.05);
+      ctx.state.safariOpenPageId = b.dataset.openRes;
       renderSafariApp(container, ctx);
     });
   });
@@ -1147,47 +1284,54 @@ function renderClockApp(container, ctx) {
   });
 }
 
-/* ==================== 11. CALCULATOR ==================== */
+/* ==================== 11. CALCULATOR (Modern Indigo/Cyan/Emerald — Original Design) ==================== */
 function renderCalculatorApp(container) {
   let display = '0';
+  let exprText = '';
   let prev = null;
   let op = null;
   let fresh = false;
 
+  const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
   const update = () => {
     const el = container.querySelector('#calc-display');
-    if (el) el.textContent = display;
+    const ex = container.querySelector('#calc-expr');
+    if (el) el.textContent = display.replace('.', ',');
+    if (ex) ex.textContent = exprText;
   };
 
   container.innerHTML = `
     <div class="calc-wrap">
+      <div class="calc-expr" id="calc-expr"></div>
       <div class="calc-display" id="calc-display">0</div>
       <div class="calc-grid">
-        <button class="calc-btn fn" data-c="AC">AC</button>
-        <button class="calc-btn fn" data-c="+/-">+/-</button>
-        <button class="calc-btn fn" data-c="%">%</button>
-        <button class="calc-btn op" data-c="/">÷</button>
-        <button class="calc-btn" data-c="7">7</button>
-        <button class="calc-btn" data-c="8">8</button>
-        <button class="calc-btn" data-c="9">9</button>
-        <button class="calc-btn op" data-c="*">×</button>
-        <button class="calc-btn" data-c="4">4</button>
-        <button class="calc-btn" data-c="5">5</button>
-        <button class="calc-btn" data-c="6">6</button>
-        <button class="calc-btn op" data-c="-">−</button>
-        <button class="calc-btn" data-c="1">1</button>
-        <button class="calc-btn" data-c="2">2</button>
-        <button class="calc-btn" data-c="3">3</button>
-        <button class="calc-btn op" data-c="+">+</button>
-        <button class="calc-btn zero" data-c="0">0</button>
-        <button class="calc-btn" data-c=".">,</button>
-        <button class="calc-btn op" data-c="=">=</button>
+        <button type="button" class="calc-btn fn" data-c="AC">AC</button>
+        <button type="button" class="calc-btn fn" data-c="+/-">±</button>
+        <button type="button" class="calc-btn fn" data-c="%">%</button>
+        <button type="button" class="calc-btn op" data-c="/">÷</button>
+        <button type="button" class="calc-btn" data-c="7">7</button>
+        <button type="button" class="calc-btn" data-c="8">8</button>
+        <button type="button" class="calc-btn" data-c="9">9</button>
+        <button type="button" class="calc-btn op" data-c="*">×</button>
+        <button type="button" class="calc-btn" data-c="4">4</button>
+        <button type="button" class="calc-btn" data-c="5">5</button>
+        <button type="button" class="calc-btn" data-c="6">6</button>
+        <button type="button" class="calc-btn op" data-c="-">−</button>
+        <button type="button" class="calc-btn" data-c="1">1</button>
+        <button type="button" class="calc-btn" data-c="2">2</button>
+        <button type="button" class="calc-btn" data-c="3">3</button>
+        <button type="button" class="calc-btn op" data-c="+">+</button>
+        <button type="button" class="calc-btn zero" data-c="0">0</button>
+        <button type="button" class="calc-btn" data-c=".">,</button>
+        <button type="button" class="calc-btn eq" data-c="=">=</button>
       </div>
     </div>
   `;
 
   container.querySelectorAll('[data-c]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       sound.playTap(1.05);
       const val = b.dataset.c;
       if (!isNaN(val) || val === '.') {
@@ -1198,15 +1342,19 @@ function renderCalculatorApp(container) {
           display += val;
         }
       } else if (val === 'AC') {
-        display = '0'; prev = null; op = null; fresh = false;
+        display = '0'; exprText = ''; prev = null; op = null; fresh = false;
       } else if (val === '+/-') {
         display = String(-parseFloat(display));
       } else if (val === '%') {
         display = String(parseFloat(display) / 100);
       } else if (['+', '-', '*', '/'].includes(val)) {
-        prev = parseFloat(display); op = val; fresh = true;
+        prev = parseFloat(display);
+        op = val;
+        exprText = `${display.replace('.', ',')} ${opSymbol[val]}`;
+        fresh = true;
       } else if (val === '=' && op && prev !== null) {
         const cur = parseFloat(display);
+        exprText = `${String(prev).replace('.', ',')} ${opSymbol[op]} ${display.replace('.', ',')} =`;
         let res = cur;
         if (op === '+') res = prev + cur;
         if (op === '-') res = prev - cur;

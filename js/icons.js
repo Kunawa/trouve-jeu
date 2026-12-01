@@ -21,6 +21,7 @@ export const HOME_APPS = [
     id: 'notes',
     name: 'Notes',
     bg: 'linear-gradient(180deg, #ffd426 0%, #f5b800 28%, #fbfbfd 28%, #ededf2 100%)',
+    lockedBadge: true,
     svg: `<svg viewBox="0 0 60 60" fill="none">
       <line x1="0" y1="17.5" x2="60" y2="17.5" stroke="#d1d1d6" stroke-width="1.6" stroke-dasharray="3 2.5"/>
       <line x1="8" y1="27" x2="52" y2="27" stroke="#c7c7cc" stroke-width="2.6" stroke-linecap="round"/>
@@ -101,13 +102,44 @@ export const HOME_APPS = [
   {
     id: 'calculator',
     name: 'Calculette',
-    bg: 'linear-gradient(180deg, #242428, #0e0e10)',
+    bg: 'linear-gradient(145deg, #131b2e, #0b101d)',
     svg: `<svg viewBox="0 0 60 60" fill="none">
-      <rect x="7" y="7" width="20" height="20" rx="10" fill="#636366"/>
-      <rect x="33" y="7" width="20" height="20" rx="10" fill="#ff9f0a"/>
-      <rect x="7" y="33" width="20" height="20" rx="10" fill="#636366"/>
-      <rect x="33" y="33" width="20" height="20" rx="10" fill="#ff9f0a"/>
+      <rect x="7" y="7" width="20" height="20" rx="6" fill="#25324d"/>
+      <rect x="33" y="7" width="20" height="20" rx="6" fill="#06b6d4"/>
+      <rect x="7" y="33" width="20" height="20" rx="6" fill="#25324d"/>
+      <rect x="33" y="33" width="20" height="20" rx="6" fill="#10b981"/>
       <path d="M17 12.5v9M12.5 17h9M38.5 17h9M38.5 40.5h9M38.5 45.5h9M12.5 43h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: 'bank',
+    name: 'NéoBanque',
+    bg: 'linear-gradient(135deg, #064e3b, #059669 55%, #10b981)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M30 9L10 21h40L30 9z" fill="#fff" opacity="0.95"/>
+      <rect x="13" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="27" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="41" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="9" y="45" width="42" height="6" rx="3" fill="#fff"/>
+    </svg>`,
+  },
+  {
+    id: 'kefa',
+    name: 'Kefa',
+    bg: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M16 12v36M16 32l19-18M23 26l19 22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="14" r="4.5" fill="#fde047"/>
+    </svg>`,
+  },
+  {
+    id: 'amazoof',
+    name: 'Amazoof',
+    bg: 'linear-gradient(180deg, #1e293b, #0f172a)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <text x="30" y="34" text-anchor="middle" fill="#fff" font-size="28" font-weight="900" font-family="-apple-system,sans-serif">a</text>
+      <path d="M13 40c8 7 24 7 34 0" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M43 37l5 2-2 5" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
   },
   {
@@ -166,6 +198,39 @@ export const HOME_APPS = [
       <ellipse cx="30" cy="11" rx="4.5" ry="3.5" fill="#f3a638" stroke="#8a4b08" stroke-width="1"/>
       <circle cx="28.8" cy="10.5" r="0.8" fill="#111"/>
       <circle cx="31.2" cy="10.5" r="0.8" fill="#111"/>
+    </svg>`,
+  },
+  {
+    id: 'stickgrappin',
+    name: 'Stick-Grappin',
+    bg: 'linear-gradient(160deg, #1f2937, #090d16)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <line x1="48" y1="8" x2="26" y2="28" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="3 2"/>
+      <circle cx="48" cy="8" r="4" fill="#38bdf8"/>
+      <!-- Black stickman swinging -->
+      <circle cx="24" cy="21" r="6" fill="#000" stroke="#fff" stroke-width="1.8"/>
+      <path d="M24 27l-2 13m2-9l8-4m-8 4l-9 4m7 5l8 9m-8-9l-8 8" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M24 27l-2 13m2-9l8-4m-8 4l-9 4m7 5l8 9m-8-9l-8 8" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: 'groinsaut',
+    name: 'Groin-Saut',
+    bg: 'linear-gradient(180deg, #fef9e7, #f5e6c4)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M0 15h60M0 30h60M0 45h60M15 0v60M30 0v60M45 0v60" stroke="#e2d1a8" stroke-width="1"/>
+      <rect x="11" y="47" width="38" height="7" rx="3.5" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+      <!-- Cute pink pig jumping -->
+      <circle cx="19" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+      <circle cx="41" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+      <ellipse cx="30" cy="30" rx="14" ry="12" fill="#f9a8d4" stroke="#be185d" stroke-width="1.8"/>
+      <ellipse cx="30" cy="32" rx="6.5" ry="4.5" fill="#f472b6" stroke="#be185d" stroke-width="1.2"/>
+      <circle cx="28" cy="32" r="1.2" fill="#831843"/>
+      <circle cx="32" cy="32" r="1.2" fill="#831843"/>
+      <circle cx="24" cy="25" r="2.2" fill="#111"/>
+      <circle cx="36" cy="25" r="2.2" fill="#111"/>
+      <!-- Little carrot -->
+      <path d="M46 11l6-3-3 10-3-7z" fill="#f97316"/>
     </svg>`,
   },
   {

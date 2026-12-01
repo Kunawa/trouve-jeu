@@ -2,6 +2,11 @@
 
 export const PASSCODE_PHONE = '1805'; // Date on the birthday gift drawing: 18 / 05
 export const PASSCODE_PHOTOS = '1234'; // Temporary demo passcode for Photos app
+export const PASSCODE_NOTES = '1234'; // Temporary demo passcode for Notes app
+export const BANK_CREDENTIALS = {
+  userId: '48291037',
+  password: '739104',
+};
 
 export const OWNER_PROFILE = {
   firstName: 'Lucas',
@@ -381,22 +386,37 @@ export const NOTES_DATA = [
     body: `je crois quils mont repere dans la fosse.
 le mec en veste noire qui ma parle mardi est juste a cote de la sortie nord.
 
-si qqn trouve mon tel regardez les dernieres photos dans la galerie et appelez leo ou la police.
+si qqn trouve mon tel regardez les dernieres photos dans la galerie, mon compte Kefa (@k_ombre77) et appelez leo ou la police.
 
-il veut la carte SD de mardi soir, je lai planquee sous`,
+il veut la carte SD de mardi soir, j'ai colle la mini balise GPS achetee sur Amazoof dans la doublure de ma veste !`,
+  },
+  {
+    id: 'n-bank',
+    title: 'NéoBanque — Identifiants',
+    folder: 'Personnel',
+    date: '14 mai',
+    preview: 'Identifiant client : 48291037 • Code secret : 739104',
+    clueId: 'clue-bank-creds',
+    pinned: true,
+    body: `Accès NéoBanque (à supprimer bientôt, ne jamais partager) :
+
+• Numéro d'identifiant : 48291037
+• Mot de passe / Code secret : 739104
+
+Penser à vérifier le remboursement des places NEON PULSE de Léo et mes commandes Amazoof de la semaine.`,
   },
   {
     id: 'n2',
     title: 'Rappels & sécurité',
     folder: 'Notes',
     date: '12 mai',
-    preview: 'Changer le code par défaut de Photos (1234)...',
+    preview: 'Changer le code par défaut de Photos et Notes (1234)...',
     clueId: 'clue-photos-hint',
     pinned: false,
     body: `À faire cette semaine :
 - Renvoyer les photos des balances à Clara
-- Changer le vieux code par défaut de l'appli Photos (1234 c'est vraiment trop facile à deviner)
-- Acheter les billets NEON PULSE pour Léo
+- Changer le vieux code par défaut de Photos et Notes (1234 c'est vraiment trop facile à deviner)
+- Acheter la carte SD 128 Go + une mini balise GPS sur Amazoof au cas où
 - Penser au cadeau d'Inès pour son gala de danse`,
   },
   {
@@ -411,7 +431,6 @@ il veut la carte SD de mardi soir, je lai planquee sous`,
 • Pâtes complètes + pesto
 • Lait d'avoine
 • Piles AA pour le flash cobra
-• Carte SD 128 Go (neuve)
 • Fleurs pour Maman dimanche`,
   },
   {
@@ -467,27 +486,372 @@ export const VOICE_MEMOS = [
   },
 ];
 
-export const SAFARI_TABS = [
+export const GOOGOL_TABS = [
+  {
+    id: 'tab-hangar',
+    shortTitle: 'Quai Nord',
+    query: 'livraisons nocturnes le hangar quai nord',
+    results: [
+      {
+        id: 'r-courrier',
+        site: 'lepetitcourrier.fr › faits-divers › hangar-quai-nord',
+        title: 'Le Petit Courrier — Riverains inquiets : des livraisons nocturnes suspectes derrière Le Hangar',
+        snippet: 'Depuis deux semaines, une berline sombre et des hommes en veste noire déchargent des caisses près du Parking Souterrain Est...',
+        clueId: 'clue-news-article',
+        pageTheme: 'news',
+        pageBrand: 'LE PETIT COURRIER',
+        pageHeading: 'Livraisons nocturnes suspectes derrière la salle Le Hangar',
+        pageMeta: 'Publié il y a 3 jours • Rédaction Locale',
+        pageBody: [
+          "Plusieurs riverains de la rue du Quai Nord signalent depuis deux semaines des allées et venues inhabituelles entre 23h et 2h du matin, juste derrière la salle de concert Le Hangar.",
+          "« Une berline sombre reste garée phares allumés dans la rampe du Parking Souterrain Est pendant que trois hommes en veste noire déplacent des caisses métalliques sans étiquette », témoigne un habitant.",
+          "Interrogée par notre rédaction, la direction du Hangar assure n'avoir programmé aucune livraison de matériel technique à ces horaires. Un membre de la sécurité extérieure, surnommé « K. » par les habitués, aurait refusé de répondre aux questions.",
+        ],
+      },
+      {
+        id: 'r-forum',
+        site: 'disculoc.fr › quartier-nord › topic-4821',
+        title: 'DiscuLoc — Quelqu’un connaît le vigile “K.” à la porte de service Nord ?',
+        snippet: 'Posté par @Nadia_69 : Il m’a crié dessus mardi soir parce que je prenais une photo de la façade du Hangar...',
+        clueId: 'clue-forum-k',
+        pageTheme: 'forum',
+        pageBrand: 'DISCULOC • FORUM QUARTIER',
+        pageHeading: 'Quelqu’un connaît le vigile « K. » près de la porte Nord ?',
+        pageMeta: '14 réponses • Dernier message : Hier 19:12',
+        pageBody: [
+          "👤 Nadia_69 (il y a 4 jours) : Mardi soir vers 22h j'ai voulu prendre le néon du Hangar en photo et un grand type en manteau noir avec un badge staff m'a arraché le bras pour vérifier ma galerie. Flippant !",
+          "👤 MarcV_Live (il y a 3 jours) : Ah oui, les techniciens l'appellent K. Il bosse même pas pour la régie son, il traîne toujours autour du Parking Est les soirs de calme.",
+          "👤 Nico77 (Hier) : Faites gaffe si vous y allez pour NEON PULSE samedi, évitez le couloir de service Nord, c'est mal éclairé et y a plus de caméras.",
+        ],
+      },
+      {
+        id: 'r-mairie',
+        site: 'mairie-nord.gouv-local.fr › travaux › parking-est',
+        title: 'Info Voirie — Maintenance caméras Parking Souterrain Est (22–24 mai)',
+        snippet: 'En raison d’une mise à niveau électrique, la vidéosurveillance du niveau -1 du Parking Est est coupée tout le week-end.',
+        clueId: 'clue-cameras-off',
+        pageTheme: 'official',
+        pageBrand: 'INFO VOIRIE • SERVICE PUBLIC',
+        pageHeading: 'Avis de coupure temporaire — Vidéosurveillance Parking Est',
+        pageMeta: 'Communiqué officiel • Valable du 22 au 24 mai',
+        pageBody: [
+          "Dans le cadre des travaux d'éclairage du secteur Quai Nord / Le Hangar, les caméras de vidéosurveillance du Parking Souterrain Est (niveaux -1 et -2) seront hors service du vendredi 22 mai 18h au lundi 25 mai 08h.",
+          "L'accès piéton par la porte de service Nord reste réservé aux équipes accréditées de la salle de spectacle.",
+          "En cas d'incident, veuillez contacter les services d'urgence ou utiliser les bornes d'appel de l'avenue principale.",
+        ],
+      },
+    ],
+  },
   {
     id: 'tab-ticket',
-    title: 'E-Billet — NEON PULSE @ Le Hangar',
-    url: 'billetterie.lehangar-live.fr/ticket/8942',
-    type: 'ticket',
-    clueId: 'clue-owner-name',
+    shortTitle: 'Billet Concert',
+    query: 'billet neon pulse le hangar lucas morel',
+    results: [
+      {
+        id: 'r-ebillet',
+        site: 'billetterie.lehangar-live.fr › commande › HGR-8942-LM',
+        title: 'E-Billet Officiel — NEON PULSE @ Le Hangar (Lucas Morel)',
+        snippet: 'Commande #HGR-8942-LM confirmée — 2x Pass Fosse (68,00 €) — Samedi 23 mai 21h00, Porte B.',
+        clueId: 'clue-owner-name',
+        pageTheme: 'ticket',
+        pageBrand: 'BILLETTERIE LE HANGAR',
+        pageHeading: 'NEON PULSE — Live Tour (E-Billet #HGR-8942-LM)',
+        pageMeta: 'Samedi 23 mai • 21h00 • Porte B — Fosse',
+        pageBody: [
+          "Titulaire : Lucas Morel (né le 18/05/2004)",
+          "Email : l.morel99@pcloud.fr • Commande réglée par carte NéoBanque •••• 4912 (68,00 € le 12 mai)",
+          "Accompagnant déclaré : Léo Valet — Accès fosse libre. Les appareils photo professionnels nécessitent une accréditation Studio Nord.",
+        ],
+      },
+      {
+        id: 'r-plan',
+        site: 'lehangar-live.fr › infos-pratiques › acces',
+        title: 'Le Hangar — Accès, Vestiaires & Sorties de secours',
+        snippet: 'Entrée public Porte A & B. La Porte de service Nord donne directement sur la rampe du Parking Souterrain Est.',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'SALLE LE HANGAR',
+        pageHeading: 'Plan d’accès & Consignes de sécurité',
+        pageMeta: '18 Rue du Quai Nord • Capacité 2 400 personnes',
+        pageBody: [
+          "L'entrée du public s'effectue par le parvis principal (Portes A et B). Le bar central ferme à 00h15 après le rappel.",
+          "La Porte de service Nord (à gauche de la scène) est strictement réservée aux artistes et livreurs ; elle mène par un couloir bétonné directement au Parking Souterrain Est.",
+          "Objets trouvés : tout téléphone ou effet personnel ramassé peut être déposé au guichet dès le lundi 10h.",
+        ],
+      },
+      {
+        id: 'r-band',
+        site: 'neonpulse-music.fr › tour › setlist',
+        title: 'NEON PULSE — Tournée Afterhours Live 2026',
+        snippet: 'Concert complet au Hangar ! Retrouvez les horaires des balances et la setlist officielle...',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'NEON PULSE OFFICIEL',
+        pageHeading: 'Afterhours Live Tour — Date complète au Hangar !',
+        pageMeta: 'Ouverture des portes 20h00 • Show 21h00 – 23h45',
+        pageBody: [
+          "Merci à toutes et tous, la date du 23 mai au Hangar affiche COMPLET !",
+          "Setlist annoncée : 1. Midnight Echoes • 2. Subway Rain • 3. Backstage Shadows • 4. Neon Pulse • Rappel (23h35) : 02:00 AM.",
+        ],
+      },
+    ],
   },
   {
-    id: 'tab-news',
-    title: 'Le Petit Courrier — Trafic nocturne près du Hangar ?',
-    url: 'lepetitcourrier.fr/faits-divers/hangar-quai-nord',
-    type: 'article',
-    clueId: 'clue-news-article',
+    id: 'tab-urgence',
+    shortTitle: 'Urgence',
+    query: 'enregistrer audio discretement pphone urgence',
+    results: [
+      {
+        id: 'r-poire',
+        site: 'support.poire.fr › pos › dictaphone-verrouille',
+        title: 'Support Poire — Lancer un mémo vocal discrètement écran éteint',
+        snippet: 'Guide officiel pOS : comment démarrer le Dictaphone puis glisser son pPhone dans sa poche sans interrompre la capture.',
+        clueId: null,
+        pageTheme: 'official',
+        pageBrand: 'SUPPORT POIRE • pOS',
+        pageHeading: 'Enregistrer un mémo vocal avec l’écran verrouillé',
+        pageMeta: 'Dernière consultation : Hier à 23h34',
+        pageBody: [
+          "1. Ouvrez l'application Dictaphone et lancez un nouvel enregistrement.",
+          "2. Appuyez une fois sur le bouton latéral pour éteindre l'écran : l'enregistrement continue discrètement en arrière-plan même dans une poche.",
+          "3. En cas de choc ou de chute du téléphone, le fichier audio est sauvegardé automatiquement dans Enregistrements.",
+        ],
+      },
+      {
+        id: 'r-secu',
+        site: 'aide-secu.fr › conseils › suivi-la-nuit',
+        title: 'Aide-Sécu — Que faire si quelqu’un vous suit après un concert ?',
+        snippet: 'Ne quittez jamais les zones fréquentées, n’allez jamais seul dans un parking souterrain et prévenez un proche...',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'AIDE-SÉCU.FR',
+        pageHeading: 'Réflexes essentiels si vous pensez être suivi la nuit',
+        pageMeta: 'Guide citoyen • Consulté hier à 23h35',
+        pageBody: [
+          "• Restez dans un lieu éclairé avec du monde autour de vous. Ne répondez jamais à une injonction de sortir par une issue isolée.",
+          "• Activez une balise GPS ou partagez votre position avec un proche de confiance.",
+          "• Si vous devez cacher des preuves numériques, verrouillez vos dossiers Photos et Notes avec un code distinct.",
+        ],
+      },
+      {
+        id: 'r-gps',
+        site: 'trouvetout-gps.fr › activation › mini-balise',
+        title: 'TrouveTout — Activer votre Mini Balise GPS (achetée sur Amazoof)',
+        snippet: 'Appairez votre balise format porte-clés en 10 secondes et glissez-la dans un sac ou une doublure de veste.',
+        clueId: 'clue-gps-tag',
+        pageTheme: 'article',
+        pageBrand: 'TROUVETOUT GPS',
+        pageHeading: 'Mode d’emploi — Mini Balise GPS Porte-Clés',
+        pageMeta: 'Consulté le 22 mai à 17h40',
+        pageBody: [
+          "Votre balise TrouveTout émet un signal autonome pendant 14 jours sans recharge.",
+          "Astuce discrétion : glissez le module dans une doublure de veste ou un sac photo. En cas de perte ou de vol, l'identifiant de suivi figure sur votre facture Amazoof.",
+        ],
+      },
+    ],
+  },
+];
+
+// Bank Transactions (100% matched with Amazoof orders & concert timeline!)
+export const BANK_TRANSACTIONS = [
+  { id: 'tx1', merchant: 'BAR LE HANGAR', category: 'Sorties', date: 'Hier, 21:18', amount: -18.50, ref: 'CB 4912 • 2 consommations' },
+  { id: 'tx2', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '21 mai', amount: -49.90, ref: 'CMD #AZ-90421 (Carte SD 128 Go + Mini Balise GPS)', clueId: 'clue-bank-amazoof' },
+  { id: 'tx3', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '19 mai', amount: -34.40, ref: 'CMD #AZ-88104 (Lampe LED + Gants tactiles)' },
+  { id: 'tx4', merchant: 'BOULANGERIE DES TILLEULS', category: 'Alimentation', date: '18 mai', amount: -24.00, ref: 'CB 4912 • Gâteau anniversaire' },
+  { id: 'tx5', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '15 mai', amount: -22.90, ref: 'CMD #AZ-85319 (Coque pPhone + Câble USB-C)' },
+  { id: 'tx6', merchant: 'BILLETTERIE LE HANGAR', category: 'Loisirs', date: '12 mai', amount: -68.00, ref: 'CMD #HGR-8942-LM • 2x NEON PULSE' },
+  { id: 'tx7', merchant: 'VIREMENT STUDIO NORD', category: 'Revenu', date: '05 mai', amount: +620.00, ref: 'Indemnité stage photo — Mai' },
+];
+
+// Amazoof (Fake Amazon) Orders & Storefront Catalog
+export const AMAZOOF_ORDERS = [
+  {
+    id: 'AZ-90421',
+    date: '21 mai',
+    status: 'Livré le 22 mai',
+    total: 49.90,
+    clueId: 'clue-amazoof-gps',
+    items: [
+      { name: 'Mini Balise GPS "TrouveTout" Ultra-Fine (Autonomie 14j)', price: 25.00, emoji: '📡', note: 'ID Balise : TT-884-LUCAS' },
+      { name: 'Carte SD Pro Extreme 128 Go — Spécial Photo/Vidéo 4K', price: 24.90, emoji: '💾', note: 'Lecture 170 Mo/s' },
+    ],
   },
   {
-    id: 'tab-search',
-    title: 'comment partager position urgence pphone - Recherche',
-    url: 'chercheo.fr/search?q=partager+position+urgence',
-    type: 'search',
+    id: 'AZ-88104',
+    date: '19 mai',
+    status: 'Livré le 20 mai',
+    total: 34.40,
     clueId: null,
+    items: [
+      { name: 'Lampe Torche Compacte LED Haute Puissance (Nuit)', price: 19.50, emoji: '🔦', note: 'Étanche IPX6' },
+      { name: 'Gants Tactiles Noirs Fins — Compatibles Écran', price: 14.90, emoji: '🧤', note: 'Taille M' },
+    ],
+  },
+  {
+    id: 'AZ-85319',
+    date: '15 mai',
+    status: 'Livré le 17 mai',
+    total: 22.90,
+    clueId: null,
+    items: [
+      { name: 'Coque Antichoc Noire Mate pour pPhone 16 Pro', price: 14.90, emoji: '📱', note: 'Bords renforcés' },
+      { name: 'Câble USB-C Tressé Nylon 2m Charge Rapide', price: 8.00, emoji: '🔌', note: 'Noir carbone' },
+    ],
+  },
+];
+
+export const AMAZOOF_CATALOG = [
+  { id: 'cat1', name: 'Batterie Externe 20 000 mAh Ultra-Compacte', price: 29.99, rating: '4,8', reviews: 1420, emoji: '🔋', desc: 'Recharge ton pPhone jusqu’à 4 fois pendant un concert ou un voyage.' },
+  { id: 'cat2', name: 'Peluche Patate Qui Crie (Édition Collector)', price: 14.50, rating: '4,9', reviews: 892, emoji: '🥔', desc: 'La vraie peluche inspirée du jeu viral Patate Bocal. Cadeau parfait !' },
+  { id: 'cat3', name: 'Trépied Mini Flexible pour Photographe Nocturne', price: 21.90, rating: '4,6', reviews: 534, emoji: '📸', desc: 'Idéal pour les clichés longue exposition en concert sans flash.' },
+  { id: 'cat4', name: 'Bouchons d’Oreilles Concert Haute Fidélité', price: 16.90, rating: '4,7', reviews: 2104, emoji: '🎧', desc: 'Réduit le volume de 22 dB sans déformer la musique live.' },
+];
+
+// Kefa (Fake Twitter) Profiles, Posts & DMs
+export const KEFA_PROFILES = {
+  lucas_mrl: {
+    handle: 'lucas_mrl',
+    name: 'Lucas Morel',
+    avatarText: 'L',
+    avatarColor: 'linear-gradient(135deg, #0a84ff, #5e5ce6)',
+    bannerColor: 'linear-gradient(135deg, #1e1b4b, #312e81, #0ea5e9)',
+    bio: 'Photographe concert freelance 📸 • Étudiant & stagiaire @StudioNord • Fan de @neonpulse_band • Né le 18 mai 🎂',
+    location: 'Quartier des Tilleuls',
+    joined: 'Inscrit en mars 2021',
+    following: 184,
+    followers: 412,
+  },
+  leo_vlt: {
+    handle: 'leo_vlt',
+    name: 'Léo',
+    avatarText: 'L',
+    avatarColor: 'linear-gradient(135deg, #4facfe, #007aff)',
+    bannerColor: 'linear-gradient(135deg, #0c4a6e, #0284c7)',
+    bio: 'Jamais à l’heure mais toujours en fosse 🎸 • Recordman autoproclamé à Patate Bocal 🥔',
+    location: 'En terrasse',
+    joined: 'Inscrit en juin 2020',
+    following: 310,
+    followers: 289,
+  },
+  clara_shoot: {
+    handle: 'clara_shoot',
+    name: 'Clara Delacroix',
+    avatarText: 'C',
+    avatarColor: 'linear-gradient(135deg, #a18cd1, #6c5ce7)',
+    bannerColor: 'linear-gradient(135deg, #4c1d95, #7c3aed)',
+    bio: 'Directrice photo @StudioNord • Accréditations scènes & festivals • Contact pro en DM',
+    location: 'Studio Nord',
+    joined: 'Inscrite en janvier 2019',
+    following: 420,
+    followers: 2840,
+  },
+  lehangar_live: {
+    handle: 'lehangar_live',
+    name: 'Le Hangar Live',
+    avatarText: 'H',
+    avatarColor: 'linear-gradient(135deg, #f97316, #dc2626)',
+    bannerColor: 'linear-gradient(135deg, #7c2d12, #ea580c)',
+    bio: 'Salle de concerts & cultures électroniques • 18 Rue du Quai Nord • Billetterie officielle',
+    location: '18 Rue du Quai Nord',
+    joined: 'Inscrit en septembre 2017',
+    following: 95,
+    followers: 18400,
+  },
+  neonpulse_band: {
+    handle: 'neonpulse_band',
+    name: 'NEON PULSE',
+    avatarText: 'N',
+    avatarColor: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+    bannerColor: 'linear-gradient(135deg, #831843, #6d28d9, #06b6d4)',
+    bio: 'Afterhours Live Tour 2026 ⚡ Nouvel album dispo sur Musique',
+    location: 'On Tour',
+    joined: 'Inscrit en mai 2018',
+    following: 42,
+    followers: 94200,
+  },
+  petitcourrier: {
+    handle: 'petitcourrier',
+    name: 'Le Petit Courrier',
+    avatarText: 'P',
+    avatarColor: 'linear-gradient(135deg, #eab308, #ca8a04)',
+    bannerColor: 'linear-gradient(135deg, #422006, #854d0e)',
+    bio: 'Quotidien d’informations locales, faits divers et vie de quartier depuis 1984.',
+    location: 'Rédaction Centre',
+    joined: 'Inscrit en avril 2015',
+    following: 210,
+    followers: 12600,
+  },
+  memepatate_fr: {
+    handle: 'memepatate_fr',
+    name: 'Patate Daily 🥔',
+    avatarText: '🥔',
+    avatarColor: 'linear-gradient(135deg, #f59e0b, #b45309)',
+    bannerColor: 'linear-gradient(135deg, #78350f, #f59e0b)',
+    bio: '100% memes, 0% sérieux • Qui a déjà débloqué LA GIGA PATATE ENORMISSIIIIIME ?',
+    location: 'Dans le bocal',
+    joined: 'Inscrit en octobre 2023',
+    following: 12,
+    followers: 45800,
+  },
+  k_ombre77: {
+    handle: 'k_ombre77',
+    name: 'K.',
+    avatarText: 'K',
+    avatarColor: 'linear-gradient(135deg, #27272a, #09090b)',
+    bannerColor: 'linear-gradient(135deg, #09090b, #27272a)',
+    bio: '',
+    location: '—',
+    joined: 'Inscrit ce mois-ci',
+    following: 1,
+    followers: 0,
+  },
+};
+
+export const KEFA_POSTS = [
+  { id: 'kp1', author: 'leo_vlt', time: 'il y a 25 min', text: "Si quelqu'un est encore devant Le Hangar et a vu mon pote Lucas (veste en jean foncé, sac photo), envoyez un DM svp il répond plus depuis le rappel…", likes: 14, rekefs: 9, replies: 3, clueId: 'clue-kefa-leo' },
+  { id: 'kp2', author: 'neonpulse_band', time: 'il y a 1 h', text: "LE HANGAR VOUS ÉTIEZ INCROYABLES CE SOIR !! 🔥⚡ Merci pour l'énergie sur le rappel, on n'oubliera jamais cette nuit !", likes: 1842, rekefs: 412, replies: 96 },
+  { id: 'kp3', author: 'lucas_mrl', time: 'il y a 3 h', text: "Arrivé devant Le Hangar avec @leo_vlt ! La salle est blindée, ça va être légendaire 📸⚡ #NEONPULSE", likes: 27, rekefs: 2, replies: 4 },
+  { id: 'kp4', author: 'memepatate_fr', time: 'il y a 4 h', text: "Je suis mort de rire j'ai fusionné jusqu'à « La Patate qui en réalité était une frite depuis le début » dans Patate Bocal et la voix m'a achevé 😭🥔", likes: 3410, rekefs: 890, replies: 124 },
+  { id: 'kp5', author: 'lehangar_live', time: 'il y a 6 h', text: "⚠️ Rappel accès concert NEON PULSE : entrée uniquement Portes A & B. Merci de ne pas stationner devant la Porte de service Nord (accès staff uniquement).", likes: 164, rekefs: 28, replies: 11 },
+  { id: 'kp6', author: 'lucas_mrl', time: '22 mai', text: "Colis Amazoof reçu pile à temps pour demain 👌 Plus qu'à formater la carte SD 128 Go et préparer l'appareil.", likes: 19, rekefs: 0, replies: 2 },
+  { id: 'kp7', author: 'clara_shoot', time: '21 mai', text: "Super série sur les balances du Hangar mardi @lucas_mrl ! Par contre évite de traîner près du quai de déchargement la nuit, l'ambiance y est bizarre en ce moment.", likes: 48, rekefs: 3, replies: 5, clueId: 'clue-kefa-clara' },
+  { id: 'kp8', author: 'petitcourrier', time: '20 mai', text: "🔍 FAITS DIVERS — Des riverains du Quai Nord s'inquiètent de déchargements nocturnes récurrents près du Parking Souterrain Est derrière Le Hangar.", likes: 312, rekefs: 118, replies: 47 },
+  { id: 'kp9', author: 'lucas_mrl', time: '19 mai', text: "Fin de shoot au Hangar… J'ai cru voir un truc ultra louche sur le quai en repartant. Je vais peut-être garder ces deux clichés hors ligne.", likes: 11, rekefs: 0, replies: 2, clueId: 'clue-kefa-lucas' },
+  { id: 'kp10', author: 'lucas_mrl', time: '18 mai', text: "22 ans aujourd'hui 🎉 Et ma petite sœur Inès m'a offert le meilleur fond d'écran du monde, je le change plus jamais ❤️", likes: 64, rekefs: 4, replies: 13 },
+  { id: 'kp11', author: 'leo_vlt', time: '18 mai', text: "Joyeux anniv @lucas_mrl ! Je t'ai battu ton record à Groin-Saut (420 points) en guise de cadeau 🐷🥕", likes: 22, rekefs: 1, replies: 6 },
+];
+
+export const KEFA_DMS = [
+  {
+    id: 'dm-k',
+    withHandle: 'k_ombre77',
+    time: 'Hier 23:05',
+    unread: true,
+    clueId: 'clue-kefa-dm-k',
+    messages: [
+      { from: 'them', text: "J'ai vu ton post du 19 mai. « Garder ces deux clichés hors ligne ».", time: '23:02' },
+      { from: 'them', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05' },
+    ],
+  },
+  {
+    id: 'dm-clara',
+    withHandle: 'clara_shoot',
+    time: '21 mai',
+    unread: false,
+    messages: [
+      { from: 'them', text: "Tu m'as fait flipper tout à l'heure au studio. Tu es sûr que personne ne t'a vu prendre les photos mardi ?", time: '16:12' },
+      { from: 'me', text: "J'étais caché derrière le camion régie, normalement non… mais j'ai tout mis sous code dans Photos par sécurité.", time: '16:18' },
+    ],
+  },
+  {
+    id: 'dm-leo',
+    withHandle: 'leo_vlt',
+    time: 'Hier 20:15',
+    unread: false,
+    messages: [
+      { from: 'them', text: "Ramène la batterie externe si t'as ! On se retrouve devant la porte B", time: '20:10' },
+      { from: 'me', text: "Ouaip j'arrive !", time: '20:15' },
+    ],
   },
 ];
 
@@ -539,16 +903,20 @@ export const MUSIC_TRACKS = [
 ];
 
 export const CLUE_CATALOG = {
-  'clue-owner-name': "Propriétaire identifié : Lucas Morel (via E-Billet Surfari)",
+  'clue-owner-name': "Propriétaire identifié : Lucas Morel (E-Billet Surfari)",
   'clue-owner-face': "Visage de Lucas et Léo identifié (Photos)",
   'clue-leo-contacted': "Contact établi avec Léo, le meilleur ami de Lucas",
-  'clue-leo-vm': "Message vocal de Léo : Lucas a parlé à un homme suspect près du bar",
-  'clue-urgent-note': "Note d'urgence de Lucas : quelqu'un le traquait pour une carte SD",
-  'clue-photos-hint': "Code de l'application Photos repéré dans Notes (1234)",
+  'clue-leo-vm': "Message vocal de Léo : un homme suspect a abordé Lucas près du bar",
+  'clue-urgent-note': "Note d'urgence : Lucas a caché une mini balise GPS dans sa veste !",
+  'clue-bank-creds': "Identifiants NéoBanque découverts dans les Notes verrouillées",
+  'clue-bank-amazoof': "Relevé NéoBanque : achat Amazoof de 49,90 € confirmé le 21 mai",
+  'clue-amazoof-gps': "Commande Amazoof : identifiant de la balise GPS de Lucas (TT-884-LUCAS)",
+  'clue-photos-hint': "Code par défaut de Photos/Notes repéré dans Notes (1234)",
   'clue-photo-corridor': "Photo floue du couloir de service Nord à 23h39",
   'clue-photo-parking': "Photo du Parking Souterrain Est à 23h42 (voiture + pass au sol)",
   'clue-voice-memo': "Mémo vocal 23h43 : Lucas ne s'est pas perdu, il a été enlevé !",
-  'clue-news-article': "Article local : livraisons suspectes signalées derrière Le Hangar",
-  'clue-clara-info': "Clara confirme que Lucas a photographié des hommes suspects mardi",
+  'clue-news-article': "Article Le Petit Courrier : livraisons suspectes derrière Le Hangar",
+  'clue-cameras-off': "Avis voirie : caméras du Parking Est volontairement coupées ce week-end",
+  'clue-kefa-dm-k': "DM Kefa de @k_ombre77 : il surveillait les posts de Lucas depuis mardi !",
   'clue-map-parking': "Dernière position GPS confirmée au Parking Souterrain Est",
 };

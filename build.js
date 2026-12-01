@@ -8,7 +8,16 @@ const out = path.join(root, 'site-web');
 fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
 fs.mkdirSync(path.join(out, 'styles'), { recursive: true });
 
-const order = ['sound.js', 'battery.js', 'story.js', 'icons.js', 'apps.js', 'main.js'];
+const order = [
+  'sound.js',
+  'battery.js',
+  'story.js',
+  'icons.js',
+  'social-commerce.js',
+  'extra-games.js',
+  'apps.js',
+  'main.js',
+];
 let bundle = '(function () {\n"use strict";\n\n';
 for (const f of order) {
   let code = fs.readFileSync(path.join(root, 'js', f), 'utf8');

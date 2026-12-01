@@ -692,6 +692,11 @@ const batteryMonitor = new BatteryMonitor();
 
 const PASSCODE_PHONE = '1805'; // Date on the birthday gift drawing: 18 / 05
 const PASSCODE_PHOTOS = '1234'; // Temporary demo passcode for Photos app
+const PASSCODE_NOTES = '1234'; // Temporary demo passcode for Notes app
+const BANK_CREDENTIALS = {
+  userId: '48291037',
+  password: '739104',
+};
 
 const OWNER_PROFILE = {
   firstName: 'Lucas',
@@ -1071,22 +1076,37 @@ const NOTES_DATA = [
     body: `je crois quils mont repere dans la fosse.
 le mec en veste noire qui ma parle mardi est juste a cote de la sortie nord.
 
-si qqn trouve mon tel regardez les dernieres photos dans la galerie et appelez leo ou la police.
+si qqn trouve mon tel regardez les dernieres photos dans la galerie, mon compte Kefa (@k_ombre77) et appelez leo ou la police.
 
-il veut la carte SD de mardi soir, je lai planquee sous`,
+il veut la carte SD de mardi soir, j'ai colle la mini balise GPS achetee sur Amazoof dans la doublure de ma veste !`,
+  },
+  {
+    id: 'n-bank',
+    title: 'NéoBanque — Identifiants',
+    folder: 'Personnel',
+    date: '14 mai',
+    preview: 'Identifiant client : 48291037 • Code secret : 739104',
+    clueId: 'clue-bank-creds',
+    pinned: true,
+    body: `Accès NéoBanque (à supprimer bientôt, ne jamais partager) :
+
+• Numéro d'identifiant : 48291037
+• Mot de passe / Code secret : 739104
+
+Penser à vérifier le remboursement des places NEON PULSE de Léo et mes commandes Amazoof de la semaine.`,
   },
   {
     id: 'n2',
     title: 'Rappels & sécurité',
     folder: 'Notes',
     date: '12 mai',
-    preview: 'Changer le code par défaut de Photos (1234)...',
+    preview: 'Changer le code par défaut de Photos et Notes (1234)...',
     clueId: 'clue-photos-hint',
     pinned: false,
     body: `À faire cette semaine :
 - Renvoyer les photos des balances à Clara
-- Changer le vieux code par défaut de l'appli Photos (1234 c'est vraiment trop facile à deviner)
-- Acheter les billets NEON PULSE pour Léo
+- Changer le vieux code par défaut de Photos et Notes (1234 c'est vraiment trop facile à deviner)
+- Acheter la carte SD 128 Go + une mini balise GPS sur Amazoof au cas où
 - Penser au cadeau d'Inès pour son gala de danse`,
   },
   {
@@ -1101,7 +1121,6 @@ il veut la carte SD de mardi soir, je lai planquee sous`,
 • Pâtes complètes + pesto
 • Lait d'avoine
 • Piles AA pour le flash cobra
-• Carte SD 128 Go (neuve)
 • Fleurs pour Maman dimanche`,
   },
   {
@@ -1157,27 +1176,372 @@ const VOICE_MEMOS = [
   },
 ];
 
-const SAFARI_TABS = [
+const GOOGOL_TABS = [
+  {
+    id: 'tab-hangar',
+    shortTitle: 'Quai Nord',
+    query: 'livraisons nocturnes le hangar quai nord',
+    results: [
+      {
+        id: 'r-courrier',
+        site: 'lepetitcourrier.fr › faits-divers › hangar-quai-nord',
+        title: 'Le Petit Courrier — Riverains inquiets : des livraisons nocturnes suspectes derrière Le Hangar',
+        snippet: 'Depuis deux semaines, une berline sombre et des hommes en veste noire déchargent des caisses près du Parking Souterrain Est...',
+        clueId: 'clue-news-article',
+        pageTheme: 'news',
+        pageBrand: 'LE PETIT COURRIER',
+        pageHeading: 'Livraisons nocturnes suspectes derrière la salle Le Hangar',
+        pageMeta: 'Publié il y a 3 jours • Rédaction Locale',
+        pageBody: [
+          "Plusieurs riverains de la rue du Quai Nord signalent depuis deux semaines des allées et venues inhabituelles entre 23h et 2h du matin, juste derrière la salle de concert Le Hangar.",
+          "« Une berline sombre reste garée phares allumés dans la rampe du Parking Souterrain Est pendant que trois hommes en veste noire déplacent des caisses métalliques sans étiquette », témoigne un habitant.",
+          "Interrogée par notre rédaction, la direction du Hangar assure n'avoir programmé aucune livraison de matériel technique à ces horaires. Un membre de la sécurité extérieure, surnommé « K. » par les habitués, aurait refusé de répondre aux questions.",
+        ],
+      },
+      {
+        id: 'r-forum',
+        site: 'disculoc.fr › quartier-nord › topic-4821',
+        title: 'DiscuLoc — Quelqu’un connaît le vigile “K.” à la porte de service Nord ?',
+        snippet: 'Posté par @Nadia_69 : Il m’a crié dessus mardi soir parce que je prenais une photo de la façade du Hangar...',
+        clueId: 'clue-forum-k',
+        pageTheme: 'forum',
+        pageBrand: 'DISCULOC • FORUM QUARTIER',
+        pageHeading: 'Quelqu’un connaît le vigile « K. » près de la porte Nord ?',
+        pageMeta: '14 réponses • Dernier message : Hier 19:12',
+        pageBody: [
+          "👤 Nadia_69 (il y a 4 jours) : Mardi soir vers 22h j'ai voulu prendre le néon du Hangar en photo et un grand type en manteau noir avec un badge staff m'a arraché le bras pour vérifier ma galerie. Flippant !",
+          "👤 MarcV_Live (il y a 3 jours) : Ah oui, les techniciens l'appellent K. Il bosse même pas pour la régie son, il traîne toujours autour du Parking Est les soirs de calme.",
+          "👤 Nico77 (Hier) : Faites gaffe si vous y allez pour NEON PULSE samedi, évitez le couloir de service Nord, c'est mal éclairé et y a plus de caméras.",
+        ],
+      },
+      {
+        id: 'r-mairie',
+        site: 'mairie-nord.gouv-local.fr › travaux › parking-est',
+        title: 'Info Voirie — Maintenance caméras Parking Souterrain Est (22–24 mai)',
+        snippet: 'En raison d’une mise à niveau électrique, la vidéosurveillance du niveau -1 du Parking Est est coupée tout le week-end.',
+        clueId: 'clue-cameras-off',
+        pageTheme: 'official',
+        pageBrand: 'INFO VOIRIE • SERVICE PUBLIC',
+        pageHeading: 'Avis de coupure temporaire — Vidéosurveillance Parking Est',
+        pageMeta: 'Communiqué officiel • Valable du 22 au 24 mai',
+        pageBody: [
+          "Dans le cadre des travaux d'éclairage du secteur Quai Nord / Le Hangar, les caméras de vidéosurveillance du Parking Souterrain Est (niveaux -1 et -2) seront hors service du vendredi 22 mai 18h au lundi 25 mai 08h.",
+          "L'accès piéton par la porte de service Nord reste réservé aux équipes accréditées de la salle de spectacle.",
+          "En cas d'incident, veuillez contacter les services d'urgence ou utiliser les bornes d'appel de l'avenue principale.",
+        ],
+      },
+    ],
+  },
   {
     id: 'tab-ticket',
-    title: 'E-Billet — NEON PULSE @ Le Hangar',
-    url: 'billetterie.lehangar-live.fr/ticket/8942',
-    type: 'ticket',
-    clueId: 'clue-owner-name',
+    shortTitle: 'Billet Concert',
+    query: 'billet neon pulse le hangar lucas morel',
+    results: [
+      {
+        id: 'r-ebillet',
+        site: 'billetterie.lehangar-live.fr › commande › HGR-8942-LM',
+        title: 'E-Billet Officiel — NEON PULSE @ Le Hangar (Lucas Morel)',
+        snippet: 'Commande #HGR-8942-LM confirmée — 2x Pass Fosse (68,00 €) — Samedi 23 mai 21h00, Porte B.',
+        clueId: 'clue-owner-name',
+        pageTheme: 'ticket',
+        pageBrand: 'BILLETTERIE LE HANGAR',
+        pageHeading: 'NEON PULSE — Live Tour (E-Billet #HGR-8942-LM)',
+        pageMeta: 'Samedi 23 mai • 21h00 • Porte B — Fosse',
+        pageBody: [
+          "Titulaire : Lucas Morel (né le 18/05/2004)",
+          "Email : l.morel99@pcloud.fr • Commande réglée par carte NéoBanque •••• 4912 (68,00 € le 12 mai)",
+          "Accompagnant déclaré : Léo Valet — Accès fosse libre. Les appareils photo professionnels nécessitent une accréditation Studio Nord.",
+        ],
+      },
+      {
+        id: 'r-plan',
+        site: 'lehangar-live.fr › infos-pratiques › acces',
+        title: 'Le Hangar — Accès, Vestiaires & Sorties de secours',
+        snippet: 'Entrée public Porte A & B. La Porte de service Nord donne directement sur la rampe du Parking Souterrain Est.',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'SALLE LE HANGAR',
+        pageHeading: 'Plan d’accès & Consignes de sécurité',
+        pageMeta: '18 Rue du Quai Nord • Capacité 2 400 personnes',
+        pageBody: [
+          "L'entrée du public s'effectue par le parvis principal (Portes A et B). Le bar central ferme à 00h15 après le rappel.",
+          "La Porte de service Nord (à gauche de la scène) est strictement réservée aux artistes et livreurs ; elle mène par un couloir bétonné directement au Parking Souterrain Est.",
+          "Objets trouvés : tout téléphone ou effet personnel ramassé peut être déposé au guichet dès le lundi 10h.",
+        ],
+      },
+      {
+        id: 'r-band',
+        site: 'neonpulse-music.fr › tour › setlist',
+        title: 'NEON PULSE — Tournée Afterhours Live 2026',
+        snippet: 'Concert complet au Hangar ! Retrouvez les horaires des balances et la setlist officielle...',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'NEON PULSE OFFICIEL',
+        pageHeading: 'Afterhours Live Tour — Date complète au Hangar !',
+        pageMeta: 'Ouverture des portes 20h00 • Show 21h00 – 23h45',
+        pageBody: [
+          "Merci à toutes et tous, la date du 23 mai au Hangar affiche COMPLET !",
+          "Setlist annoncée : 1. Midnight Echoes • 2. Subway Rain • 3. Backstage Shadows • 4. Neon Pulse • Rappel (23h35) : 02:00 AM.",
+        ],
+      },
+    ],
   },
   {
-    id: 'tab-news',
-    title: 'Le Petit Courrier — Trafic nocturne près du Hangar ?',
-    url: 'lepetitcourrier.fr/faits-divers/hangar-quai-nord',
-    type: 'article',
-    clueId: 'clue-news-article',
+    id: 'tab-urgence',
+    shortTitle: 'Urgence',
+    query: 'enregistrer audio discretement pphone urgence',
+    results: [
+      {
+        id: 'r-poire',
+        site: 'support.poire.fr › pos › dictaphone-verrouille',
+        title: 'Support Poire — Lancer un mémo vocal discrètement écran éteint',
+        snippet: 'Guide officiel pOS : comment démarrer le Dictaphone puis glisser son pPhone dans sa poche sans interrompre la capture.',
+        clueId: null,
+        pageTheme: 'official',
+        pageBrand: 'SUPPORT POIRE • pOS',
+        pageHeading: 'Enregistrer un mémo vocal avec l’écran verrouillé',
+        pageMeta: 'Dernière consultation : Hier à 23h34',
+        pageBody: [
+          "1. Ouvrez l'application Dictaphone et lancez un nouvel enregistrement.",
+          "2. Appuyez une fois sur le bouton latéral pour éteindre l'écran : l'enregistrement continue discrètement en arrière-plan même dans une poche.",
+          "3. En cas de choc ou de chute du téléphone, le fichier audio est sauvegardé automatiquement dans Enregistrements.",
+        ],
+      },
+      {
+        id: 'r-secu',
+        site: 'aide-secu.fr › conseils › suivi-la-nuit',
+        title: 'Aide-Sécu — Que faire si quelqu’un vous suit après un concert ?',
+        snippet: 'Ne quittez jamais les zones fréquentées, n’allez jamais seul dans un parking souterrain et prévenez un proche...',
+        clueId: null,
+        pageTheme: 'article',
+        pageBrand: 'AIDE-SÉCU.FR',
+        pageHeading: 'Réflexes essentiels si vous pensez être suivi la nuit',
+        pageMeta: 'Guide citoyen • Consulté hier à 23h35',
+        pageBody: [
+          "• Restez dans un lieu éclairé avec du monde autour de vous. Ne répondez jamais à une injonction de sortir par une issue isolée.",
+          "• Activez une balise GPS ou partagez votre position avec un proche de confiance.",
+          "• Si vous devez cacher des preuves numériques, verrouillez vos dossiers Photos et Notes avec un code distinct.",
+        ],
+      },
+      {
+        id: 'r-gps',
+        site: 'trouvetout-gps.fr › activation › mini-balise',
+        title: 'TrouveTout — Activer votre Mini Balise GPS (achetée sur Amazoof)',
+        snippet: 'Appairez votre balise format porte-clés en 10 secondes et glissez-la dans un sac ou une doublure de veste.',
+        clueId: 'clue-gps-tag',
+        pageTheme: 'article',
+        pageBrand: 'TROUVETOUT GPS',
+        pageHeading: 'Mode d’emploi — Mini Balise GPS Porte-Clés',
+        pageMeta: 'Consulté le 22 mai à 17h40',
+        pageBody: [
+          "Votre balise TrouveTout émet un signal autonome pendant 14 jours sans recharge.",
+          "Astuce discrétion : glissez le module dans une doublure de veste ou un sac photo. En cas de perte ou de vol, l'identifiant de suivi figure sur votre facture Amazoof.",
+        ],
+      },
+    ],
+  },
+];
+
+// Bank Transactions (100% matched with Amazoof orders & concert timeline!)
+const BANK_TRANSACTIONS = [
+  { id: 'tx1', merchant: 'BAR LE HANGAR', category: 'Sorties', date: 'Hier, 21:18', amount: -18.50, ref: 'CB 4912 • 2 consommations' },
+  { id: 'tx2', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '21 mai', amount: -49.90, ref: 'CMD #AZ-90421 (Carte SD 128 Go + Mini Balise GPS)', clueId: 'clue-bank-amazoof' },
+  { id: 'tx3', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '19 mai', amount: -34.40, ref: 'CMD #AZ-88104 (Lampe LED + Gants tactiles)' },
+  { id: 'tx4', merchant: 'BOULANGERIE DES TILLEULS', category: 'Alimentation', date: '18 mai', amount: -24.00, ref: 'CB 4912 • Gâteau anniversaire' },
+  { id: 'tx5', merchant: 'AMAZOOF.FR', category: 'Achats en ligne', date: '15 mai', amount: -22.90, ref: 'CMD #AZ-85319 (Coque pPhone + Câble USB-C)' },
+  { id: 'tx6', merchant: 'BILLETTERIE LE HANGAR', category: 'Loisirs', date: '12 mai', amount: -68.00, ref: 'CMD #HGR-8942-LM • 2x NEON PULSE' },
+  { id: 'tx7', merchant: 'VIREMENT STUDIO NORD', category: 'Revenu', date: '05 mai', amount: +620.00, ref: 'Indemnité stage photo — Mai' },
+];
+
+// Amazoof (Fake Amazon) Orders & Storefront Catalog
+const AMAZOOF_ORDERS = [
+  {
+    id: 'AZ-90421',
+    date: '21 mai',
+    status: 'Livré le 22 mai',
+    total: 49.90,
+    clueId: 'clue-amazoof-gps',
+    items: [
+      { name: 'Mini Balise GPS "TrouveTout" Ultra-Fine (Autonomie 14j)', price: 25.00, emoji: '📡', note: 'ID Balise : TT-884-LUCAS' },
+      { name: 'Carte SD Pro Extreme 128 Go — Spécial Photo/Vidéo 4K', price: 24.90, emoji: '💾', note: 'Lecture 170 Mo/s' },
+    ],
   },
   {
-    id: 'tab-search',
-    title: 'comment partager position urgence pphone - Recherche',
-    url: 'chercheo.fr/search?q=partager+position+urgence',
-    type: 'search',
+    id: 'AZ-88104',
+    date: '19 mai',
+    status: 'Livré le 20 mai',
+    total: 34.40,
     clueId: null,
+    items: [
+      { name: 'Lampe Torche Compacte LED Haute Puissance (Nuit)', price: 19.50, emoji: '🔦', note: 'Étanche IPX6' },
+      { name: 'Gants Tactiles Noirs Fins — Compatibles Écran', price: 14.90, emoji: '🧤', note: 'Taille M' },
+    ],
+  },
+  {
+    id: 'AZ-85319',
+    date: '15 mai',
+    status: 'Livré le 17 mai',
+    total: 22.90,
+    clueId: null,
+    items: [
+      { name: 'Coque Antichoc Noire Mate pour pPhone 16 Pro', price: 14.90, emoji: '📱', note: 'Bords renforcés' },
+      { name: 'Câble USB-C Tressé Nylon 2m Charge Rapide', price: 8.00, emoji: '🔌', note: 'Noir carbone' },
+    ],
+  },
+];
+
+const AMAZOOF_CATALOG = [
+  { id: 'cat1', name: 'Batterie Externe 20 000 mAh Ultra-Compacte', price: 29.99, rating: '4,8', reviews: 1420, emoji: '🔋', desc: 'Recharge ton pPhone jusqu’à 4 fois pendant un concert ou un voyage.' },
+  { id: 'cat2', name: 'Peluche Patate Qui Crie (Édition Collector)', price: 14.50, rating: '4,9', reviews: 892, emoji: '🥔', desc: 'La vraie peluche inspirée du jeu viral Patate Bocal. Cadeau parfait !' },
+  { id: 'cat3', name: 'Trépied Mini Flexible pour Photographe Nocturne', price: 21.90, rating: '4,6', reviews: 534, emoji: '📸', desc: 'Idéal pour les clichés longue exposition en concert sans flash.' },
+  { id: 'cat4', name: 'Bouchons d’Oreilles Concert Haute Fidélité', price: 16.90, rating: '4,7', reviews: 2104, emoji: '🎧', desc: 'Réduit le volume de 22 dB sans déformer la musique live.' },
+];
+
+// Kefa (Fake Twitter) Profiles, Posts & DMs
+const KEFA_PROFILES = {
+  lucas_mrl: {
+    handle: 'lucas_mrl',
+    name: 'Lucas Morel',
+    avatarText: 'L',
+    avatarColor: 'linear-gradient(135deg, #0a84ff, #5e5ce6)',
+    bannerColor: 'linear-gradient(135deg, #1e1b4b, #312e81, #0ea5e9)',
+    bio: 'Photographe concert freelance 📸 • Étudiant & stagiaire @StudioNord • Fan de @neonpulse_band • Né le 18 mai 🎂',
+    location: 'Quartier des Tilleuls',
+    joined: 'Inscrit en mars 2021',
+    following: 184,
+    followers: 412,
+  },
+  leo_vlt: {
+    handle: 'leo_vlt',
+    name: 'Léo',
+    avatarText: 'L',
+    avatarColor: 'linear-gradient(135deg, #4facfe, #007aff)',
+    bannerColor: 'linear-gradient(135deg, #0c4a6e, #0284c7)',
+    bio: 'Jamais à l’heure mais toujours en fosse 🎸 • Recordman autoproclamé à Patate Bocal 🥔',
+    location: 'En terrasse',
+    joined: 'Inscrit en juin 2020',
+    following: 310,
+    followers: 289,
+  },
+  clara_shoot: {
+    handle: 'clara_shoot',
+    name: 'Clara Delacroix',
+    avatarText: 'C',
+    avatarColor: 'linear-gradient(135deg, #a18cd1, #6c5ce7)',
+    bannerColor: 'linear-gradient(135deg, #4c1d95, #7c3aed)',
+    bio: 'Directrice photo @StudioNord • Accréditations scènes & festivals • Contact pro en DM',
+    location: 'Studio Nord',
+    joined: 'Inscrite en janvier 2019',
+    following: 420,
+    followers: 2840,
+  },
+  lehangar_live: {
+    handle: 'lehangar_live',
+    name: 'Le Hangar Live',
+    avatarText: 'H',
+    avatarColor: 'linear-gradient(135deg, #f97316, #dc2626)',
+    bannerColor: 'linear-gradient(135deg, #7c2d12, #ea580c)',
+    bio: 'Salle de concerts & cultures électroniques • 18 Rue du Quai Nord • Billetterie officielle',
+    location: '18 Rue du Quai Nord',
+    joined: 'Inscrit en septembre 2017',
+    following: 95,
+    followers: 18400,
+  },
+  neonpulse_band: {
+    handle: 'neonpulse_band',
+    name: 'NEON PULSE',
+    avatarText: 'N',
+    avatarColor: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+    bannerColor: 'linear-gradient(135deg, #831843, #6d28d9, #06b6d4)',
+    bio: 'Afterhours Live Tour 2026 ⚡ Nouvel album dispo sur Musique',
+    location: 'On Tour',
+    joined: 'Inscrit en mai 2018',
+    following: 42,
+    followers: 94200,
+  },
+  petitcourrier: {
+    handle: 'petitcourrier',
+    name: 'Le Petit Courrier',
+    avatarText: 'P',
+    avatarColor: 'linear-gradient(135deg, #eab308, #ca8a04)',
+    bannerColor: 'linear-gradient(135deg, #422006, #854d0e)',
+    bio: 'Quotidien d’informations locales, faits divers et vie de quartier depuis 1984.',
+    location: 'Rédaction Centre',
+    joined: 'Inscrit en avril 2015',
+    following: 210,
+    followers: 12600,
+  },
+  memepatate_fr: {
+    handle: 'memepatate_fr',
+    name: 'Patate Daily 🥔',
+    avatarText: '🥔',
+    avatarColor: 'linear-gradient(135deg, #f59e0b, #b45309)',
+    bannerColor: 'linear-gradient(135deg, #78350f, #f59e0b)',
+    bio: '100% memes, 0% sérieux • Qui a déjà débloqué LA GIGA PATATE ENORMISSIIIIIME ?',
+    location: 'Dans le bocal',
+    joined: 'Inscrit en octobre 2023',
+    following: 12,
+    followers: 45800,
+  },
+  k_ombre77: {
+    handle: 'k_ombre77',
+    name: 'K.',
+    avatarText: 'K',
+    avatarColor: 'linear-gradient(135deg, #27272a, #09090b)',
+    bannerColor: 'linear-gradient(135deg, #09090b, #27272a)',
+    bio: '',
+    location: '—',
+    joined: 'Inscrit ce mois-ci',
+    following: 1,
+    followers: 0,
+  },
+};
+
+const KEFA_POSTS = [
+  { id: 'kp1', author: 'leo_vlt', time: 'il y a 25 min', text: "Si quelqu'un est encore devant Le Hangar et a vu mon pote Lucas (veste en jean foncé, sac photo), envoyez un DM svp il répond plus depuis le rappel…", likes: 14, rekefs: 9, replies: 3, clueId: 'clue-kefa-leo' },
+  { id: 'kp2', author: 'neonpulse_band', time: 'il y a 1 h', text: "LE HANGAR VOUS ÉTIEZ INCROYABLES CE SOIR !! 🔥⚡ Merci pour l'énergie sur le rappel, on n'oubliera jamais cette nuit !", likes: 1842, rekefs: 412, replies: 96 },
+  { id: 'kp3', author: 'lucas_mrl', time: 'il y a 3 h', text: "Arrivé devant Le Hangar avec @leo_vlt ! La salle est blindée, ça va être légendaire 📸⚡ #NEONPULSE", likes: 27, rekefs: 2, replies: 4 },
+  { id: 'kp4', author: 'memepatate_fr', time: 'il y a 4 h', text: "Je suis mort de rire j'ai fusionné jusqu'à « La Patate qui en réalité était une frite depuis le début » dans Patate Bocal et la voix m'a achevé 😭🥔", likes: 3410, rekefs: 890, replies: 124 },
+  { id: 'kp5', author: 'lehangar_live', time: 'il y a 6 h', text: "⚠️ Rappel accès concert NEON PULSE : entrée uniquement Portes A & B. Merci de ne pas stationner devant la Porte de service Nord (accès staff uniquement).", likes: 164, rekefs: 28, replies: 11 },
+  { id: 'kp6', author: 'lucas_mrl', time: '22 mai', text: "Colis Amazoof reçu pile à temps pour demain 👌 Plus qu'à formater la carte SD 128 Go et préparer l'appareil.", likes: 19, rekefs: 0, replies: 2 },
+  { id: 'kp7', author: 'clara_shoot', time: '21 mai', text: "Super série sur les balances du Hangar mardi @lucas_mrl ! Par contre évite de traîner près du quai de déchargement la nuit, l'ambiance y est bizarre en ce moment.", likes: 48, rekefs: 3, replies: 5, clueId: 'clue-kefa-clara' },
+  { id: 'kp8', author: 'petitcourrier', time: '20 mai', text: "🔍 FAITS DIVERS — Des riverains du Quai Nord s'inquiètent de déchargements nocturnes récurrents près du Parking Souterrain Est derrière Le Hangar.", likes: 312, rekefs: 118, replies: 47 },
+  { id: 'kp9', author: 'lucas_mrl', time: '19 mai', text: "Fin de shoot au Hangar… J'ai cru voir un truc ultra louche sur le quai en repartant. Je vais peut-être garder ces deux clichés hors ligne.", likes: 11, rekefs: 0, replies: 2, clueId: 'clue-kefa-lucas' },
+  { id: 'kp10', author: 'lucas_mrl', time: '18 mai', text: "22 ans aujourd'hui 🎉 Et ma petite sœur Inès m'a offert le meilleur fond d'écran du monde, je le change plus jamais ❤️", likes: 64, rekefs: 4, replies: 13 },
+  { id: 'kp11', author: 'leo_vlt', time: '18 mai', text: "Joyeux anniv @lucas_mrl ! Je t'ai battu ton record à Groin-Saut (420 points) en guise de cadeau 🐷🥕", likes: 22, rekefs: 1, replies: 6 },
+];
+
+const KEFA_DMS = [
+  {
+    id: 'dm-k',
+    withHandle: 'k_ombre77',
+    time: 'Hier 23:05',
+    unread: true,
+    clueId: 'clue-kefa-dm-k',
+    messages: [
+      { from: 'them', text: "J'ai vu ton post du 19 mai. « Garder ces deux clichés hors ligne ».", time: '23:02' },
+      { from: 'them', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05' },
+    ],
+  },
+  {
+    id: 'dm-clara',
+    withHandle: 'clara_shoot',
+    time: '21 mai',
+    unread: false,
+    messages: [
+      { from: 'them', text: "Tu m'as fait flipper tout à l'heure au studio. Tu es sûr que personne ne t'a vu prendre les photos mardi ?", time: '16:12' },
+      { from: 'me', text: "J'étais caché derrière le camion régie, normalement non… mais j'ai tout mis sous code dans Photos par sécurité.", time: '16:18' },
+    ],
+  },
+  {
+    id: 'dm-leo',
+    withHandle: 'leo_vlt',
+    time: 'Hier 20:15',
+    unread: false,
+    messages: [
+      { from: 'them', text: "Ramène la batterie externe si t'as ! On se retrouve devant la porte B", time: '20:10' },
+      { from: 'me', text: "Ouaip j'arrive !", time: '20:15' },
+    ],
   },
 ];
 
@@ -1229,17 +1593,21 @@ const MUSIC_TRACKS = [
 ];
 
 const CLUE_CATALOG = {
-  'clue-owner-name': "Propriétaire identifié : Lucas Morel (via E-Billet Surfari)",
+  'clue-owner-name': "Propriétaire identifié : Lucas Morel (E-Billet Surfari)",
   'clue-owner-face': "Visage de Lucas et Léo identifié (Photos)",
   'clue-leo-contacted': "Contact établi avec Léo, le meilleur ami de Lucas",
-  'clue-leo-vm': "Message vocal de Léo : Lucas a parlé à un homme suspect près du bar",
-  'clue-urgent-note': "Note d'urgence de Lucas : quelqu'un le traquait pour une carte SD",
-  'clue-photos-hint': "Code de l'application Photos repéré dans Notes (1234)",
+  'clue-leo-vm': "Message vocal de Léo : un homme suspect a abordé Lucas près du bar",
+  'clue-urgent-note': "Note d'urgence : Lucas a caché une mini balise GPS dans sa veste !",
+  'clue-bank-creds': "Identifiants NéoBanque découverts dans les Notes verrouillées",
+  'clue-bank-amazoof': "Relevé NéoBanque : achat Amazoof de 49,90 € confirmé le 21 mai",
+  'clue-amazoof-gps': "Commande Amazoof : identifiant de la balise GPS de Lucas (TT-884-LUCAS)",
+  'clue-photos-hint': "Code par défaut de Photos/Notes repéré dans Notes (1234)",
   'clue-photo-corridor': "Photo floue du couloir de service Nord à 23h39",
   'clue-photo-parking': "Photo du Parking Souterrain Est à 23h42 (voiture + pass au sol)",
   'clue-voice-memo': "Mémo vocal 23h43 : Lucas ne s'est pas perdu, il a été enlevé !",
-  'clue-news-article': "Article local : livraisons suspectes signalées derrière Le Hangar",
-  'clue-clara-info': "Clara confirme que Lucas a photographié des hommes suspects mardi",
+  'clue-news-article': "Article Le Petit Courrier : livraisons suspectes derrière Le Hangar",
+  'clue-cameras-off': "Avis voirie : caméras du Parking Est volontairement coupées ce week-end",
+  'clue-kefa-dm-k': "DM Kefa de @k_ombre77 : il surveillait les posts de Lucas depuis mardi !",
   'clue-map-parking': "Dernière position GPS confirmée au Parking Souterrain Est",
 };
 
@@ -1268,6 +1636,7 @@ const HOME_APPS = [
     id: 'notes',
     name: 'Notes',
     bg: 'linear-gradient(180deg, #ffd426 0%, #f5b800 28%, #fbfbfd 28%, #ededf2 100%)',
+    lockedBadge: true,
     svg: `<svg viewBox="0 0 60 60" fill="none">
       <line x1="0" y1="17.5" x2="60" y2="17.5" stroke="#d1d1d6" stroke-width="1.6" stroke-dasharray="3 2.5"/>
       <line x1="8" y1="27" x2="52" y2="27" stroke="#c7c7cc" stroke-width="2.6" stroke-linecap="round"/>
@@ -1348,13 +1717,44 @@ const HOME_APPS = [
   {
     id: 'calculator',
     name: 'Calculette',
-    bg: 'linear-gradient(180deg, #242428, #0e0e10)',
+    bg: 'linear-gradient(145deg, #131b2e, #0b101d)',
     svg: `<svg viewBox="0 0 60 60" fill="none">
-      <rect x="7" y="7" width="20" height="20" rx="10" fill="#636366"/>
-      <rect x="33" y="7" width="20" height="20" rx="10" fill="#ff9f0a"/>
-      <rect x="7" y="33" width="20" height="20" rx="10" fill="#636366"/>
-      <rect x="33" y="33" width="20" height="20" rx="10" fill="#ff9f0a"/>
+      <rect x="7" y="7" width="20" height="20" rx="6" fill="#25324d"/>
+      <rect x="33" y="7" width="20" height="20" rx="6" fill="#06b6d4"/>
+      <rect x="7" y="33" width="20" height="20" rx="6" fill="#25324d"/>
+      <rect x="33" y="33" width="20" height="20" rx="6" fill="#10b981"/>
       <path d="M17 12.5v9M12.5 17h9M38.5 17h9M38.5 40.5h9M38.5 45.5h9M12.5 43h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: 'bank',
+    name: 'NéoBanque',
+    bg: 'linear-gradient(135deg, #064e3b, #059669 55%, #10b981)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M30 9L10 21h40L30 9z" fill="#fff" opacity="0.95"/>
+      <rect x="13" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="27" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="41" y="24" width="6" height="19" rx="2" fill="#d1fae5"/>
+      <rect x="9" y="45" width="42" height="6" rx="3" fill="#fff"/>
+    </svg>`,
+  },
+  {
+    id: 'kefa',
+    name: 'Kefa',
+    bg: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M16 12v36M16 32l19-18M23 26l19 22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="14" r="4.5" fill="#fde047"/>
+    </svg>`,
+  },
+  {
+    id: 'amazoof',
+    name: 'Amazoof',
+    bg: 'linear-gradient(180deg, #1e293b, #0f172a)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <text x="30" y="34" text-anchor="middle" fill="#fff" font-size="28" font-weight="900" font-family="-apple-system,sans-serif">a</text>
+      <path d="M13 40c8 7 24 7 34 0" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M43 37l5 2-2 5" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
   },
   {
@@ -1416,6 +1816,39 @@ const HOME_APPS = [
     </svg>`,
   },
   {
+    id: 'stickgrappin',
+    name: 'Stick-Grappin',
+    bg: 'linear-gradient(160deg, #1f2937, #090d16)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <line x1="48" y1="8" x2="26" y2="28" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="3 2"/>
+      <circle cx="48" cy="8" r="4" fill="#38bdf8"/>
+      <!-- Black stickman swinging -->
+      <circle cx="24" cy="21" r="6" fill="#000" stroke="#fff" stroke-width="1.8"/>
+      <path d="M24 27l-2 13m2-9l8-4m-8 4l-9 4m7 5l8 9m-8-9l-8 8" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M24 27l-2 13m2-9l8-4m-8 4l-9 4m7 5l8 9m-8-9l-8 8" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: 'groinsaut',
+    name: 'Groin-Saut',
+    bg: 'linear-gradient(180deg, #fef9e7, #f5e6c4)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M0 15h60M0 30h60M0 45h60M15 0v60M30 0v60M45 0v60" stroke="#e2d1a8" stroke-width="1"/>
+      <rect x="11" y="47" width="38" height="7" rx="3.5" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+      <!-- Cute pink pig jumping -->
+      <circle cx="19" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+      <circle cx="41" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+      <ellipse cx="30" cy="30" rx="14" ry="12" fill="#f9a8d4" stroke="#be185d" stroke-width="1.8"/>
+      <ellipse cx="30" cy="32" rx="6.5" ry="4.5" fill="#f472b6" stroke="#be185d" stroke-width="1.2"/>
+      <circle cx="28" cy="32" r="1.2" fill="#831843"/>
+      <circle cx="32" cy="32" r="1.2" fill="#831843"/>
+      <circle cx="24" cy="25" r="2.2" fill="#111"/>
+      <circle cx="36" cy="25" r="2.2" fill="#111"/>
+      <!-- Little carrot -->
+      <path d="M46 11l6-3-3 10-3-7z" fill="#f97316"/>
+    </svg>`,
+  },
+  {
     id: 'settings',
     name: 'Réglages',
     bg: 'linear-gradient(180deg, #d1d1d6, #8e8e93)',
@@ -1470,8 +1903,1356 @@ const DOCK_APPS = [
 ];
 
 
+/* ===== social-commerce.js ===== */
+// NéoBanque (Bank App with Login), Kefa (Twitter Parody), and Amazoof (Amazon Parody)
+
+
+function escSC(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/* ==================== NÉOBANQUE (Bank App with Login) ==================== */
+function renderBankApp(container, ctx) {
+  if (!ctx.state.bankLoggedIn) {
+    container.innerHTML = `
+      <div class="bank-login-wrap">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#059669,#10b981);display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:10px;box-shadow:0 8px 22px rgba(16,185,129,0.35);">🏛️</div>
+          <h2 style="margin:0;font-size:24px;">NéoBanque</h2>
+          <p style="margin:5px 0 0;font-size:13px;color:var(--ios-text-sec);">Espace client sécurisé</p>
+        </div>
+
+        <label style="font-size:12px;color:#94a3b8;margin-bottom:4px;display:block;">Numéro d’identifiant</label>
+        <input class="bank-input" id="bank-id-input" type="text" inputmode="numeric" placeholder="Ex : 48291037" value="${escSC(ctx.state.bankDraftId || '')}" />
+
+        <label style="font-size:12px;color:#94a3b8;margin-bottom:4px;display:block;">Mot de passe / Code secret</label>
+        <input class="bank-input" id="bank-pw-input" type="password" inputmode="numeric" placeholder="••••••••" />
+
+        <div id="bank-err" style="color:#f87171;font-size:12.5px;min-height:18px;margin-bottom:8px;"></div>
+        <button class="bank-btn" id="bank-login-btn">Se connecter</button>
+        <p style="text-align:center;font-size:11.5px;color:var(--ios-text-sec);margin-top:14px;">
+          Identifiants oubliés ? Vérifiez vos notes personnelles.
+        </p>
+      </div>
+    `;
+
+    const idInput = container.querySelector('#bank-id-input');
+    const pwInput = container.querySelector('#bank-pw-input');
+    const errEl = container.querySelector('#bank-err');
+
+    const tryLogin = () => {
+      const uid = (idInput.value || '').replace(/\s+/g, '').trim();
+      const pw = (pwInput.value || '').replace(/\s+/g, '').trim();
+      ctx.state.bankDraftId = uid;
+      if (uid === BANK_CREDENTIALS.userId && pw === BANK_CREDENTIALS.password) {
+        sound.playUnlock();
+        ctx.state.bankLoggedIn = true;
+        renderBankApp(container, ctx);
+      } else {
+        sound.playError();
+        errEl.textContent = 'Identifiant ou mot de passe incorrect.';
+      }
+    };
+
+    container.querySelector('#bank-login-btn')?.addEventListener('click', tryLogin);
+    pwInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryLogin();
+    });
+    return;
+  }
+
+  // Logged-in account view
+  const selectedTx = ctx.state.bankSelectedTx
+    ? BANK_TRANSACTIONS.find((t) => t.id === ctx.state.bankSelectedTx)
+    : null;
+
+  if (selectedTx) {
+    if (selectedTx.clueId) ctx.discoverClue(selectedTx.clueId);
+    container.innerHTML = `
+      <div class="ios-nav">
+        <button class="ios-back-btn" id="bank-tx-back" style="color:#10b981;">‹ Compte</button>
+        <span class="ios-nav-title">Détail paiement</span>
+        <span style="width:48px"></span>
+      </div>
+      <div class="app-scroll" style="padding:18px 16px;">
+        <div style="text-align:center;padding:18px 0 22px;border-bottom:0.5px solid var(--ios-sep-dark);">
+          <div style="font-size:14px;color:var(--ios-text-sec);">${escSC(selectedTx.merchant)}</div>
+          <div style="font-size:38px;font-weight:800;margin-top:4px;color:${selectedTx.amount > 0 ? '#34d399' : '#fff'};">
+            ${selectedTx.amount > 0 ? '+' : ''}${selectedTx.amount.toFixed(2).replace('.', ',')} €
+          </div>
+          <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">${escSC(selectedTx.date)}</div>
+        </div>
+        <div class="settings-group" style="margin:16px 0;">
+          <div class="settings-row"><span>Catégorie</span><span class="settings-val">${escSC(selectedTx.category)}</span></div>
+          <div class="settings-row"><span>Statut</span><span class="settings-val" style="color:#34d399;">Confirmé</span></div>
+          <div class="settings-row"><span>Carte</span><span class="settings-val">NéoCard •••• 4912</span></div>
+          <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+            <span style="font-size:12px;color:var(--ios-text-sec);">Libellé complet</span>
+            <span>${escSC(selectedTx.ref)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    container.querySelector('#bank-tx-back')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.bankSelectedTx = null;
+      renderBankApp(container, ctx);
+    });
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="ios-nav">
+      <span class="ios-nav-title" style="color:#34d399;">NéoBanque</span>
+      <button class="ios-back-btn" id="bank-logout" style="font-size:12.5px;color:#f87171;">Déconnexion</button>
+    </div>
+    <div class="app-scroll">
+      <div class="bank-card-hero">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.85;">
+          <span>COMPTE COURANT</span>
+          <span>NÉOCARD •••• 4912</span>
+        </div>
+        <div style="font-size:34px;font-weight:800;margin:10px 0 4px;">1 248,60 €</div>
+        <div style="font-size:12.5px;opacity:0.85;">${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • IBAN FR76 •••• 9042</div>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:var(--ios-text-sec);letter-spacing:0.5px;">
+        DERNIERS PAIEMENTS
+      </div>
+
+      ${BANK_TRANSACTIONS.map(
+        (tx) => `
+        <button class="bank-tx-row" data-tx="${tx.id}">
+          <div>
+            <div style="font-size:14.5px;font-weight:600;">${escSC(tx.merchant)}</div>
+            <div style="font-size:12px;color:var(--ios-text-sec);margin-top:2px;">${escSC(tx.date)} • ${escSC(tx.category)}</div>
+          </div>
+          <div style="font-size:15px;font-weight:700;color:${tx.amount > 0 ? '#34d399' : '#fff'};">
+            ${tx.amount > 0 ? '+' : ''}${tx.amount.toFixed(2).replace('.', ',')} €
+          </div>
+        </button>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  container.querySelectorAll('[data-tx]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.bankSelectedTx = b.dataset.tx;
+      renderBankApp(container, ctx);
+    });
+  });
+
+  container.querySelector('#bank-logout')?.addEventListener('click', () => {
+    sound.playLock();
+    ctx.state.bankLoggedIn = false;
+    ctx.state.bankSelectedTx = null;
+    renderBankApp(container, ctx);
+  });
+}
+
+/* ==================== KEFA (Fake Twitter — Auto Logged In!) ==================== */
+function renderKefaApp(container, ctx) {
+  const tab = ctx.state.kefaTab || 'feed';
+  const profileHandle = ctx.state.kefaProfileHandle;
+  const activeDmId = ctx.state.kefaDmId;
+
+  // Profile View (clickable from ANY tweet or DM!)
+  if (profileHandle && KEFA_PROFILES[profileHandle]) {
+    const p = KEFA_PROFILES[profileHandle];
+    const posts = KEFA_POSTS.filter((post) => post.author === profileHandle);
+    container.innerHTML = `
+      <div class="ios-nav">
+        <button class="ios-back-btn" id="kefa-prof-back" style="color:#38bdf8;">‹ Retour</button>
+        <span class="ios-nav-title">${escSC(p.name)}</span>
+        <span style="width:48px"></span>
+      </div>
+      <div class="app-scroll">
+        <div style="height:84px;background:${p.bannerColor};"></div>
+        <div style="padding:0 16px 14px;border-bottom:0.5px solid var(--ios-sep-dark);">
+          <div class="kefa-avatar" style="width:66px;height:66px;font-size:26px;margin-top:-33px;border:3px solid #000;background:${p.avatarColor};cursor:default;">
+            ${escSC(p.avatarText)}
+          </div>
+          <div style="font-size:19px;font-weight:800;margin-top:6px;">${escSC(p.name)}</div>
+          <div style="font-size:13px;color:var(--ios-text-sec);">@${escSC(p.handle)}</div>
+          <p style="font-size:13.5px;line-height:1.4;margin:8px 0;">${escSC(p.bio || 'Aucune bio renseignée.')}</p>
+          <div style="font-size:12px;color:var(--ios-text-sec);">📍 ${escSC(p.location)} • 📅 ${escSC(p.joined)}</div>
+          <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;">
+            <span><strong>${p.following}</strong> <span style="color:var(--ios-text-sec);">abonnements</span></span>
+            <span><strong>${p.followers}</strong> <span style="color:var(--ios-text-sec);">abonnés</span></span>
+          </div>
+        </div>
+        ${
+          posts.length
+            ? posts.map((post) => renderKefaPostHtml(post, ctx)).join('')
+            : `<div style="padding:26px;text-align:center;color:var(--ios-text-sec);font-size:13.5px;">@${escSC(p.handle)} n’a publié aucun kef.</div>`
+        }
+      </div>
+    `;
+    container.querySelector('#kefa-prof-back')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.kefaProfileHandle = null;
+      renderKefaApp(container, ctx);
+    });
+    wireKefaPostEvents(container, ctx);
+    return;
+  }
+
+  // DM Thread View
+  if (tab === 'dms' && activeDmId) {
+    const dm = KEFA_DMS.find((d) => d.id === activeDmId);
+    if (dm) {
+      if (dm.clueId) ctx.discoverClue(dm.clueId);
+      const prof = KEFA_PROFILES[dm.withHandle];
+      container.innerHTML = `
+        <div class="ios-nav">
+          <button class="ios-back-btn" id="kefa-dm-back" style="color:#38bdf8;">‹ Messages</button>
+          <button class="kefa-author-btn" data-open-kefa-profile="${prof.handle}" style="text-align:center;">
+            <div style="font-size:14px;font-weight:700;">${escSC(prof.name)}</div>
+            <div style="font-size:11px;color:#38bdf8;">@${escSC(prof.handle)} • Voir profil</div>
+          </button>
+          <span style="width:48px"></span>
+        </div>
+        <div class="chat-messages">
+          ${dm.messages
+            .map(
+              (m, i) => `
+            ${i === 0 ? `<div class="chat-timestamp">${escSC(m.time)}</div>` : ''}
+            <div class="bubble ${m.from}">${escSC(m.text)}</div>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="chat-readonly-bar">Connecté en tant que @lucas_mrl</div>
+      `;
+      container.querySelector('#kefa-dm-back')?.addEventListener('click', () => {
+        sound.playTap();
+        ctx.state.kefaDmId = null;
+        renderKefaApp(container, ctx);
+      });
+      wireKefaProfileLinks(container, ctx);
+      return;
+    }
+  }
+
+  let bodyHtml = '';
+  if (tab === 'feed') {
+    bodyHtml = `
+      <div class="ios-nav">
+        <button class="kefa-avatar" data-open-kefa-profile="lucas_mrl" style="width:30px;height:30px;font-size:13px;background:${KEFA_PROFILES.lucas_mrl.avatarColor};">L</button>
+        <span class="ios-nav-title" style="color:#38bdf8;font-weight:900;font-size:18px;">Kefa</span>
+        <span style="font-size:11px;color:var(--ios-text-sec);">@lucas_mrl</span>
+      </div>
+      <div class="app-scroll">
+        ${KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')}
+      </div>
+    `;
+  } else if (tab === 'dms') {
+    bodyHtml = `
+      <div class="ios-nav">
+        <span class="ios-nav-title">Messages privés</span>
+        <span style="font-size:11.5px;color:#38bdf8;">@lucas_mrl</span>
+      </div>
+      <div class="app-scroll">
+        ${KEFA_DMS.map((dm) => {
+          const prof = KEFA_PROFILES[dm.withHandle];
+          const last = dm.messages[dm.messages.length - 1];
+          return `
+            <button class="msg-list-item" data-kefa-dm="${dm.id}">
+              <span class="msg-unread-dot ${dm.unread && !ctx.state.readKefaDms.has(dm.id) ? '' : 'read'}"></span>
+              <div class="msg-avatar" style="background:${prof.avatarColor}">${escSC(prof.avatarText)}</div>
+              <div class="msg-meta">
+                <div class="msg-row-top">
+                  <span class="msg-name">${escSC(prof.name)} <span class="kefa-handle">@${escSC(prof.handle)}</span></span>
+                  <span class="msg-time">${escSC(dm.time)}</span>
+                </div>
+                <div class="msg-snip">${escSC(last.text)}</div>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (tab === 'me') {
+    ctx.state.kefaProfileHandle = 'lucas_mrl';
+    return renderKefaApp(container, ctx);
+  }
+
+  container.innerHTML = `
+    ${bodyHtml}
+    <nav class="ios-tabbar">
+      <button class="ios-tab ${tab === 'feed' ? 'active' : ''}" data-ktab="feed"><span class="tab-ico">🏠</span>Fil</button>
+      <button class="ios-tab ${tab === 'dms' ? 'active' : ''}" data-ktab="dms"><span class="tab-ico">✉️</span>Messages</button>
+      <button class="ios-tab" data-open-kefa-profile="lucas_mrl"><span class="tab-ico">👤</span>Profil</button>
+    </nav>
+  `;
+
+  container.querySelectorAll('[data-ktab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.kefaTab = b.dataset.ktab;
+      ctx.state.kefaDmId = null;
+      ctx.state.kefaProfileHandle = null;
+      renderKefaApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-kefa-dm]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      const id = b.dataset.kefaDm;
+      ctx.state.readKefaDms.add(id);
+      ctx.state.kefaDmId = id;
+      renderKefaApp(container, ctx);
+    });
+  });
+
+  wireKefaPostEvents(container, ctx);
+}
+
+function renderKefaPostHtml(post, ctx) {
+  const prof = KEFA_PROFILES[post.author] || KEFA_PROFILES.lucas_mrl;
+  const liked = ctx.state.kefaLikes.has(post.id);
+  const rekefed = ctx.state.kefaRekefs.has(post.id);
+  if (post.clueId) ctx.discoverClue(post.clueId);
+
+  return `
+    <article class="kefa-post">
+      <button class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">${escSC(prof.avatarText)}</button>
+      <div class="kefa-body">
+        <button class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
+          <strong>${escSC(prof.name)}</strong> <span class="kefa-handle">@${escSC(prof.handle)} · ${escSC(post.time)}</span>
+        </button>
+        <div class="kefa-text">${escSC(post.text)}</div>
+        <div class="kefa-actions">
+          <span>💬 ${post.replies}</span>
+          <button class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}">🔁 ${post.rekefs + (rekefed ? 1 : 0)}</button>
+          <button class="kefa-act-btn ${liked ? 'liked' : ''}" data-kefa-like="${post.id}">${liked ? '❤️' : '🤍'} ${post.likes + (liked ? 1 : 0)}</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function wireKefaProfileLinks(container, ctx) {
+  container.querySelectorAll('[data-open-kefa-profile]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.kefaProfileHandle = b.dataset.openKefaProfile;
+      renderKefaApp(container, ctx);
+    });
+  });
+}
+
+function wireKefaPostEvents(container, ctx) {
+  wireKefaProfileLinks(container, ctx);
+  container.querySelectorAll('[data-kefa-like]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap(1.15);
+      const id = b.dataset.kefaLike;
+      if (ctx.state.kefaLikes.has(id)) ctx.state.kefaLikes.delete(id);
+      else ctx.state.kefaLikes.add(id);
+      renderKefaApp(container, ctx);
+    });
+  });
+  container.querySelectorAll('[data-kefa-rk]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap(1.05);
+      const id = b.dataset.kefaRk;
+      if (ctx.state.kefaRekefs.has(id)) ctx.state.kefaRekefs.delete(id);
+      else ctx.state.kefaRekefs.add(id);
+      renderKefaApp(container, ctx);
+    });
+  });
+}
+
+/* ==================== AMAZOOF (Fake Amazon Marketplace + Orders matching Bank!) ==================== */
+function renderAmazoofApp(container, ctx) {
+  const tab = ctx.state.azTab || 'orders';
+  const cartCount = ctx.state.azCart.length;
+
+  let bodyHtml = '';
+  if (tab === 'orders') {
+    bodyHtml = `
+      <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Mes commandes récentes</div>
+      <div style="padding:0 14px 6px;font-size:12px;color:var(--ios-text-sec);">Compte : ${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • Carte NéoBanque •••• 4912</div>
+      ${AMAZOOF_ORDERS.map((ord) => {
+        if (ord.clueId) ctx.discoverClue(ord.clueId);
+        return `
+          <div class="az-card">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
+              <span>CMD #${escSC(ord.id)} • ${escSC(ord.date)}</span>
+              <strong style="color:#fbbf24;">${ord.total.toFixed(2).replace('.', ',')} €</strong>
+            </div>
+            <div style="font-size:12px;color:#34d399;font-weight:700;margin-bottom:8px;">✓ ${escSC(ord.status)}</div>
+            ${ord.items
+              .map(
+                (it) => `
+              <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${it.emoji}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13px;font-weight:600;line-height:1.3;">${escSC(it.name)}</div>
+                  <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${escSC(it.note)} • ${it.price.toFixed(2).replace('.', ',')} €</div>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      }).join('')}
+    `;
+  } else if (tab === 'shop') {
+    bodyHtml = `
+      <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Recommandé pour Lucas</div>
+      ${AMAZOOF_CATALOG.map(
+        (prod) => `
+        <div class="az-card">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">${prod.emoji}</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;line-height:1.3;">${escSC(prod.name)}</div>
+              <div style="font-size:12px;color:#fbbf24;margin-top:2px;">★★★★★ <span style="color:#94a3b8;">${prod.rating} (${prod.reviews})</span></div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                <strong style="font-size:16px;">${prod.price.toFixed(2).replace('.', ',')} €</strong>
+                <span class="az-prime">✓ Zoof Prime</span>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:#cbd5e1;margin:8px 0 2px;line-height:1.4;">${escSC(prod.desc)}</p>
+          <button class="az-buy-btn" data-az-add="${prod.id}">Ajouter au panier</button>
+        </div>
+      `
+      ).join('')}
+    `;
+  } else {
+    const total = ctx.state.azCart.reduce((acc, item) => acc + item.price, 0);
+    bodyHtml = `
+      <div style="padding:10px 14px 4px;font-size:17px;font-weight:800;">Votre panier (${cartCount})</div>
+      ${
+        cartCount === 0
+          ? `<div style="padding:40px 20px;text-align:center;color:var(--ios-text-sec);font-size:13.5px;">Votre panier Amazoof est vide.</div>`
+          : `
+            ${ctx.state.azCart
+              .map(
+                (it, idx) => `
+              <div class="az-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">${it.emoji} ${escSC(it.name)}</div>
+                  <div style="font-size:12.5px;color:#fbbf24;">${it.price.toFixed(2).replace('.', ',')} €</div>
+                </div>
+                <button class="ios-back-btn" data-az-rem="${idx}" style="color:#f87171;font-size:12.5px;">Retirer</button>
+              </div>
+            `
+              )
+              .join('')}
+            <div style="padding:12px 14px;">
+              <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Sous-total : ${total.toFixed(2).replace('.', ',')} €</div>
+              <button class="az-buy-btn" id="az-checkout-btn">Passer la commande (démo)</button>
+            </div>
+          `
+      }
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="az-header">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="az-brand">amazoof<span>.fr</span></div>
+        <span style="font-size:11.5px;color:#cbd5e1;">Livrer à Lucas • 14 Rue des Tilleuls</span>
+      </div>
+      <div class="az-search"><span>🔍 Rechercher sur Amazoof…</span><span>📷</span></div>
+    </div>
+    <div class="app-scroll">${bodyHtml}</div>
+    <nav class="ios-tabbar">
+      <button class="ios-tab ${tab === 'orders' ? 'active' : ''}" data-aztab="orders"><span class="tab-ico">📦</span>Commandes</button>
+      <button class="ios-tab ${tab === 'shop' ? 'active' : ''}" data-aztab="shop"><span class="tab-ico">🛍️</span>Boutique</button>
+      <button class="ios-tab ${tab === 'cart' ? 'active' : ''}" data-aztab="cart"><span class="tab-ico">🛒</span>Panier (${cartCount})</button>
+    </nav>
+  `;
+
+  container.querySelectorAll('[data-aztab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.azTab = b.dataset.aztab;
+      renderAmazoofApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-az-add]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playScore();
+      const prod = AMAZOOF_CATALOG.find((p) => p.id === b.dataset.azAdd);
+      if (prod) ctx.state.azCart.push(prod);
+      renderAmazoofApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-az-rem]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.azCart.splice(parseInt(b.dataset.azRem, 10), 1);
+      renderAmazoofApp(container, ctx);
+    });
+  });
+
+  container.querySelector('#az-checkout-btn')?.addEventListener('click', () => {
+    sound.playError();
+    ctx.showToast('💳 Carte requiert validation NéoBanque', true);
+  });
+}
+
+
+/* ===== extra-games.js ===== */
+// Two new parodic mini-games: Stick-Grappin (black stickman energy-grapple levels) & Groin-Saut (pig Doodle Jump parody!)
+
+/* ==================== STICK-GRAPPIN (Black Stickman Pendulum Grapple — 3 Levels!) ==================== */
+const STICK_LEVELS = [
+  {
+    name: 'Niveau 1 — Les Toits',
+    length: 1150,
+    anchors: [210, 410, 610, 810, 990],
+    saws: [
+      { x: 350, y: 0.72, r: 22, amp: 0, spd: 0 },
+      { x: 690, y: 0.64, r: 24, amp: 28, spd: 0.04 },
+    ],
+    monsters: [
+      { x: 520, y: 0.45, r: 17, amp: 45, spd: 0.035 },
+    ],
+  },
+  {
+    name: 'Niveau 2 — Couloir des Lames',
+    length: 1380,
+    anchors: [200, 390, 580, 770, 960, 1170],
+    saws: [
+      { x: 320, y: 0.56, r: 24, amp: 48, spd: 0.05 },
+      { x: 680, y: 0.62, r: 26, amp: 52, spd: 0.055 },
+      { x: 1040, y: 0.52, r: 24, amp: 45, spd: 0.06 },
+    ],
+    monsters: [
+      { x: 490, y: 0.36, r: 18, amp: 55, spd: 0.045 },
+      { x: 870, y: 0.68, r: 19, amp: 40, spd: 0.05 },
+    ],
+  },
+  {
+    name: 'Niveau 3 — La Tour Infernale',
+    length: 1620,
+    anchors: [190, 370, 550, 740, 930, 1130, 1340, 1490],
+    saws: [
+      { x: 300, y: 0.62, r: 24, amp: 56, spd: 0.06 },
+      { x: 650, y: 0.48, r: 26, amp: 60, spd: 0.065 },
+      { x: 1020, y: 0.64, r: 26, amp: 58, spd: 0.065 },
+      { x: 1300, y: 0.5, r: 25, amp: 62, spd: 0.07 },
+    ],
+    monsters: [
+      { x: 470, y: 0.36, r: 19, amp: 60, spd: 0.055 },
+      { x: 840, y: 0.68, r: 19, amp: 55, spd: 0.06 },
+      { x: 1210, y: 0.35, r: 20, amp: 60, spd: 0.06 },
+    ],
+  },
+];
+
+function renderStickGrappinApp(container, ctx) {
+  let lvlIdx = ctx.state.stickLevel || 0;
+
+  container.innerHTML = `
+    <div class="fp-wrap" id="sg-wrap" style="background:#0f172a;">
+      <canvas class="fp-canvas" id="sg-canvas"></canvas>
+      <div class="fp-hud" style="top:10px;">
+        <div class="fp-best-pill" id="sg-lvl-pill" style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);font-size:12px;">
+          ${STICK_LEVELS[lvlIdx].name}
+        </div>
+        <div class="fp-best-pill" id="sg-prog-pill" style="margin-top:4px;">0%</div>
+      </div>
+      <div class="fp-overlay" id="sg-overlay">
+        <div class="fp-card" style="background:#111827;color:#f8fafc;border-color:#38bdf8;">
+          <div style="font-size:34px;margin-bottom:4px;">🥷⚡</div>
+          <h2 id="sg-title" style="color:#38bdf8;">Stick-Grappin</h2>
+          <p id="sg-desc" style="color:#cbd5e1;">Maintiens appuyé pour tirer ton <strong>câble-grappin</strong> vers le plafond et te balancer ! Esquive les lames et les monstres jusqu’au drapeau !</p>
+          <button class="fp-play-btn" id="sg-play-btn" style="background:linear-gradient(135deg,#0284c7,#38bdf8);box-shadow:0 4px 0 #0369a1;">Jouer</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const wrap = container.querySelector('#sg-wrap');
+  const canvas = container.querySelector('#sg-canvas');
+  const c = canvas.getContext('2d');
+  const lvlPill = container.querySelector('#sg-lvl-pill');
+  const progPill = container.querySelector('#sg-prog-pill');
+  const overlay = container.querySelector('#sg-overlay');
+  const titleEl = container.querySelector('#sg-title');
+  const descEl = container.querySelector('#sg-desc');
+  const playBtn = container.querySelector('#sg-play-btn');
+
+  let W = 360;
+  let H = 640;
+  const resize = () => {
+    const r = wrap.getBoundingClientRect();
+    W = Math.max(280, Math.floor(r.width));
+    H = Math.max(420, Math.floor(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  let phase = 'ready'; // ready | playing | dead | won
+  let frame = 0;
+  let rafId = null;
+  let camX = 0;
+  let holding = false;
+  let grapple = null; // { ax, ay, len }
+
+  const p = { x: 70, y: 200, vx: 3.4, vy: 0, r: 12 };
+
+  const initLevel = () => {
+    const lv = STICK_LEVELS[lvlIdx];
+    lvlPill.textContent = lv.name;
+    p.x = 70;
+    p.y = H * 0.42;
+    p.vx = 3.8;
+    p.vy = -1.5;
+    camX = 0;
+    holding = false;
+    grapple = null;
+    progPill.textContent = '0%';
+  };
+  initLevel();
+
+  const attachGrapple = () => {
+    if (phase !== 'playing') return;
+    const lv = STICK_LEVELS[lvlIdx];
+    // Pick best anchor slightly ahead of stickman
+    let bestAx = lv.anchors[0];
+    let bestScore = Infinity;
+    for (const ax of lv.anchors) {
+      const dx = ax - p.x;
+      if (dx > -40 && dx < 320) {
+        const sc = Math.abs(dx - 95);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestAx = ax;
+        }
+      }
+    }
+    const ay = 52;
+    const len = Math.max(70, Math.min(H * 0.55, Math.hypot(bestAx - p.x, ay - p.y)));
+    grapple = { ax: bestAx, ay, len };
+    sound.playFlap();
+  };
+
+  const failLevel = (reason) => {
+    phase = 'dead';
+    holding = false;
+    grapple = null;
+    sound.playSlice();
+    titleEl.textContent = 'Aïe ! Piégé !';
+    descEl.textContent = reason || 'Réessaie de te balancer au bon moment !';
+    playBtn.textContent = 'Réessayer';
+    overlay.classList.remove('hidden');
+  };
+
+  const winLevel = () => {
+    phase = 'won';
+    holding = false;
+    grapple = null;
+    sound.playScore();
+    if (lvlIdx < STICK_LEVELS.length - 1) {
+      lvlIdx += 1;
+      ctx.state.stickLevel = lvlIdx;
+      titleEl.textContent = 'Niveau terminé ! 🏁';
+      descEl.textContent = `Prêt pour : ${STICK_LEVELS[lvlIdx].name} ?`;
+      playBtn.textContent = 'Niveau suivant';
+    } else {
+      lvlIdx = 0;
+      ctx.state.stickLevel = 0;
+      titleEl.textContent = 'MAÎTRE DU GRAPPIN ! 🏆';
+      descEl.textContent = 'Tu as franchi tous les niveaux de Stick-Grappin !';
+      playBtn.textContent = 'Rejouer du début';
+    }
+    overlay.classList.remove('hidden');
+  };
+
+  const startPlay = () => {
+    initLevel();
+    phase = 'playing';
+    overlay.classList.add('hidden');
+  };
+
+  const drawStickman = (sx, sy) => {
+    const tilt = Math.max(-0.6, Math.min(0.6, p.vx * 0.08));
+    c.save();
+    c.translate(sx, sy);
+    c.rotate(tilt);
+
+    // Pure black stickman with subtle light rim so he pops against dark twilight sky
+    c.strokeStyle = 'rgba(255,255,255,0.45)';
+    c.lineWidth = 6.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0, -4); c.lineTo(0, 14);
+    c.moveTo(0, 1); c.lineTo(grapple ? 10 : -9, grapple ? -10 : 5);
+    c.moveTo(0, 1); c.lineTo(-10, 7);
+    c.moveTo(0, 14); c.lineTo(8, 25);
+    c.moveTo(0, 14); c.lineTo(-8, 24);
+    c.stroke();
+
+    c.strokeStyle = '#000000';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(0, -4); c.lineTo(0, 14);
+    c.moveTo(0, 1); c.lineTo(grapple ? 10 : -9, grapple ? -10 : 5);
+    c.moveTo(0, 1); c.lineTo(-10, 7);
+    c.moveTo(0, 14); c.lineTo(8, 25);
+    c.moveTo(0, 14); c.lineTo(-8, 24);
+    c.stroke();
+
+    // Pure black head
+    c.fillStyle = '#000000';
+    c.strokeStyle = 'rgba(255,255,255,0.6)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, -11, 7.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.restore();
+  };
+
+  const loop = () => {
+    frame += 1;
+    const lv = STICK_LEVELS[lvlIdx];
+
+    if (phase === 'playing') {
+      p.vy += 0.28; // Gravity
+      if (holding && grapple) {
+        const dx = p.x - grapple.ax;
+        const dy = p.y - grapple.ay;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist > grapple.len) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          p.x = grapple.ax + nx * grapple.len;
+          p.y = grapple.ay + ny * grapple.len;
+          const radialVel = p.vx * nx + p.vy * ny;
+          if (radialVel > 0) {
+            p.vx -= radialVel * nx;
+            p.vy -= radialVel * ny;
+          }
+          // Gentle forward swing pump
+          p.vx += 0.14;
+        }
+        // Slowly reel slightly up if too low
+        if (grapple.len > 110) grapple.len -= 0.4;
+      }
+
+      p.vx = Math.max(1.8, Math.min(8.2, p.vx * 0.996));
+      p.x += p.vx;
+      p.y += p.vy;
+
+      camX = Math.max(0, Math.min(lv.length - W + 160, p.x - W * 0.3));
+      const pct = Math.max(0, Math.min(100, Math.round((p.x / lv.length) * 100)));
+      progPill.textContent = `${pct}%`;
+
+      // Bounds check (pitfall or ceiling spikes)
+      if (p.y > H - 24) failLevel('Tu es tombé dans le vide !');
+      if (p.y < 24) { p.y = 24; p.vy = Math.abs(p.vy) * 0.4; }
+
+      // Finish platform check
+      if (p.x >= lv.length) {
+        winLevel();
+      }
+
+      // Saw & Monster collisions
+      for (const s of lv.saws) {
+        const sy = H * s.y + Math.sin(frame * s.spd) * s.amp;
+        if (Math.hypot(p.x - s.x, p.y - sy) < s.r + p.r - 3) {
+          failLevel('Découpé par une lame rotative !');
+          break;
+        }
+      }
+      if (phase === 'playing') {
+        for (const m of lv.monsters) {
+          const my = H * m.y + Math.sin(frame * m.spd + 1.5) * m.amp;
+          if (Math.hypot(p.x - m.x, p.y - my) < m.r + p.r - 2) {
+            failLevel('Croqué par un monstre piquant !');
+            break;
+          }
+        }
+      }
+    }
+
+    // Twilight city background
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0f172a');
+    bg.addColorStop(0.65, '#1e293b');
+    bg.addColorStop(1, '#334155');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Parallax building silhouettes
+    c.fillStyle = '#0b1120';
+    for (let i = 0; i < 16; i++) {
+      const bx = i * 90 - ((camX * 0.35) % 90);
+      const bh = 110 + ((i * 53) % 140);
+      c.fillRect(bx, H - bh, 72, bh);
+    }
+
+    // Ceiling rail
+    c.fillStyle = '#1e293b';
+    c.fillRect(0, 0, W, 52);
+    c.strokeStyle = '#38bdf8';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(0, 52); c.lineTo(W, 52);
+    c.stroke();
+
+    // Anchor nodes on ceiling
+    for (const ax of lv.anchors) {
+      const sx = ax - camX;
+      if (sx < -30 || sx > W + 30) continue;
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.arc(sx, 52, 7, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = 'rgba(56,189,248,0.4)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(sx, 52, 13, 0, Math.PI * 2);
+      c.stroke();
+    }
+
+    // Energy grappling cable (NOT a spider web!)
+    if (holding && grapple) {
+      c.save();
+      c.strokeStyle = '#38bdf8';
+      c.shadowColor = '#38bdf8';
+      c.shadowBlur = 10;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(p.x - camX, p.y - 4);
+      c.lineTo(grapple.ax - camX, grapple.ay);
+      c.stroke();
+      c.restore();
+    }
+
+    // Spinning sawblades
+    for (const s of lv.saws) {
+      const sx = s.x - camX;
+      const sy = H * s.y + Math.sin(frame * s.spd) * s.amp;
+      if (sx < -40 || sx > W + 40) continue;
+      c.save();
+      c.translate(sx, sy);
+      c.rotate(frame * 0.16);
+      c.fillStyle = '#e2e8f0';
+      c.strokeStyle = '#ef4444';
+      c.lineWidth = 2;
+      c.beginPath();
+      const teeth = 10;
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? s.r : s.r * 0.65;
+        if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#ef4444';
+      c.beginPath();
+      c.arc(0, 0, 5, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    // Spiky patrolling monsters
+    for (const m of lv.monsters) {
+      const mx = m.x - camX;
+      const my = H * m.y + Math.sin(frame * m.spd + 1.5) * m.amp;
+      if (mx < -40 || mx > W + 40) continue;
+      c.save();
+      c.translate(mx, my);
+      c.fillStyle = '#a855f7';
+      c.strokeStyle = '#f43f5e';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(0, 0, m.r, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      // Angry glowing eyes
+      c.fillStyle = '#fef08a';
+      c.beginPath();
+      c.arc(-6, -3, 3.5, 0, Math.PI * 2);
+      c.arc(6, -3, 3.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#111';
+      c.beginPath();
+      c.arc(-6, -3, 1.6, 0, Math.PI * 2);
+      c.arc(6, -3, 1.6, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    // Finish line & checkered flag!
+    const fx = lv.length - camX;
+    if (fx > -40 && fx < W + 80) {
+      c.fillStyle = 'rgba(16, 185, 129, 0.25)';
+      c.fillRect(fx, 52, 46, H - 52);
+      c.strokeStyle = '#10b981';
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(fx, 52); c.lineTo(fx, H);
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.font = 'bold 26px sans-serif';
+      c.fillText('🏁', fx + 8, H * 0.45);
+    }
+
+    // Draw black stickman!
+    drawStickman(p.x - camX, p.y);
+
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+
+  const onDown = (e) => {
+    if (e.target.closest('button')) return;
+    holding = true;
+    attachGrapple();
+  };
+  const onUp = () => {
+    holding = false;
+    grapple = null;
+  };
+  const onKeyDown = (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (phase !== 'playing') startPlay();
+      else if (!holding) { holding = true; attachGrapple(); }
+    }
+  };
+  const onKeyUp = (e) => {
+    if (e.code === 'Space') onUp();
+  };
+
+  wrap.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  playBtn.addEventListener('click', startPlay);
+
+  ctx.setAppCleanup(() => {
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+  });
+}
+
+/* ==================== GROIN-SAUT (Explicit Pig + Carrots Parody of Doodle Jump!) ==================== */
+function renderGroinSautApp(container, ctx) {
+  const best = ctx.state.groinBest ?? 420;
+
+  container.innerHTML = `
+    <div class="fp-wrap" id="gs-wrap" style="background:#fdf8e8;">
+      <canvas class="fp-canvas" id="gs-canvas"></canvas>
+      <div class="fp-hud" style="top:10px;flex-direction:row;justify-content:space-between;padding:0 14px;">
+        <div class="fp-best-pill" style="background:rgba(190,24,93,0.88);font-size:13px;" id="gs-score">0 pts</div>
+        <div class="fp-best-pill" style="background:rgba(234,88,12,0.9);font-size:13px;" id="gs-carrots">🥕 0</div>
+        <div class="fp-best-pill" style="background:rgba(30,41,59,0.75);font-size:11.5px;" id="gs-best">Rec. ${best}</div>
+      </div>
+      <div class="fp-overlay" id="gs-overlay">
+        <div class="fp-card" style="background:#fffbeb;color:#451a03;border-color:#ec4899;">
+          <div style="font-size:38px;margin-bottom:4px;">🐷🥕</div>
+          <h2 id="gs-title" style="color:#be185d;">GROIN-SAUT !</h2>
+          <p id="gs-desc">Touche à gauche ou à droite pour diriger le cochon, ramasse les carottes et écrase les brocolis méchants !</p>
+          <div class="fp-stats-box" style="background:#fce7f3;">
+            <div><small>Score</small><strong id="gs-fscore">0</strong></div>
+            <div><small>Record</small><strong id="gs-fbest">${best}</strong></div>
+          </div>
+          <button class="fp-play-btn" id="gs-play-btn" style="background:linear-gradient(180deg,#f472b6,#db2777);box-shadow:0 4px 0 #9d174d;">Sauter !</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const wrap = container.querySelector('#gs-wrap');
+  const canvas = container.querySelector('#gs-canvas');
+  const c = canvas.getContext('2d');
+  const scoreEl = container.querySelector('#gs-score');
+  const carrotsEl = container.querySelector('#gs-carrots');
+  const bestEl = container.querySelector('#gs-best');
+  const overlay = container.querySelector('#gs-overlay');
+  const titleEl = container.querySelector('#gs-title');
+  const descEl = container.querySelector('#gs-desc');
+  const fScore = container.querySelector('#gs-fscore');
+  const fBest = container.querySelector('#gs-fbest');
+  const playBtn = container.querySelector('#gs-play-btn');
+
+  let W = 360;
+  let H = 640;
+  const resize = () => {
+    const r = wrap.getBoundingClientRect();
+    W = Math.max(280, Math.floor(r.width));
+    H = Math.max(420, Math.floor(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  let phase = 'ready';
+  let rafId = null;
+  let score = 0;
+  let carrotsCollected = 0;
+  let maxClimb = 0;
+  let moveDir = 0; // -1 | 0 | 1
+  let pointerTargetX = null;
+
+  const pig = { x: 180, y: 450, vx: 0, vy: 0, w: 38, h: 34, facing: 1 };
+  let plats = [];
+  let carrots = [];
+  let monsters = [];
+
+  const spawnRow = (y) => {
+    const pw = 66;
+    const x = 14 + Math.random() * (W - pw - 28);
+    const rnd = Math.random();
+    const type = rnd < 0.16 ? 'move' : rnd < 0.28 ? 'break' : 'normal';
+    const hasSpring = type === 'normal' && Math.random() < 0.14;
+    plats.push({ x, y, w: pw, h: 13, type, vx: type === 'move' ? (Math.random() < 0.5 ? 1.5 : -1.5) : 0, broken: false, hasSpring });
+
+    if (Math.random() < 0.36) {
+      carrots.push({ x: x + pw / 2, y: y - 22, taken: false });
+    } else if (y < H - 280 && Math.random() < 0.13) {
+      monsters.push({ x: x + pw / 2, y: y - 26, r: 17, vx: 1.1, dead: false });
+    }
+  };
+
+  const resetRound = () => {
+    score = 0;
+    carrotsCollected = 0;
+    maxClimb = 0;
+    plats = [];
+    carrots = [];
+    monsters = [];
+    pig.x = W / 2;
+    pig.y = H - 120;
+    pig.vx = 0;
+    pig.vy = -10.5;
+    plats.push({ x: W / 2 - 42, y: H - 64, w: 84, h: 14, type: 'normal', vx: 0, broken: false, hasSpring: false });
+    for (let y = H - 125; y > -200; y -= 62) {
+      spawnRow(y);
+    }
+    scoreEl.textContent = '0 pts';
+    carrotsEl.textContent = '🥕 0';
+  };
+  resetRound();
+
+  const gameOver = (msg) => {
+    phase = 'over';
+    sound.playPatateGameOver();
+    if (score > (ctx.state.groinBest ?? 420)) ctx.state.groinBest = score;
+    const curBest = ctx.state.groinBest ?? 420;
+    bestEl.textContent = `Rec. ${curBest}`;
+    fScore.textContent = String(score);
+    fBest.textContent = String(curBest);
+    titleEl.textContent = 'Groin-Over ! 🐷';
+    descEl.textContent = msg || `Tu as récolté ${carrotsCollected} carottes !`;
+    playBtn.textContent = 'Rejouer';
+    overlay.classList.remove('hidden');
+  };
+
+  const startPlay = () => {
+    resetRound();
+    phase = 'playing';
+    overlay.classList.add('hidden');
+  };
+
+  const drawPig = () => {
+    c.save();
+    c.translate(pig.x, pig.y);
+    if (pig.facing < 0) c.scale(-1, 1);
+
+    // Cute curly tail
+    c.strokeStyle = '#db2777';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.arc(-18, 2, 5, 0, Math.PI * 1.5);
+    c.stroke();
+
+    // Ears
+    c.fillStyle = '#f472b6';
+    c.strokeStyle = '#be185d';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.ellipse(-10, -14, 5.5, 7, -0.4, 0, Math.PI * 2);
+    c.ellipse(10, -14, 5.5, 7, 0.4, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Chubby pink pig body
+    c.fillStyle = '#f9a8d4';
+    c.beginPath();
+    c.ellipse(0, 0, 18, 15, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Snout
+    c.fillStyle = '#f472b6';
+    c.beginPath();
+    c.ellipse(7, 2, 7.5, 5.5, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#831843';
+    c.beginPath();
+    c.arc(5, 2, 1.5, 0, Math.PI * 2);
+    c.arc(9.5, 2, 1.5, 0, Math.PI * 2);
+    c.fill();
+
+    // Eyes
+    c.fillStyle = '#111';
+    c.beginPath();
+    c.arc(1, -5, 2.5, 0, Math.PI * 2);
+    c.arc(10, -5, 2.5, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  };
+
+  const loop = () => {
+    // Notebook graph paper background!
+    c.fillStyle = '#fdf8e8';
+    c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(180, 198, 224, 0.42)';
+    c.lineWidth = 1;
+    for (let x = 0; x < W; x += 22) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+    }
+    for (let y = 0; y < H; y += 22) {
+      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    }
+
+    if (phase === 'playing') {
+      if (pointerTargetX !== null) {
+        const dx = pointerTargetX - pig.x;
+        pig.vx = Math.max(-6.5, Math.min(6.5, dx * 0.16));
+      } else {
+        pig.vx = moveDir * 5.2;
+      }
+      if (pig.vx > 0.3) pig.facing = 1;
+      if (pig.vx < -0.3) pig.facing = -1;
+
+      pig.vy += 0.34;
+      pig.x += pig.vx;
+      pig.y += pig.vy;
+
+      // Wrap screen horizontally (classic parody mechanic!)
+      if (pig.x < -16) pig.x = W + 16;
+      if (pig.x > W + 16) pig.x = -16;
+
+      // Moving platforms
+      for (const pl of plats) {
+        if (pl.type === 'move') {
+          pl.x += pl.vx;
+          if (pl.x < 8 || pl.x + pl.w > W - 8) pl.vx *= -1;
+        }
+      }
+
+      // Platform landing check (falling down only)
+      if (pig.vy > 0) {
+        for (const pl of plats) {
+          if (pl.broken) continue;
+          if (
+            pig.x + 14 > pl.x &&
+            pig.x - 14 < pl.x + pl.w &&
+            pig.y + 15 >= pl.y &&
+            pig.y + 15 <= pl.y + pl.h + pig.vy + 3
+          ) {
+            if (pl.type === 'break') {
+              pl.broken = true;
+              sound.playTap(0.6);
+            } else {
+              pig.vy = pl.hasSpring ? -15.5 : -10.2;
+              sound.playFlap();
+            }
+          }
+        }
+      }
+
+      // Carrots pickup!
+      for (const cr of carrots) {
+        if (!cr.taken && Math.hypot(pig.x - cr.x, pig.y - cr.y) < 26) {
+          cr.taken = true;
+          carrotsCollected += 1;
+          score += 15;
+          carrotsEl.textContent = `🥕 ${carrotsCollected}`;
+          scoreEl.textContent = `${score} pts`;
+          sound.playScore();
+        }
+      }
+
+      // Evil Broccoli Monsters! (Stomp from above or avoid!)
+      for (const m of monsters) {
+        if (m.dead) continue;
+        m.x += m.vx;
+        if (m.x < 24 || m.x > W - 24) m.vx *= -1;
+        const dist = Math.hypot(pig.x - m.x, pig.y - m.y);
+        if (dist < m.r + 14) {
+          if (pig.vy > 0 && pig.y < m.y - 4) {
+            m.dead = true;
+            pig.vy = -12;
+            score += 30;
+            scoreEl.textContent = `${score} pts`;
+            sound.playScore();
+          } else {
+            gameOver('Un brocoli méchant t’a mangé ! 🥦');
+            break;
+          }
+        }
+      }
+
+      // Camera scroll upward when pig climbs above 40% height
+      if (pig.y < H * 0.42) {
+        const shift = H * 0.42 - pig.y;
+        pig.y = H * 0.42;
+        maxClimb += shift;
+        score = Math.max(score, Math.floor(maxClimb * 0.2) + carrotsCollected * 15);
+        scoreEl.textContent = `${score} pts`;
+
+        plats.forEach((pl) => (pl.y += shift));
+        carrots.forEach((cr) => (cr.y += shift));
+        monsters.forEach((m) => (m.y += shift));
+
+        plats = plats.filter((pl) => pl.y < H + 30);
+        carrots = carrots.filter((cr) => cr.y < H + 30 && !cr.taken);
+        monsters = monsters.filter((m) => m.y < H + 30 && !m.dead);
+
+        let highestY = Math.min(...plats.map((pl) => pl.y));
+        while (highestY > -60) {
+          highestY -= 58 + Math.random() * 14;
+          spawnRow(highestY);
+        }
+      }
+
+      if (pig.y > H + 36) {
+        gameOver(`Tu as récolté ${carrotsCollected} carottes ! 🥕`);
+      }
+    }
+
+    // Draw platforms
+    for (const pl of plats) {
+      if (pl.broken) continue;
+      c.fillStyle = pl.type === 'move' ? '#38bdf8' : pl.type === 'break' ? '#a16207' : '#22c55e';
+      c.strokeStyle = pl.type === 'move' ? '#0369a1' : pl.type === 'break' ? '#713f12' : '#15803d';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(pl.x, pl.y, pl.w, pl.h, 6);
+      c.fill();
+      c.stroke();
+      if (pl.hasSpring) {
+        c.fillStyle = '#ef4444';
+        c.fillRect(pl.x + pl.w / 2 - 8, pl.y - 7, 16, 7);
+      }
+    }
+
+    // Draw carrots
+    for (const cr of carrots) {
+      if (cr.taken) continue;
+      c.save();
+      c.translate(cr.x, cr.y);
+      c.fillStyle = '#22c55e';
+      c.beginPath();
+      c.arc(-3, -10, 4, 0, Math.PI * 2);
+      c.arc(3, -10, 4, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#f97316';
+      c.strokeStyle = '#c2410c';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(-7, -7);
+      c.lineTo(7, -7);
+      c.lineTo(0, 12);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+    }
+
+    // Draw evil broccoli monsters!
+    for (const m of monsters) {
+      if (m.dead) continue;
+      c.save();
+      c.translate(m.x, m.y);
+      c.fillStyle = '#15803d';
+      c.beginPath();
+      c.arc(-8, -5, 10, 0, Math.PI * 2);
+      c.arc(8, -5, 10, 0, Math.PI * 2);
+      c.arc(0, -10, 11, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#4ade80';
+      c.fillRect(-7, 0, 14, 14);
+      // Angry eyes
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(-5, -2, 3.5, 0, Math.PI * 2);
+      c.arc(5, -2, 3.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#dc2626';
+      c.beginPath();
+      c.arc(-5, -2, 1.8, 0, Math.PI * 2);
+      c.arc(5, -2, 1.8, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    drawPig();
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+
+  const setPointer = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    pointerTargetX = e.clientX - rect.left;
+  };
+  const onDown = (e) => { if (!e.target.closest('button')) setPointer(e); };
+  const onMove = (e) => { if (e.buttons || e.pointerType === 'touch') setPointer(e); };
+  const onUp = () => { pointerTargetX = null; };
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') moveDir = -1;
+    if (e.key === 'ArrowRight' || e.key === 'd') moveDir = 1;
+    if (e.code === 'Space' && phase !== 'playing') startPlay();
+  };
+  const onKeyUp = (e) => {
+    if ((e.key === 'ArrowLeft' || e.key === 'a') && moveDir === -1) moveDir = 0;
+    if ((e.key === 'ArrowRight' || e.key === 'd') && moveDir === 1) moveDir = 0;
+  };
+
+  wrap.addEventListener('pointerdown', onDown);
+  wrap.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  playBtn.addEventListener('click', startPlay);
+
+  ctx.setAppCleanup(() => {
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+  });
+}
+
+
 /* ===== apps.js ===== */
 // All deeply-crafted iPhone app views & interactions
+
+
 
 
 
@@ -1515,6 +3296,16 @@ function renderApp(appId, container, ctx) {
       return renderFlappyPatateApp(container, ctx);
     case 'patatebocal':
       return renderPatateBocalApp(container, ctx);
+    case 'stickgrappin':
+      return renderStickGrappinApp(container, ctx);
+    case 'groinsaut':
+      return renderGroinSautApp(container, ctx);
+    case 'bank':
+      return renderBankApp(container, ctx);
+    case 'kefa':
+      return renderKefaApp(container, ctx);
+    case 'amazoof':
+      return renderAmazoofApp(container, ctx);
     case 'settings':
       return renderSettingsApp(container, ctx);
     default:
@@ -1954,9 +3745,15 @@ function renderPhotosApp(container, ctx) {
     };
 
     container.querySelectorAll('[data-pdigit]').forEach((b) => {
-      b.addEventListener('click', () => handleDigit(b.dataset.pdigit));
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 110);
+        handleDigit(b.dataset.pdigit);
+      });
     });
-    container.querySelector('#pl-del')?.addEventListener('click', () => {
+    container.querySelector('#pl-del')?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       sound.playTap(0.8);
       entered = entered.slice(0, -1);
       refreshDots();
@@ -2158,8 +3955,83 @@ function renderPhotosApp(container, ctx) {
   });
 }
 
-/* ==================== 4. NOTES ==================== */
+/* ==================== 4. NOTES (Locked with passcode 1234 + Clues + Bank Creds) ==================== */
 function renderNotesApp(container, ctx) {
+  if (!ctx.state.notesUnlocked) {
+    let entered = '';
+    container.innerHTML = `
+      <div class="photos-lock-screen">
+        <div class="pl-icon" style="background:rgba(255,214,10,0.16);color:#ffd60a;">📝</div>
+        <h3>Notes est verrouillée</h3>
+        <p id="nl-subtitle">Saisissez le code à 4 chiffres pour ouvrir les notes</p>
+        <div class="pc-dots" id="nl-dots">
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+        </div>
+        <div class="pc-keypad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+            .map((n) => `<button type="button" class="pc-key" data-ndigit="${n}"><strong>${n}</strong></button>`)
+            .join('')}
+          <div class="pc-key-empty"></div>
+          <button type="button" class="pc-key" data-ndigit="0"><strong>0</strong></button>
+          <button type="button" class="pc-key" id="nl-del" style="background:transparent;font-size:20px;">⌫</button>
+        </div>
+      </div>
+    `;
+
+    const dots = container.querySelectorAll('#nl-dots .pc-dot');
+    const dotsWrap = container.querySelector('#nl-dots');
+    const sub = container.querySelector('#nl-subtitle');
+
+    const refreshDots = () => {
+      dots.forEach((d, idx) => d.classList.toggle('filled', idx < entered.length));
+    };
+
+    const handleDigit = (d) => {
+      if (entered.length >= 4) return;
+      sound.playTap(1.1);
+      entered += d;
+      refreshDots();
+      if (entered.length === 4) {
+        if (entered === PASSCODE_NOTES) {
+          sound.playUnlock();
+          ctx.state.notesUnlocked = true;
+          ctx.renderHomeGrid();
+          setTimeout(() => renderNotesApp(container, ctx), 180);
+        } else {
+          sound.playError();
+          dotsWrap.classList.remove('shake');
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add('shake');
+          sub.textContent = 'Code incorrect. Réessayez.';
+          sub.style.color = '#ff6961';
+          setTimeout(() => {
+            entered = '';
+            refreshDots();
+          }, 380);
+        }
+      }
+    };
+
+    container.querySelectorAll('[data-ndigit]').forEach((b) => {
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 110);
+        handleDigit(b.dataset.ndigit);
+      });
+    });
+    container.querySelector('#nl-del')?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.playTap(0.8);
+      entered = entered.slice(0, -1);
+      refreshDots();
+    });
+    return;
+  }
+
   if (ctx.state.activeNoteId) {
     const note = NOTES_DATA.find((n) => n.id === ctx.state.activeNoteId);
     if (note) {
@@ -2187,7 +4059,7 @@ function renderNotesApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#ffd60a;">Notes</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">${NOTES_DATA.length} notes</span>
+      <button class="ios-back-btn" id="notes-relock" style="font-size:12.5px;color:#ffd60a;">🔒 Verrouiller</button>
     </div>
     <h1 class="ios-large-title">Toutes les notes</h1>
     <div class="app-scroll">
@@ -2208,6 +4080,13 @@ function renderNotesApp(container, ctx) {
       ctx.state.activeNoteId = btn.dataset.note;
       renderNotesApp(container, ctx);
     });
+  });
+
+  container.querySelector('#notes-relock')?.addEventListener('click', () => {
+    sound.playLock();
+    ctx.state.notesUnlocked = false;
+    ctx.renderHomeGrid();
+    renderNotesApp(container, ctx);
   });
 }
 
@@ -2324,68 +4203,95 @@ function renderVoiceMemosApp(container, ctx) {
   });
 }
 
-/* ==================== 6. SAFARI ==================== */
+/* ==================== 6. SURFARI (3 Googol Search Tabs + Full Clickable Websites!) ==================== */
 function renderSafariApp(container, ctx) {
-  const activeTabId = ctx.state.safariTabId || SAFARI_TABS[0].id;
-  const tab = SAFARI_TABS.find((t) => t.id === activeTabId) || SAFARI_TABS[0];
-  if (tab.clueId) ctx.discoverClue(tab.clueId);
+  const activeTabId = ctx.state.safariTabId || GOOGOL_TABS[0].id;
+  const tab = GOOGOL_TABS.find((t) => t.id === activeTabId) || GOOGOL_TABS[0];
+  const openPageId = ctx.state.safariOpenPageId;
+  const openRes = openPageId ? tab.results.find((r) => r.id === openPageId) : null;
 
-  let pageHtml = '';
-  if (tab.type === 'ticket') {
-    pageHtml = `
-      <div style="background:linear-gradient(135deg,#2b1055,#1c3b70);border-radius:14px;padding:16px;margin-bottom:12px;">
-        <div style="font-size:11px;letter-spacing:1.2px;color:#7cc4ff;font-weight:700;">E-BILLET CONFIRMÉ • PASS FOSSE</div>
-        <h2 style="margin:6px 0 4px;font-size:21px;">NEON PULSE — Live Tour</h2>
-        <div style="font-size:13px;opacity:0.85;">Samedi 23 mai • 21h00 — Salle Le Hangar</div>
+  if (openRes) {
+    if (openRes.clueId) ctx.discoverClue(openRes.clueId);
+    const accent =
+      openRes.pageTheme === 'news'
+        ? '#f59e0b'
+        : openRes.pageTheme === 'ticket'
+        ? '#8b5cf6'
+        : openRes.pageTheme === 'forum'
+        ? '#38bdf8'
+        : '#10b981';
+
+    container.innerHTML = `
+      <div class="ios-nav">
+        <button class="ios-back-btn" id="surf-back">‹ Googol</button>
+        <span class="ios-nav-title">Surfari</span>
+        <span style="width:52px"></span>
       </div>
-      <div style="font-size:13.5px;line-height:1.7;">
-        <div><strong>Titulaire :</strong> ${esc(OWNER_PROFILE.firstName)} ${esc(OWNER_PROFILE.lastName)}</div>
-        <div><strong>Date de naissance :</strong> 18/05/2004</div>
-        <div><strong>Email :</strong> ${esc(OWNER_PROFILE.email)}</div>
-        <div><strong>Entrée :</strong> Porte B — Placement libre</div>
-        <div><strong>Commande :</strong> #HGR-8942-LM (2 places avec Léo V.)</div>
-      </div>
-    `;
-  } else if (tab.type === 'article') {
-    pageHtml = `
-      <div style="font-size:11px;color:#ff9f0a;font-weight:700;letter-spacing:0.6px;">LE PETIT COURRIER • FAITS DIVERS</div>
-      <h3 style="margin:6px 0 8px;font-size:18px;line-height:1.3;">Riverains inquiets : des livraisons nocturnes suspectes derrière la salle Le Hangar</h3>
-      <div style="font-size:11.5px;color:var(--ios-text-sec);margin-bottom:10px;">Publié il y a 3 jours • Rédaction locale</div>
-      <p style="font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.88);margin:0 0 10px;">
-        Plusieurs riverains de la rue du Quai Nord signalent depuis deux semaines des allées et venues inhabituelles tard dans la nuit près du <strong>Parking Souterrain Est</strong> et de la porte de service du Hangar.
-      </p>
-      <p style="font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.88);margin:0;">
-        « Une berline sombre stationne phares allumés et des hommes en veste noire déchargent des caisses en dehors des soirs de concert », témoigne un voisin. La direction de la salle affirme ne pas être au courant.
-      </p>
-    `;
-  } else {
-    pageHtml = `
-      <div style="font-size:12px;color:var(--ios-text-sec);margin-bottom:10px;">Recherches récentes (23:34)</div>
-      <div style="background:#242428;border-radius:12px;padding:12px;margin-bottom:10px;">
-        <div style="color:#64b5f6;font-size:14.5px;font-weight:600;">Partager sa position d’urgence sur pPhone</div>
-        <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">Support Poire — Maintenez le bouton latéral pour appeler vos contacts d’urgence ou activer Localiser…</div>
-      </div>
-      <div style="background:#242428;border-radius:12px;padding:12px;">
-        <div style="color:#64b5f6;font-size:14.5px;font-weight:600;">Enregistrer un mémo vocal discrètement écran verrouillé</div>
-        <div style="font-size:12.5px;color:var(--ios-text-sec);margin-top:4px;">Astuce pOS — Vous pouvez lancer le Dictaphone avant de verrouiller votre écran…</div>
+      <div class="safari-url-bar">🔒 ${esc(openRes.site.split(' ')[0])}</div>
+      <div class="app-scroll">
+        <div class="safari-page">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:${accent};margin-bottom:6px;">
+            ${esc(openRes.pageBrand)}
+          </div>
+          <h2 style="margin:0 0 6px;font-size:19px;line-height:1.28;">${esc(openRes.pageHeading)}</h2>
+          <div style="font-size:11.5px;color:var(--ios-text-sec);padding-bottom:10px;margin-bottom:12px;border-bottom:0.5px solid var(--ios-sep-dark);">
+            ${esc(openRes.pageMeta)}
+          </div>
+          ${openRes.pageBody
+            .map(
+              (para) =>
+                `<p style="font-size:13.8px;line-height:1.55;color:rgba(255,255,255,0.9);margin:0 0 12px;">${esc(para)}</p>`
+            )
+            .join('')}
+        </div>
       </div>
     `;
+
+    container.querySelector('#surf-back')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.safariOpenPageId = null;
+      renderSafariApp(container, ctx);
+    });
+    return;
   }
 
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Surfari</span>
-      <span style="font-size:12px;color:var(--ios-text-sec);">${SAFARI_TABS.length} onglets</span>
+      <span style="font-size:12px;color:var(--ios-text-sec);">${GOOGOL_TABS.length} onglets</span>
     </div>
     <div class="safari-tabs-bar">
-      ${SAFARI_TABS.map(
+      ${GOOGOL_TABS.map(
         (t, idx) =>
-          `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.title.slice(0, 18))}…</button>`
+          `<button class="safari-tab-pill ${t.id === tab.id ? 'active' : ''}" data-stab="${t.id}">${idx + 1}. ${esc(t.shortTitle)}</button>`
       ).join('')}
     </div>
-    <div class="safari-url-bar">🔒 ${esc(tab.url)}</div>
-    <div class="app-scroll">
-      <div class="safari-page">${pageHtml}</div>
+    <div class="safari-url-bar">🔒 googol.fr/search?q=${encodeURIComponent(tab.query).slice(0, 26)}…</div>
+    <div class="app-scroll" style="padding:8px 12px 16px;">
+      <div class="googol-logo">
+        <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">o</span><span style="color:#ea4335">l</span>
+      </div>
+      <div class="googol-searchbox">
+        <span>🔍</span>
+        <span>${esc(tab.query)}</span>
+      </div>
+      <div style="display:flex;gap:14px;font-size:12px;color:#9aa0a6;padding:0 6px 10px;border-bottom:0.5px solid rgba(255,255,255,0.1);margin-bottom:10px;">
+        <span style="color:#8ab4f8;font-weight:700;">Tous</span>
+        <span>Actualités</span>
+        <span>Images</span>
+        <span>Cartes</span>
+      </div>
+      ${tab.results
+        .map(
+          (r) => `
+        <button class="googol-result" data-open-res="${r.id}">
+          <div class="gr-site">🌐 ${esc(r.site)}</div>
+          <div class="gr-title">${esc(r.title)}</div>
+          <div class="gr-snip">${esc(r.snippet)}</div>
+        </button>
+      `
+        )
+        .join('')}
     </div>
   `;
 
@@ -2393,6 +4299,15 @@ function renderSafariApp(container, ctx) {
     b.addEventListener('click', () => {
       sound.playTap();
       ctx.state.safariTabId = b.dataset.stab;
+      ctx.state.safariOpenPageId = null;
+      renderSafariApp(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-open-res]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap(1.05);
+      ctx.state.safariOpenPageId = b.dataset.openRes;
       renderSafariApp(container, ctx);
     });
   });
@@ -2607,47 +4522,54 @@ function renderClockApp(container, ctx) {
   });
 }
 
-/* ==================== 11. CALCULATOR ==================== */
+/* ==================== 11. CALCULATOR (Modern Indigo/Cyan/Emerald — Original Design) ==================== */
 function renderCalculatorApp(container) {
   let display = '0';
+  let exprText = '';
   let prev = null;
   let op = null;
   let fresh = false;
 
+  const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
   const update = () => {
     const el = container.querySelector('#calc-display');
-    if (el) el.textContent = display;
+    const ex = container.querySelector('#calc-expr');
+    if (el) el.textContent = display.replace('.', ',');
+    if (ex) ex.textContent = exprText;
   };
 
   container.innerHTML = `
     <div class="calc-wrap">
+      <div class="calc-expr" id="calc-expr"></div>
       <div class="calc-display" id="calc-display">0</div>
       <div class="calc-grid">
-        <button class="calc-btn fn" data-c="AC">AC</button>
-        <button class="calc-btn fn" data-c="+/-">+/-</button>
-        <button class="calc-btn fn" data-c="%">%</button>
-        <button class="calc-btn op" data-c="/">÷</button>
-        <button class="calc-btn" data-c="7">7</button>
-        <button class="calc-btn" data-c="8">8</button>
-        <button class="calc-btn" data-c="9">9</button>
-        <button class="calc-btn op" data-c="*">×</button>
-        <button class="calc-btn" data-c="4">4</button>
-        <button class="calc-btn" data-c="5">5</button>
-        <button class="calc-btn" data-c="6">6</button>
-        <button class="calc-btn op" data-c="-">−</button>
-        <button class="calc-btn" data-c="1">1</button>
-        <button class="calc-btn" data-c="2">2</button>
-        <button class="calc-btn" data-c="3">3</button>
-        <button class="calc-btn op" data-c="+">+</button>
-        <button class="calc-btn zero" data-c="0">0</button>
-        <button class="calc-btn" data-c=".">,</button>
-        <button class="calc-btn op" data-c="=">=</button>
+        <button type="button" class="calc-btn fn" data-c="AC">AC</button>
+        <button type="button" class="calc-btn fn" data-c="+/-">±</button>
+        <button type="button" class="calc-btn fn" data-c="%">%</button>
+        <button type="button" class="calc-btn op" data-c="/">÷</button>
+        <button type="button" class="calc-btn" data-c="7">7</button>
+        <button type="button" class="calc-btn" data-c="8">8</button>
+        <button type="button" class="calc-btn" data-c="9">9</button>
+        <button type="button" class="calc-btn op" data-c="*">×</button>
+        <button type="button" class="calc-btn" data-c="4">4</button>
+        <button type="button" class="calc-btn" data-c="5">5</button>
+        <button type="button" class="calc-btn" data-c="6">6</button>
+        <button type="button" class="calc-btn op" data-c="-">−</button>
+        <button type="button" class="calc-btn" data-c="1">1</button>
+        <button type="button" class="calc-btn" data-c="2">2</button>
+        <button type="button" class="calc-btn" data-c="3">3</button>
+        <button type="button" class="calc-btn op" data-c="+">+</button>
+        <button type="button" class="calc-btn zero" data-c="0">0</button>
+        <button type="button" class="calc-btn" data-c=".">,</button>
+        <button type="button" class="calc-btn eq" data-c="=">=</button>
       </div>
     </div>
   `;
 
   container.querySelectorAll('[data-c]').forEach((b) => {
-    b.addEventListener('click', () => {
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       sound.playTap(1.05);
       const val = b.dataset.c;
       if (!isNaN(val) || val === '.') {
@@ -2658,15 +4580,19 @@ function renderCalculatorApp(container) {
           display += val;
         }
       } else if (val === 'AC') {
-        display = '0'; prev = null; op = null; fresh = false;
+        display = '0'; exprText = ''; prev = null; op = null; fresh = false;
       } else if (val === '+/-') {
         display = String(-parseFloat(display));
       } else if (val === '%') {
         display = String(parseFloat(display) / 100);
       } else if (['+', '-', '*', '/'].includes(val)) {
-        prev = parseFloat(display); op = val; fresh = true;
+        prev = parseFloat(display);
+        op = val;
+        exprText = `${display.replace('.', ',')} ${opSymbol[val]}`;
+        fresh = true;
       } else if (val === '=' && op && prev !== null) {
         const cur = parseFloat(display);
+        exprText = `${String(prev).replace('.', ',')} ${opSymbol[op]} ${display.replace('.', ',')} =`;
         let res = cur;
         if (op === '+') res = prev + cur;
         if (op === '-') res = prev - cur;
@@ -4166,14 +6092,62 @@ function renderSettingsApp(container, ctx) {
 
 
 /* ===== main.js ===== */
-// Main iOS OS Kernel, Lock Screen, Emergency Calls, Narrative Events & App Orchestrator
+// Main pOS Kernel: Lock Screen, Progressive Lockout, Safe Notification Center, Draggable Folders & Apps
 
 
 
 
+
+const LAYOUT_KEY = 'trouve_home_layout_v2';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+function getDefaultHomeLayout() {
+  return HOME_APPS.map((a) => ({ type: 'app', id: a.id }));
+}
+
+function loadHomeLayout() {
+  try {
+    const raw = localStorage.getItem(LAYOUT_KEY);
+    if (!raw) return getDefaultHomeLayout();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return getDefaultHomeLayout();
+    // Ensure any newly added apps are present
+    const present = new Set();
+    parsed.forEach((item) => {
+      if (item.type === 'app') present.add(item.id);
+      else if (item.type === 'folder' && Array.isArray(item.apps)) {
+        item.apps.forEach((id) => present.add(id));
+      }
+    });
+    HOME_APPS.forEach((a) => {
+      if (!present.has(a.id)) parsed.push({ type: 'app', id: a.id });
+    });
+    return parsed;
+  } catch (_) {
+    return getDefaultHomeLayout();
+  }
+}
+
+function saveHomeLayout(layout) {
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+  } catch (_) {}
+}
+
+function getAppDef(id) {
+  return HOME_APPS.find((a) => a.id === id) || DOCK_APPS.find((a) => a.id === id);
+}
+
+function createInitialNotifications() {
+  return [
+    { id: 'n-leo', icon: '💬', app: 'Messages', title: 'Léo', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58', targetApp: 'messages', convId: 'leo' },
+    { id: 'n-maman', icon: '📞', app: 'Téléphone', title: 'Maman ❤️', text: '2 appels manqués', time: '00:12', targetApp: 'phone' },
+    { id: 'n-kefa', icon: '✉️', app: 'Kefa', title: 'Nouveau DM de @k_ombre77', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05', targetApp: 'kefa', kefaDm: 'dm-k' },
+    { id: 'n-az', icon: '📦', app: 'Amazoof', title: 'Colis livré', text: 'Votre commande #AZ-90421 (2 articles) a été livrée.', time: 'Hier', targetApp: 'amazoof' },
+  ];
 }
 
 function createInitialState() {
@@ -4181,8 +6155,12 @@ function createInitialState() {
     unlocked: false,
     passcodeOpen: false,
     emergencyOpen: false,
+    notifCenterOpen: false,
+    editMode: false,
+    openFolderId: null,
     activeApp: null,
     photosUnlocked: false,
+    notesUnlocked: false,
     photosAlbum: 'Toutes',
     activePhotoId: null,
     photoSlideDir: null,
@@ -4191,16 +6169,34 @@ function createInitialState() {
     activeConversationId: null,
     typingConvId: null,
     waitingConvId: null,
-    flappyBest: 14,
-    patateBocalBest: 124,
     phoneTab: 'recents',
     dialNumber: '',
-    safariTabId: 'tab-ticket',
+    safariTabId: 'tab-hangar',
+    safariOpenPageId: null,
     mapPlaceId: 'place-parking',
     calDay: 23,
     musicIndex: 0,
     musicPlaying: false,
     torchOn: false,
+    bankLoggedIn: false,
+    bankDraftId: '',
+    bankSelectedTx: null,
+    kefaTab: 'feed',
+    kefaProfileHandle: null,
+    kefaDmId: null,
+    kefaLikes: new Set(),
+    kefaRekefs: new Set(),
+    readKefaDms: new Set(),
+    azTab: 'orders',
+    azCart: [],
+    flappyBest: 14,
+    patateBocalBest: 124,
+    stickLevel: 0,
+    groinBest: 420,
+    failedPasscodeCount: 0,
+    lockoutUntil: 0,
+    homeLayout: loadHomeLayout(),
+    notifications: createInitialNotifications(),
     alarms: [
       { time: '07:15', label: 'Fac / Stage photo', on: true },
       { time: '09:30', label: 'Week-end', on: false },
@@ -4221,7 +6217,8 @@ let phonePasscodeInput = '';
 let activeCallContact = null;
 let callTimeout = null;
 let bannerTimer = null;
-let islandTimer = null;
+let toastTimer = null;
+let lockoutInterval = null;
 let activeAppCleanup = null;
 
 function runAppCleanup() {
@@ -4231,18 +6228,23 @@ function runAppCleanup() {
   }
 }
 
-// DOM Refs
 const $ = (id) => document.getElementById(id);
 
 const els = {
+  iphoneScreen: $('iphone-screen'),
   sbTime: $('sb-time'),
   statusBar: $('status-bar'),
-  dynamicIsland: $('dynamic-island'),
-  diContent: $('di-content'),
+  notifPullHandle: $('notif-pull-handle'),
+  nphCount: $('nph-count'),
+  systemToast: $('system-toast'),
   sbBattery: $('sb-battery'),
   sbBatFill: $('sb-bat-fill'),
   sbBatPct: $('sb-bat-pct'),
   sbBatBolt: $('sb-bat-bolt'),
+  notifCenter: $('notif-center'),
+  ncList: $('nc-list'),
+  ncClearBtn: $('nc-clear-btn'),
+  ncCloseBtn: $('nc-close-btn'),
   introOverlay: $('intro-overlay'),
   introStartBtn: $('intro-start-btn'),
   lockScreen: $('lock-screen'),
@@ -4258,6 +6260,7 @@ const els = {
   torchOverlay: $('torch-overlay'),
   passcodeSheet: $('passcode-sheet'),
   pcTitle: $('pc-title'),
+  pcLockoutBanner: $('pc-lockout-banner'),
   pcDots: $('pc-dots'),
   pcKeypad: $('pc-keypad'),
   pcEmergencyBtn: $('pc-emergency-btn'),
@@ -4266,8 +6269,14 @@ const els = {
   emCloseBtn: $('em-close-btn'),
   emContactsList: $('em-contacts-list'),
   homeScreen: $('home-screen'),
+  homeEditBar: $('home-edit-bar'),
+  homeEditDone: $('home-edit-done'),
   appGrid: $('app-grid'),
   homeDock: $('home-dock'),
+  folderModal: $('folder-modal'),
+  folderModalCard: $('folder-modal-card'),
+  folderNameInput: $('folder-name-input'),
+  folderModalGrid: $('folder-modal-grid'),
   appViewport: $('app-viewport'),
   appContainer: $('app-container'),
   appHomeBtn: $('app-home-btn'),
@@ -4332,28 +6341,27 @@ function initBattery() {
     els.sbBatBolt.classList.toggle('hidden', !snap.charging);
     if (els.cpBatteryInfo) {
       els.cpBatteryInfo.textContent = `${pct}% ${snap.charging ? '(en charge ⚡)' : ''} — ${
-        snap.isReal ? 'Synchronisée avec votre appareil' : 'Niveau par défaut (API Batterie restreinte par ce navigateur)'
+        snap.isReal ? 'Synchronisée avec votre appareil' : 'Niveau par défaut (API Batterie restreinte)'
       }`;
     }
   });
   batteryMonitor.init();
 }
 
-/* ==================== DYNAMIC ISLAND & BANNER ==================== */
-function flashDynamicIsland(html, opts = {}) {
-  clearTimeout(islandTimer);
-  els.diContent.innerHTML = html;
-  els.dynamicIsland.classList.add('expanded');
-  els.dynamicIsland.classList.toggle('error', !!opts.error);
-
-  islandTimer = setTimeout(() => {
-    els.dynamicIsland.classList.remove('expanded', 'error');
-    els.diContent.innerHTML = '';
-  }, opts.duration || 2000);
+/* ==================== SYSTEM TOAST & SWIPEABLE BANNER ==================== */
+function showToast(html, isError = false, duration = 2000) {
+  clearTimeout(toastTimer);
+  els.systemToast.innerHTML = html;
+  els.systemToast.classList.toggle('error', !!isError);
+  els.systemToast.classList.remove('hidden');
+  toastTimer = setTimeout(() => {
+    els.systemToast.classList.add('hidden');
+    els.systemToast.classList.remove('error');
+  }, duration);
 }
 
 let pendingBannerAction = null;
-function showBanner({ icon = '💬', app = 'Messages', title, text, onClick }) {
+function showBanner({ icon = '💬', app = 'Messages', title, text, onClick, targetApp, convId, kefaDm }) {
   clearTimeout(bannerTimer);
   sound.playNotification();
   els.bannerIcon.textContent = icon;
@@ -4361,37 +6369,298 @@ function showBanner({ icon = '💬', app = 'Messages', title, text, onClick }) {
   els.bannerTitle.textContent = title;
   els.bannerText.textContent = text;
   pendingBannerAction = onClick || null;
+  els.iosBanner.style.transform = '';
+  els.iosBanner.style.opacity = '';
   els.iosBanner.classList.remove('hidden');
+
+  // Also log into in-game Notification Center (deduplicating same thread/title)
+  state.notifications = state.notifications.filter(
+    (x) => !(x.title === title && x.app === app)
+  );
+  state.notifications.unshift({
+    id: `n-${Date.now()}-${Math.random()}`,
+    icon,
+    app,
+    title,
+    text,
+    time: 'maint.',
+    targetApp: targetApp || (app.includes('Messages') ? 'messages' : null),
+    convId,
+    kefaDm,
+  });
+  updateNotifHandleCount();
+  if (state.notifCenterOpen) renderNotifCenter();
 
   bannerTimer = setTimeout(() => {
     els.iosBanner.classList.add('hidden');
   }, 5500);
 }
 
-els.iosBanner.addEventListener('click', () => {
-  els.iosBanner.classList.add('hidden');
-  clearTimeout(bannerTimer);
-  if (pendingBannerAction) pendingBannerAction();
-});
+// Swipe UP on banner to dismiss, or tap to open!
+function initBannerGestures() {
+  let startY = null;
+  let dy = 0;
 
-/* ==================== VISAGE ID & LOCK SCREEN ==================== */
+  els.iosBanner.addEventListener('pointerdown', (e) => {
+    startY = e.clientY;
+    dy = 0;
+    els.iosBanner.style.transition = 'none';
+  });
+
+  els.iosBanner.addEventListener('pointermove', (e) => {
+    if (startY === null) return;
+    dy = e.clientY - startY;
+    if (dy < 0) {
+      els.iosBanner.style.transform = `translateY(${dy}px)`;
+      els.iosBanner.style.opacity = String(Math.max(0.1, 1 + dy / 90));
+    }
+  });
+
+  const finish = () => {
+    if (startY === null) return;
+    els.iosBanner.style.transition = '';
+    if (dy < -24) {
+      // Dismissed upward!
+      clearTimeout(bannerTimer);
+      els.iosBanner.style.transform = 'translateY(-110px)';
+      els.iosBanner.style.opacity = '0';
+      setTimeout(() => {
+        els.iosBanner.classList.add('hidden');
+        els.iosBanner.style.transform = '';
+        els.iosBanner.style.opacity = '';
+      }, 190);
+    } else if (Math.abs(dy) < 10) {
+      // Regular tap
+      clearTimeout(bannerTimer);
+      els.iosBanner.classList.add('hidden');
+      if (pendingBannerAction) pendingBannerAction();
+    } else {
+      els.iosBanner.style.transform = '';
+      els.iosBanner.style.opacity = '';
+    }
+    startY = null;
+    dy = 0;
+  };
+
+  els.iosBanner.addEventListener('pointerup', finish);
+  els.iosBanner.addEventListener('pointercancel', finish);
+}
+
+/* ==================== SAFE IN-GAME NOTIFICATION CENTER ==================== */
+function updateNotifHandleCount() {
+  const n = state.notifications.length;
+  els.nphCount.textContent = String(n);
+  els.nphCount.classList.toggle('zero', n === 0);
+}
+
+function openNotifCenter() {
+  if (!state.unlocked && !els.introOverlay.classList.contains('hidden')) return;
+  sound.playTap(1.05);
+  state.notifCenterOpen = true;
+  renderNotifCenter();
+  els.notifCenter.classList.remove('hidden');
+}
+
+function closeNotifCenter() {
+  sound.playTap(0.85);
+  state.notifCenterOpen = false;
+  els.notifCenter.classList.add('hidden');
+}
+
+function renderNotifCenter() {
+  updateNotifHandleCount();
+  if (state.notifications.length === 0) {
+    els.ncList.innerHTML = `<div class="nc-empty">Aucune notification</div>`;
+    return;
+  }
+
+  els.ncList.innerHTML = state.notifications
+    .map(
+      (n) => `
+      <div class="nc-item" data-nc-id="${n.id}">
+        <div class="nc-item-ico">${n.icon}</div>
+        <div class="nc-item-body">
+          <div class="nc-item-top"><span>${n.app}</span><span>${n.time}</span></div>
+          <div class="nc-item-title">${n.title}</div>
+          <div class="nc-item-text">${n.text}</div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  els.ncList.querySelectorAll('.nc-item').forEach((card) => {
+    let sx = null;
+    let sy = null;
+    let dx = 0;
+    let dy = 0;
+
+    card.addEventListener('pointerdown', (e) => {
+      sx = e.clientX;
+      sy = e.clientY;
+      dx = 0;
+      dy = 0;
+      card.style.transition = 'none';
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (sx === null) return;
+      dx = e.clientX - sx;
+      dy = e.clientY - sy;
+      if (dy < -12 && Math.abs(dy) > Math.abs(dx)) {
+        card.style.transform = `translateY(${dy}px)`;
+        card.style.opacity = String(Math.max(0.15, 1 + dy / 90));
+      } else if (dx > 12) {
+        card.style.transform = `translateX(${dx}px)`;
+        card.style.opacity = String(Math.max(0.15, 1 - dx / 180));
+      }
+    });
+    const endCard = () => {
+      if (sx === null) return;
+      card.style.transition = '';
+      const id = card.dataset.ncId;
+      if (dy < -36 || dx > 75) {
+        sound.playTap(0.9);
+        state.notifications = state.notifications.filter((x) => x.id !== id);
+        renderNotifCenter();
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        const notif = state.notifications.find((x) => x.id === id);
+        state.notifications = state.notifications.filter((x) => x.id !== id);
+        closeNotifCenter();
+        if (notif && state.unlocked && notif.targetApp) {
+          if (notif.convId) state.activeConversationId = notif.convId;
+          if (notif.kefaDm) {
+            state.kefaTab = 'dms';
+            state.kefaDmId = notif.kefaDm;
+          }
+          openApp(notif.targetApp);
+        } else if (!state.unlocked) {
+          openPasscodeSheet();
+        }
+      } else {
+        card.style.transform = '';
+        card.style.opacity = '';
+      }
+      sx = null;
+      sy = null;
+    };
+    card.addEventListener('pointerup', endCard);
+    card.addEventListener('pointercancel', endCard);
+  });
+}
+
+function initNotificationCenterGestures() {
+  // 1) Tap OR pull down the safe top pill handle (never conflicts with Samsung's physical top edge!)
+  let handleY = null;
+  els.notifPullHandle.addEventListener('pointerdown', (e) => {
+    handleY = e.clientY;
+  });
+  els.notifPullHandle.addEventListener('pointermove', (e) => {
+    if (handleY !== null && e.clientY - handleY > 24) {
+      handleY = null;
+      openNotifCenter();
+    }
+  });
+  els.notifPullHandle.addEventListener('pointerup', (e) => {
+    if (handleY !== null) {
+      handleY = null;
+      if (state.notifCenterOpen) closeNotifCenter();
+      else openNotifCenter();
+    }
+  });
+
+  // 2) Safe upper-screen swipe-down zone (y between 28px and 150px inside the screen, safely below Samsung Android's edge!)
+  let safeStartY = null;
+  let safeStartX = null;
+  els.iphoneScreen.addEventListener('pointerdown', (e) => {
+    if (state.notifCenterOpen || state.passcodeOpen || state.emergencyOpen || state.editMode) return;
+    if (e.target.closest('button, input, canvas')) return;
+    const rect = els.iphoneScreen.getBoundingClientRect();
+    const relY = e.clientY - rect.top;
+    if (relY >= 24 && relY <= 155) {
+      safeStartY = e.clientY;
+      safeStartX = e.clientX;
+    }
+  });
+  els.iphoneScreen.addEventListener('pointermove', (e) => {
+    if (safeStartY === null) return;
+    const dy = e.clientY - safeStartY;
+    const dx = Math.abs(e.clientX - safeStartX);
+    if (dy > 48 && dy > dx * 1.4) {
+      safeStartY = null;
+      openNotifCenter();
+    }
+  });
+  els.iphoneScreen.addEventListener('pointerup', () => { safeStartY = null; });
+
+  // 3) Swipe UP anywhere on Notification Center to close it
+  let ncY = null;
+  els.notifCenter.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.nc-item, button')) return;
+    ncY = e.clientY;
+  });
+  els.notifCenter.addEventListener('pointermove', (e) => {
+    if (ncY !== null && ncY - e.clientY > 45) {
+      ncY = null;
+      closeNotifCenter();
+    }
+  });
+  els.notifCenter.addEventListener('pointerup', () => { ncY = null; });
+
+  els.ncCloseBtn.addEventListener('click', closeNotifCenter);
+  els.ncClearBtn.addEventListener('click', () => {
+    sound.playTap();
+    state.notifications = [];
+    renderNotifCenter();
+  });
+}
+
+/* ==================== VISAGE ID, LOCK SCREEN & PROGRESSIVE LOCKOUT ==================== */
 function triggerFaceIdAttempt() {
   if (state.unlocked) return;
   els.lockFaceIdStatus.classList.remove('failed');
   els.lockPadlock.textContent = '🔒';
   els.lockFaceIdMsg.textContent = 'Visage ID…';
-  flashDynamicIsland('<span>👤</span><span>Scan Visage ID…</span>', { duration: 1100 });
+  showToast('<span>👤</span><span>Scan Visage ID…</span>', false, 1000);
 
   setTimeout(() => {
     if (state.unlocked) return;
     sound.playError();
     els.lockFaceIdStatus.classList.add('failed');
     els.lockFaceIdMsg.textContent = 'Visage ID incorrect';
-    flashDynamicIsland('<span style="color:#ff453a">✕</span><span style="color:#ff7b74">Visage ID non reconnu</span>', {
-      error: true,
-      duration: 2100,
-    });
+    showToast('<span style="color:#ff453a">✕</span><span style="color:#ff948e">Visage ID non reconnu</span>', true, 2100);
   }, 950);
+}
+
+function updateLockoutUi() {
+  const remainingMs = state.lockoutUntil - Date.now();
+  const keyBtns = els.pcKeypad.querySelectorAll('.pc-key');
+  if (remainingMs > 0) {
+    const secs = Math.ceil(remainingMs / 1000);
+    els.pcKeypad.classList.add('locked');
+    keyBtns.forEach((b) => (b.disabled = true));
+    els.pcLockoutBanner.classList.remove('hidden');
+    els.pcLockoutBanner.textContent = `pPhone bloqué — Réessayez dans ${secs} s`;
+    els.pcTitle.textContent = 'Trop de tentatives';
+    els.pcTitle.style.color = '#ff7b74';
+    return true;
+  }
+  els.pcKeypad.classList.remove('locked');
+  keyBtns.forEach((b) => (b.disabled = false));
+  els.pcLockoutBanner.classList.add('hidden');
+  if (lockoutInterval) {
+    clearInterval(lockoutInterval);
+    lockoutInterval = null;
+    els.pcTitle.textContent = 'Saisir le code';
+    els.pcTitle.style.color = '#fff';
+  }
+  return false;
+}
+
+function startLockout(seconds) {
+  state.lockoutUntil = Date.now() + seconds * 1000;
+  updateLockoutUi();
+  if (lockoutInterval) clearInterval(lockoutInterval);
+  lockoutInterval = setInterval(updateLockoutUi, 250);
 }
 
 function openPasscodeSheet() {
@@ -4400,8 +6669,10 @@ function openPasscodeSheet() {
   state.passcodeOpen = true;
   phonePasscodeInput = '';
   updatePhonePasscodeDots();
-  els.pcTitle.textContent = 'Saisir le code';
-  els.pcTitle.style.color = '#fff';
+  if (!updateLockoutUi()) {
+    els.pcTitle.textContent = 'Saisir le code';
+    els.pcTitle.style.color = '#fff';
+  }
   els.passcodeSheet.classList.remove('hidden');
   updateCancelButtonLabel();
 }
@@ -4423,6 +6694,7 @@ function updateCancelButtonLabel() {
 }
 
 function handlePhonePasscodeDigit(digit) {
+  if (Date.now() < state.lockoutUntil) return;
   if (phonePasscodeInput.length >= 4) return;
   sound.playTap(1.08);
   phonePasscodeInput += digit;
@@ -4431,19 +6703,30 @@ function handlePhonePasscodeDigit(digit) {
 
   if (phonePasscodeInput.length === 4) {
     if (phonePasscodeInput === PASSCODE_PHONE) {
+      state.failedPasscodeCount = 0;
+      state.lockoutUntil = 0;
       unlockPhone();
     } else {
       sound.playError();
+      state.failedPasscodeCount += 1;
       els.pcDots.classList.remove('shake');
       void els.pcDots.offsetWidth;
       els.pcDots.classList.add('shake');
-      els.pcTitle.textContent = 'Code incorrect';
-      els.pcTitle.style.color = '#ff7b74';
+
+      if (state.failedPasscodeCount === 5) {
+        startLockout(15);
+      } else if (state.failedPasscodeCount >= 6) {
+        startLockout(30);
+      } else {
+        els.pcTitle.textContent = `Code incorrect (${state.failedPasscodeCount}/5)`;
+        els.pcTitle.style.color = '#ff7b74';
+      }
+
       setTimeout(() => {
         phonePasscodeInput = '';
         updatePhonePasscodeDots();
         updateCancelButtonLabel();
-      }, 420);
+      }, 360);
     }
   }
 }
@@ -4457,11 +6740,10 @@ function unlockPhone() {
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.add('hidden');
   els.homeScreen.classList.remove('hidden');
-  flashDynamicIsland('<span style="color:#30d158">🔓</span><span>Déverrouillé</span>', { duration: 1500 });
+  showToast('<span style="color:#30d158">🔓</span><span>Déverrouillé</span>', false, 1500);
   renderHomeGrid();
   updateCompanionPanel();
 
-  // Subtle first live notification shortly after unlocking!
   if (!state.clues.has('unlock-ping')) {
     state.clues.add('unlock-ping');
     setTimeout(() => {
@@ -4471,6 +6753,8 @@ function unlockPhone() {
         app: 'Messages',
         title: 'Léo',
         text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…",
+        targetApp: 'messages',
+        convId: 'leo',
         onClick: () => {
           state.activeConversationId = 'leo';
           openApp('messages');
@@ -4488,6 +6772,10 @@ function lockPhone() {
   state.activeApp = null;
   state.passcodeOpen = false;
   state.emergencyOpen = false;
+  state.editMode = false;
+  state.openFolderId = null;
+  els.folderModal.classList.add('hidden');
+  els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
   els.homeScreen.classList.add('hidden');
   els.passcodeSheet.classList.add('hidden');
@@ -4502,7 +6790,7 @@ function initSwipeToUnlock() {
   let dragging = false;
 
   els.lockScreen.addEventListener('pointerdown', (e) => {
-    if (state.passcodeOpen || state.emergencyOpen || state.unlocked) return;
+    if (state.passcodeOpen || state.emergencyOpen || state.unlocked || state.notifCenterOpen) return;
     if (e.target.closest('button')) return;
     startY = e.clientY;
     dragging = true;
@@ -4581,9 +6869,8 @@ function startCall(contact) {
   els.callRetryBtn.classList.add('hidden');
   els.callScreen.classList.remove('hidden');
 
-  flashDynamicIsland(`<span style="color:#30d158">📞</span><span>${contact.name}</span>`, { duration: 2200 });
+  showToast(`<span style="color:#30d158">📞</span><span>${contact.name}</span>`, false, 2000);
 
-  // Log call in recents if unlocked later
   const now = new Date();
   const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   state.callRecents.unshift({
@@ -4611,7 +6898,6 @@ function startCall(contact) {
     return;
   }
 
-  // Realistic ringing: Maman ❤️ rings 3 times and NEVER answers!
   sound.startRingback((ringNum) => {
     els.callStatus.textContent = ringNum === 1 ? 'appel en cours…' : 'sonnerie…';
   });
@@ -4636,26 +6922,35 @@ function endCall() {
   activeCallContact = null;
 }
 
-/* ==================== HOME SCREEN & APPS ==================== */
+/* ==================== HOME SCREEN, DRAG-TO-MOVE & FOLDERS ==================== */
 function getUnreadMessagesCount() {
   return state.conversations.reduce((acc, c) => acc + (c.unread || 0), 0);
 }
 
-function buildAppTile(app) {
+function isAppLocked(appId) {
+  if (appId === 'photos') return !state.photosUnlocked;
+  if (appId === 'notes') return !state.notesUnlocked;
+  return false;
+}
+
+function buildAppTile(app, extraAttrs = '') {
   let badgeHtml = '';
   if (app.id === 'messages') {
     const count = getUnreadMessagesCount();
     if (count > 0) badgeHtml = `<span class="app-badge">${count}</span>`;
   } else if (app.id === 'phone') {
     badgeHtml = `<span class="app-badge">5</span>`;
+  } else if (app.id === 'kefa' && !state.readKefaDms.has('dm-k')) {
+    badgeHtml = `<span class="app-badge">1</span>`;
   }
+
   const lockDot =
-    app.lockedBadge && !state.photosUnlocked
+    app.lockedBadge && isAppLocked(app.id)
       ? `<span class="app-lock-dot" title="Protégée par un code">🔒</span>`
       : '';
 
   return `
-    <button class="app-icon-tile" data-open-app="${app.id}">
+    <button type="button" class="app-icon-tile ${state.editMode ? 'jiggle' : ''}" data-open-app="${app.id}" ${extraAttrs}>
       <div class="app-squircle" style="background:${app.bg}">
         ${app.svg}
         ${badgeHtml}
@@ -4666,17 +6961,278 @@ function buildAppTile(app) {
   `;
 }
 
+function buildFolderTile(folder, idx) {
+  const previewApps = folder.apps.slice(0, 4).map(getAppDef).filter(Boolean);
+  return `
+    <button type="button" class="app-icon-tile ${state.editMode ? 'jiggle' : ''}" data-folder-id="${folder.id}" data-layout-idx="${idx}">
+      <div class="app-squircle folder-squircle">
+        ${previewApps
+          .map((a) => `<div class="folder-mini-ico" style="background:${a.bg}">${a.svg}</div>`)
+          .join('')}
+      </div>
+      <span class="app-label">${folder.name}</span>
+    </button>
+  `;
+}
+
+function guessFolderName(idA, idB) {
+  const games = new Set(['flappypatate', 'patatebocal', 'stickgrappin', 'groinsaut']);
+  const social = new Set(['kefa', 'messages', 'phone', 'amazoof']);
+  if (games.has(idA) && games.has(idB)) return 'Jeux';
+  if (social.has(idA) && social.has(idB)) return 'Réseaux';
+  return 'Dossier';
+}
+
+function enterEditMode() {
+  if (state.editMode) return;
+  state.editMode = true;
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+  els.homeEditBar.classList.remove('hidden');
+  renderHomeGrid();
+}
+
+function exitEditMode() {
+  state.editMode = false;
+  els.homeEditBar.classList.add('hidden');
+  renderHomeGrid();
+}
+
+function openFolderModal(folderId) {
+  const folder = state.homeLayout.find((x) => x.type === 'folder' && x.id === folderId);
+  if (!folder) return;
+  sound.playTap(1.05);
+  state.openFolderId = folderId;
+  els.folderNameInput.value = folder.name;
+  renderFolderContents(folder);
+  els.folderModal.classList.remove('hidden');
+}
+
+function renderFolderContents(folder) {
+  els.folderModalGrid.innerHTML = folder.apps
+    .map((appId) => {
+      const app = getAppDef(appId);
+      if (!app) return '';
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          ${buildAppTile(app)}
+          ${state.editMode ? `<button type="button" class="folder-eject-btn" data-eject-app="${app.id}">Sortir</button>` : ''}
+        </div>
+      `;
+    })
+    .join('');
+
+  els.folderModalGrid.querySelectorAll('[data-open-app]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (state.editMode) return;
+      els.folderModal.classList.add('hidden');
+      state.openFolderId = null;
+      openApp(b.dataset.openApp);
+    });
+  });
+
+  els.folderModalGrid.querySelectorAll('[data-eject-app]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      const ejectId = b.dataset.ejectApp;
+      folder.apps = folder.apps.filter((id) => id !== ejectId);
+      state.homeLayout.push({ type: 'app', id: ejectId });
+      if (folder.apps.length <= 1) {
+        const fIdx = state.homeLayout.findIndex((x) => x.id === folder.id);
+        if (fIdx >= 0) {
+          if (folder.apps.length === 1) {
+            state.homeLayout[fIdx] = { type: 'app', id: folder.apps[0] };
+          } else {
+            state.homeLayout.splice(fIdx, 1);
+          }
+        }
+        els.folderModal.classList.add('hidden');
+        state.openFolderId = null;
+      } else {
+        renderFolderContents(folder);
+      }
+      saveHomeLayout(state.homeLayout);
+      renderHomeGrid();
+    });
+  });
+}
+
 function renderHomeGrid() {
-  els.appGrid.innerHTML = HOME_APPS.map(buildAppTile).join('');
-  els.homeDock.innerHTML = DOCK_APPS.map(buildAppTile).join('');
-  document.querySelectorAll('[data-open-app]').forEach((btn) => {
+  els.appGrid.innerHTML = state.homeLayout
+    .map((item, idx) => {
+      if (item.type === 'folder') return buildFolderTile(item, idx);
+      const app = getAppDef(item.id);
+      if (!app) return '';
+      return buildAppTile(app, `data-layout-idx="${idx}"`);
+    })
+    .join('');
+
+  els.homeDock.innerHTML = DOCK_APPS.map((a) => buildAppTile(a)).join('');
+
+  // Dock & Widgets simple clicks
+  els.homeDock.querySelectorAll('[data-open-app]').forEach((btn) => {
     btn.addEventListener('click', () => openApp(btn.dataset.openApp));
+  });
+  document.querySelectorAll('.ios-widget[data-open-app]').forEach((w) => {
+    w.onclick = () => openApp(w.dataset.openApp);
+  });
+
+  // Grid Tiles: tap to open, LONG-PRESS to move or merge into a folder!
+  els.appGrid.querySelectorAll('[data-layout-idx]').forEach((tile) => {
+    const idx = parseInt(tile.dataset.layoutIdx, 10);
+    let holdTimer = null;
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let ghost = null;
+    let hoverIdx = null;
+    let hoverMode = null; // 'merge' | 'reorder'
+
+    const startDrag = (clientX, clientY) => {
+      dragging = true;
+      moved = true;
+      if (!state.editMode) {
+        state.editMode = true;
+        els.homeEditBar.classList.remove('hidden');
+        els.appGrid.querySelectorAll('.app-icon-tile').forEach((t) => t.classList.add('jiggle'));
+      }
+      tile.classList.add('dragging');
+      ghost = tile.cloneNode(true);
+      ghost.classList.add('drag-ghost');
+      ghost.classList.remove('dragging', 'jiggle');
+      ghost.style.left = `${clientX}px`;
+      ghost.style.top = `${clientY}px`;
+      document.body.appendChild(ghost);
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+    };
+
+    const cleanupDrag = () => {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      tile.classList.remove('dragging');
+      els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
+      if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+    };
+
+    tile.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+      dragging = false;
+      hoverIdx = null;
+      hoverMode = null;
+
+      const delay = state.editMode ? 120 : 420;
+      holdTimer = setTimeout(() => startDrag(startX, startY), delay);
+    });
+
+    const onMove = (e) => {
+      if (holdTimer && !dragging) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        return;
+      }
+      if (!dragging || !ghost) return;
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      // Hit-test grid tiles
+      els.appGrid.querySelectorAll('.merge-target').forEach((el) => el.classList.remove('merge-target'));
+      hoverIdx = null;
+      hoverMode = null;
+
+      const draggedItem = state.homeLayout[idx];
+      const tiles = Array.from(els.appGrid.querySelectorAll('[data-layout-idx]'));
+      for (const other of tiles) {
+        const oIdx = parseInt(other.dataset.layoutIdx, 10);
+        if (oIdx === idx) continue;
+        const rect = other.getBoundingClientRect();
+        if (
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom
+        ) {
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const distCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
+          hoverIdx = oIdx;
+          if (draggedItem.type === 'app' && distCenter < rect.width * 0.34) {
+            hoverMode = 'merge';
+            other.classList.add('merge-target');
+          } else {
+            hoverMode = 'reorder';
+          }
+          break;
+        }
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+
+      const wasDragging = dragging;
+      cleanupDrag();
+
+      if (wasDragging) {
+        if (hoverIdx !== null && hoverIdx !== idx) {
+          const src = state.homeLayout[idx];
+          const dst = state.homeLayout[hoverIdx];
+          if (hoverMode === 'merge' && src && src.type === 'app' && dst) {
+            sound.playScore();
+            if (dst.type === 'folder') {
+              if (!dst.apps.includes(src.id)) dst.apps.push(src.id);
+              state.homeLayout.splice(idx, 1);
+            } else if (dst.type === 'app') {
+              const newFolder = {
+                type: 'folder',
+                id: `folder-${Date.now()}`,
+                name: guessFolderName(dst.id, src.id),
+                apps: [dst.id, src.id],
+              };
+              state.homeLayout[hoverIdx] = newFolder;
+              state.homeLayout.splice(idx, 1);
+            }
+          } else {
+            // Reorder!
+            sound.playTap();
+            const [item] = state.homeLayout.splice(idx, 1);
+            state.homeLayout.splice(hoverIdx, 0, item);
+          }
+          saveHomeLayout(state.homeLayout);
+          renderHomeGrid();
+        }
+        return;
+      }
+
+      if (!moved) {
+        if (tile.dataset.folderId) {
+          openFolderModal(tile.dataset.folderId);
+        } else if (tile.dataset.openApp && !state.editMode) {
+          openApp(tile.dataset.openApp);
+        }
+      }
+    };
+
+    tile.addEventListener('pointerdown', () => {
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
   });
 }
 
 function openApp(appId) {
   sound.playTap(1.05);
   runAppCleanup();
+  if (state.editMode) exitEditMode();
   state.activeApp = appId;
   els.appViewport.classList.remove('hidden');
   renderApp(appId, els.appContainer, appContext);
@@ -4701,12 +7257,13 @@ function discoverClue(clueId) {
 
 function checkClimaxTrigger() {
   if (state.climaxTriggered) return;
-  // Trigger dramatic twist once the player discovers major dark clues (Voice Memo OR both eerie Photos OR Urgent Note + 1 eerie clue)
   const majorClues = [
     'clue-voice-memo',
     'clue-photo-parking',
     'clue-photo-corridor',
     'clue-urgent-note',
+    'clue-kefa-dm-k',
+    'clue-amazoof-gps',
   ];
   const foundMajor = majorClues.filter((id) => state.clues.has(id)).length;
   if (foundMajor >= 2 || state.clues.has('clue-voice-memo')) {
@@ -4733,6 +7290,8 @@ function checkClimaxTrigger() {
         app: 'Messages • Inconnu',
         title: '07 80 04 19 72',
         text: "Tu n'es pas Lucas. Pose ce téléphone où tu l'as trouvé. Tout de suite.",
+        targetApp: 'messages',
+        convId: 'k',
         onClick: () => {
           state.activeConversationId = 'k';
           openApp('messages');
@@ -4757,14 +7316,9 @@ function selectDialogueChoice(convId, choiceId) {
   conv.timeLabel = 'maint.';
   conv.choiceStage = null;
 
-  if (choice.choiceTag) {
-    state.choicesMade.push(choice.choiceTag);
-  }
-  if (choice.clueId) {
-    discoverClue(choice.clueId);
-  }
+  if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
+  if (choice.clueId) discoverClue(choice.clueId);
 
-  // Realistic human delay: wait as if the recipient pulls their phone out of their pocket before reading & typing!
   state.waitingConvId = convId;
   state.typingConvId = null;
   updateCompanionPanel();
@@ -4782,22 +7336,16 @@ function selectDialogueChoice(convId, choiceId) {
   };
 
   let cursor = readDelay;
-
-  // Step 1: Recipient pulls out phone & reads message -> receipt turns to "Lu"
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
     state.waitingConvId = null;
-    if (replies.length > 0) {
-      state.typingConvId = convId;
-    }
+    if (replies.length > 0) state.typingConvId = convId;
     refreshMessagesIfOpen();
   }, readDelay);
 
-  // Step 2: Sequential realistic typing & replies
   replies.forEach((rep, idx) => {
     if (idx > 0) {
-      const pause = rep.pauseMs ?? 900;
-      cursor += pause;
+      cursor += rep.pauseMs ?? 900;
       const startTypingAt = cursor;
       setTimeout(() => {
         state.typingConvId = convId;
@@ -4805,8 +7353,7 @@ function selectDialogueChoice(convId, choiceId) {
       }, startTypingAt);
     }
 
-    const typingMs = rep.typingMs ?? 2000;
-    cursor += typingMs;
+    cursor += rep.typingMs ?? 2000;
     const arriveAt = cursor;
 
     setTimeout(() => {
@@ -4821,8 +7368,7 @@ function selectDialogueChoice(convId, choiceId) {
       state.typingConvId = null;
       sound.playNotification();
 
-      const isLast = idx === replies.length - 1;
-      if (isLast) {
+      if (idx === replies.length - 1) {
         if (choice.nextStage === 'demo_end') {
           setTimeout(() => showDemoEnding(choice.choiceTag), 1600);
         } else {
@@ -4840,6 +7386,8 @@ function selectDialogueChoice(convId, choiceId) {
           app: 'Messages',
           title: conv.name,
           text: rep.text,
+          targetApp: 'messages',
+          convId,
           onClick: () => {
             state.activeConversationId = convId;
             openApp('messages');
@@ -4874,7 +7422,7 @@ function updateCompanionPanel() {
   if (found.length === 0) {
     els.cpCluesList.innerHTML = `<li class="cp-empty">${
       state.unlocked
-        ? 'Fouillez les applications (Messages, Notes, Photos, Dictaphone, Surfari…) pour trouver des indices.'
+        ? 'Fouillez les applications (Messages, Notes, Photos, NéoBanque, Kefa, Amazoof, Surfari…) pour trouver des indices.'
         : 'Observez le fond d’écran pour deviner le code à 4 chiffres et déverrouiller le téléphone.'
     }</li>`;
   } else {
@@ -4898,16 +7446,22 @@ function resetGame() {
   sound.stopMusic();
   sound.stopMemoAudio();
   runAppCleanup();
+  try { localStorage.removeItem(LAYOUT_KEY); } catch (_) {}
+  if (lockoutInterval) { clearInterval(lockoutInterval); lockoutInterval = null; }
   state = createInitialState();
   phonePasscodeInput = '';
   els.endingOverlay.classList.add('hidden');
   els.callScreen.classList.add('hidden');
+  els.notifCenter.classList.add('hidden');
+  els.folderModal.classList.add('hidden');
+  els.homeEditBar.classList.add('hidden');
   els.appViewport.classList.add('hidden');
   els.homeScreen.classList.add('hidden');
   els.passcodeSheet.classList.add('hidden');
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.remove('hidden');
   els.introOverlay.classList.remove('hidden');
+  updateNotifHandleCount();
   updateCompanionPanel();
 }
 
@@ -4923,6 +7477,7 @@ const appContext = {
   lockPhone,
   resetGame,
   toggleSound,
+  showToast,
   setAppCleanup(fn) {
     runAppCleanup();
     activeAppCleanup = fn;
@@ -4939,11 +7494,18 @@ els.introStartBtn.addEventListener('click', () => {
   setTimeout(triggerFaceIdAttempt, 320);
 });
 
+// Full-hitbox instant pointerdown on every passcode button!
 els.pcKeypad.querySelectorAll('[data-digit]').forEach((btn) => {
-  btn.addEventListener('click', () => handlePhonePasscodeDigit(btn.dataset.digit));
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 110);
+    handlePhonePasscodeDigit(btn.dataset.digit);
+  });
 });
 
-els.pcCancelBtn.addEventListener('click', () => {
+els.pcCancelBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
   if (phonePasscodeInput.length > 0) {
     sound.playTap(0.8);
     phonePasscodeInput = phonePasscodeInput.slice(0, -1);
@@ -4980,7 +7542,29 @@ els.lockTorchBtn.addEventListener('click', () => {
 
 els.lockCamBtn.addEventListener('click', () => {
   sound.playShutter();
-  flashDynamicIsland('<span>📷</span><span>Appareil photo verrouillé</span>', { duration: 1400 });
+  showToast('<span>📷</span><span>Appareil photo verrouillé</span>', false, 1400);
+});
+
+els.homeEditDone.addEventListener('click', () => {
+  sound.playTap();
+  exitEditMode();
+});
+
+els.folderModal.addEventListener('click', (e) => {
+  if (e.target === els.folderModal) {
+    sound.playTap(0.9);
+    els.folderModal.classList.add('hidden');
+    state.openFolderId = null;
+  }
+});
+
+els.folderNameInput.addEventListener('input', () => {
+  const folder = state.homeLayout.find((x) => x.type === 'folder' && x.id === state.openFolderId);
+  if (folder) {
+    folder.name = els.folderNameInput.value.trim() || 'Dossier';
+    saveHomeLayout(state.homeLayout);
+    renderHomeGrid();
+  }
 });
 
 els.appHomeBtn.addEventListener('click', closeActiveApp);
@@ -5001,7 +7585,6 @@ els.endingContinueBtn.addEventListener('click', () => {
 });
 els.endingResetBtn.addEventListener('click', resetGame);
 
-// Physical keyboard support for fast passcode typing on desktop
 window.addEventListener('keydown', (e) => {
   if (state.passcodeOpen && !state.unlocked && !state.emergencyOpen) {
     if (/^[0-9]$/.test(e.key)) handlePhonePasscodeDigit(e.key);
@@ -5048,6 +7631,9 @@ updateClock();
 setInterval(updateClock, 15000);
 initBattery();
 initSwipeToUnlock();
+initBannerGestures();
+initNotificationCenterGestures();
+updateNotifHandleCount();
 renderHomeGrid();
 updateCompanionPanel();
 
