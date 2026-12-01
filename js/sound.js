@@ -664,6 +664,104 @@ class SoundEngine {
       osc.stop(t + 0.19);
     });
   }
+
+  // Atmospheric, slightly tense shimmer when a Life-is-Strange style Major Choice appears
+  playMajorChoiceAppear() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.18 * (this.volume || 0.8), now + 0.22);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    master.connect(ctx.destination);
+
+    // Subtle tense low sub-pulse
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(73.42, now); // D2
+    sub.frequency.exponentialRampToValueAtTime(65.41, now + 1.8);
+    subGain.gain.setValueAtTime(0.42, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+    sub.connect(subGain);
+    subGain.connect(master);
+    sub.start(now);
+    sub.stop(now + 2.0);
+
+    // Ethereal slightly detuned minor-9th shimmer (D4, F4, A4, E5)
+    const freqs = [293.66, 349.23, 440.0, 659.25];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(f + (idx - 1.5) * 0.9, now + idx * 0.06);
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(420, now);
+      lpf.frequency.exponentialRampToValueAtTime(1900, now + 0.65);
+      lpf.frequency.exponentialRampToValueAtTime(520, now + 2.1);
+      g.gain.setValueAtTime(0.0001, now + idx * 0.06);
+      g.gain.linearRampToValueAtTime(0.16, now + idx * 0.06 + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.15);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(master);
+      osc.start(now + idx * 0.06);
+      osc.stop(now + 2.2);
+    });
+  }
+
+  // Resonant haunting swell when a choice triggers a "This action will have consequences" banner
+  playConsequenceSwell() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.8;
+
+    // 1) Reverse-like soft air swell into a dramatic bell chord
+    const bufLen = Math.floor(ctx.sampleRate * 0.55);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(i / bufLen, 2.2) * 0.35;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(480, now);
+    bp.frequency.exponentialRampToValueAtTime(1650, now + 0.52);
+    bp.Q.value = 2.6;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.14 * vol, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
+
+    // 2) Haunting resonant acoustic/glass chord (A3 + E4 + C5 + B4)
+    const tones = [220, 329.63, 523.25, 493.88];
+    tones.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + 0.16 + i * 0.085;
+      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((i === 0 ? 0.12 : 0.075) * vol, t + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 2.35);
+    });
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate([22, 65, 34]); } catch (_) {}
+    }
+  }
 }
 
 export const sound = new SoundEngine();

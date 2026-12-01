@@ -4227,3 +4227,146 @@ html, body {
   background: rgba(56, 189, 248, 0.32);
   border-color: rgba(125, 211, 252, 0.7);
 }
+
+/* ==================== LIFE IS STRANGE / TELLTALE SOAP-BUBBLE MAJOR CHOICES ==================== */
+.choice-btn.choice-major,
+.call-choice-btn.choice-major {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.58) !important;
+  background:
+    linear-gradient(125deg,
+      rgba(125, 211, 252, 0.32) 0%,
+      rgba(192, 132, 252, 0.34) 26%,
+      rgba(244, 114, 182, 0.32) 52%,
+      rgba(103, 232, 249, 0.32) 76%,
+      rgba(253, 224, 71, 0.24) 100%) !important;
+  background-size: 260% 260% !important;
+  box-shadow:
+    0 0 18px rgba(192, 132, 252, 0.42),
+    0 0 6px rgba(103, 232, 249, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.62),
+    inset 0 -1px 6px rgba(244, 114, 182, 0.28) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(15, 23, 42, 0.55);
+  animation: soapBubbleFlow 4.2s ease-in-out infinite, soapBubblePulse 2.4s ease-in-out infinite;
+}
+.choice-btn.choice-major::before,
+.call-choice-btn.choice-major::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(110deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.48) 48%,
+    rgba(165, 243, 252, 0.35) 54%,
+    transparent 66%);
+  transform: translateX(-65%) rotate(8deg);
+  animation: soapBubbleSheen 3.1s ease-in-out infinite;
+  pointer-events: none;
+}
+.choice-major-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  background: linear-gradient(90deg, #bae6fd, #f5d0fe, #fbcfe8, #a5f3fc);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: soapBubbleFlow 3.5s linear infinite;
+}
+@keyframes soapBubbleFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes soapBubblePulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(192, 132, 252, 0.36), 0 0 6px rgba(103, 232, 249, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.6); }
+  50% { box-shadow: 0 0 24px rgba(244, 114, 182, 0.56), 0 0 14px rgba(125, 211, 252, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.78); }
+}
+@keyframes soapBubbleSheen {
+  0% { transform: translateX(-85%) rotate(8deg); }
+  55%, 100% { transform: translateX(95%) rotate(8deg); }
+}
+
+/* Consequence Notification ("Cette action aura des conséquences...") */
+.consequence-banner {
+  position: absolute;
+  top: 86px;
+  left: 14px;
+  right: 14px;
+  z-index: 165;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(16, 20, 38, 0.92), rgba(34, 24, 54, 0.9)) !important;
+  border: 1.5px solid rgba(244, 200, 255, 0.52) !important;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.6),
+    0 0 22px rgba(192, 132, 252, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+  pointer-events: none;
+  animation: conseqIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.consequence-banner.is-closing {
+  animation: conseqOut 0.34s ease forwards;
+}
+@keyframes conseqIn {
+  from { opacity: 0; transform: translateY(-20px) scale(0.94); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes conseqOut {
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-14px) scale(0.96); filter: blur(5px); }
+}
+.conseq-crest {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.55), rgba(192, 132, 252, 0.65), rgba(244, 114, 182, 0.6));
+  background-size: 220% 220%;
+  animation: soapBubbleFlow 3.2s ease infinite;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.5);
+}
+.conseq-copy { flex: 1; min-width: 0; }
+.conseq-eyebrow {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: #e9d5ff;
+  margin-bottom: 2px;
+}
+.conseq-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+
+/* Old conversation date divider pill inside Messages */
+.chat-date-divider {
+  text-align: center;
+  margin: 14px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.58);
+  text-transform: uppercase;
+}
+.iphone-screen.light-mode .chat-date-divider {
+  color: rgba(15, 23, 42, 0.52);
+}

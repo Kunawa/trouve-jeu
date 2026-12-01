@@ -137,6 +137,8 @@ function createInitialState() {
     callRecents: clone(INITIAL_CALL_RECENTS),
     openedVoicemails: new Set(),
     clues: new Set(),
+    storyFlags: new Set(),
+    playedMajorStages: new Set(),
     choicesMade: [],
     climaxTriggered: false,
     endingShown: false,
@@ -149,6 +151,7 @@ let activeCallContact = null;
 let callTimeout = null;
 let bannerTimer = null;
 let toastTimer = null;
+let conseqTimer = null;
 let lockoutInterval = null;
 let activeAppCleanup = null;
 let hwTorchStream = null;
@@ -249,6 +252,8 @@ const els = {
   ccVolFill: $('cc-vol-fill'),
   introOverlay: $('intro-overlay'),
   introStartBtn: $('intro-start-btn'),
+  consequenceBanner: $('consequence-banner'),
+  conseqText: $('conseq-text'),
   lockScreen: $('lock-screen'),
   lockDate: $('lock-date'),
   lockClock: $('lock-clock'),
@@ -540,6 +545,19 @@ function showToast(html, isError = false, duration = 2000) {
   els.systemToast.classList.remove('hidden');
   toastTimer = setTimeout(() => {
     hideAnimated(els.systemToast, 200, () => els.systemToast.classList.remove('error'));
+  }, duration);
+}
+
+// Life is Strange / Telltale Consequence Notification ("Cette action aura des conséquences...")
+function showConsequenceBanner(text = 'Cette action aura des conséquences…', duration = 4300) {
+  if (!els.consequenceBanner) return;
+  clearTimeout(conseqTimer);
+  sound.playConsequenceSwell();
+  els.conseqText.textContent = text || 'Cette action aura des conséquences…';
+  els.consequenceBanner.classList.remove('is-closing');
+  els.consequenceBanner.classList.remove('hidden');
+  conseqTimer = setTimeout(() => {
+    hideAnimated(els.consequenceBanner, 340);
   }, duration);
 }
 
@@ -1402,7 +1420,12 @@ function runInteractiveCall(contact, scenario, token) {
 
   const showChoices = (node) => {
     if (token !== activeCallToken) return;
-    const choices = Array.isArray(node.choix) ? node.choix : [];
+    const rawChoices = Array.isArray(node.choix) ? node.choix : [];
+    const choices = rawChoices.filter((ch) => {
+      if (ch.siSouvenir && !state.storyFlags.has(ch.siSouvenir)) return false;
+      if (ch.siPasSouvenir && state.storyFlags.has(ch.siPasSouvenir)) return false;
+      return true;
+    });
     if (!choices.length) {
       if (node.suivant && node.suivant !== 'raccrocher') {
         callNodeTimeout = setTimeout(() => playNode(node.suivant), 550);
@@ -1412,8 +1435,11 @@ function runInteractiveCall(contact, scenario, token) {
       return;
     }
 
+    const hasMajor = Boolean(node.choixMajeur || choices.some((ch) => ch.majeur));
+    if (hasMajor) sound.playMajorChoiceAppear();
+
     els.callWave.classList.remove('speaking');
-    els.callSpeechSpeaker.textContent = `${speakerLabel} ATTEND TA RÉPONSE…`;
+    els.callSpeechSpeaker.textContent = hasMajor ? 'CHOIX IMPORTANT — RÉPONDS VITE' : `${speakerLabel} ATTEND TA RÉPONSE…`;
 
     const totalSec = Number(node.tempsReponse) > 0 ? Number(node.tempsReponse) : 5;
     const totalMs = totalSec * 1000;
@@ -1421,10 +1447,10 @@ function runInteractiveCall(contact, scenario, token) {
     let lastWholeSec = Math.ceil(totalSec);
 
     els.callChoicesList.innerHTML = choices
-      .map(
-        (ch, i) =>
-          `<button type="button" class="call-choice-btn" data-call-choice="${i}">${ch.texte || ch.text || '...'}</button>`
-      )
+      .map((ch, i) => {
+        const isMaj = Boolean(node.choixMajeur || ch.majeur);
+        return `<button type="button" class="call-choice-btn ${isMaj ? 'choice-major' : ''}" data-call-choice="${i}">${ch.texte || ch.text || '...'}</button>`;
+      })
       .join('');
 
     els.callTimerSec.textContent = `${totalSec.toFixed(1)} s`;
@@ -1459,7 +1485,14 @@ function runInteractiveCall(contact, scenario, token) {
 
       sound.playTap(1.1);
       if (choice.indice) discoverClue(choice.indice);
-      if (choice.tagChoix) recordChoice(choice.tagChoix);
+      if (choice.souvenir) state.storyFlags.add(choice.souvenir);
+      if (choice.tagChoix || choice.souvenir) {
+        state.choicesMade.push(choice.tagChoix || choice.souvenir);
+        updateCompanionPanel();
+      }
+      if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
+        showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
+      }
 
       els.callSpeechCard.classList.add('player-turn');
       els.callSpeechSpeaker.textContent = 'TOI';
@@ -2534,8 +2567,12 @@ function selectDialogueChoice(convId, choiceId) {
   conv.timeLabel = 'maint.';
   conv.choiceStage = null;
 
+  if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
   if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
   if (choice.clueId) discoverClue(choice.clueId);
+  if (choice.consequenceNotif || choice.major) {
+    showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
+  }
 
   state.waitingConvId = convId;
   state.typingConvId = null;

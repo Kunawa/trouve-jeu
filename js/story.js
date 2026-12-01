@@ -201,6 +201,9 @@ export const DIALOGUE_CHOICES = {
     {
       id: 'leo_honest',
       text: "Salut Léo… Je ne suis pas Lucas. J'ai trouvé son téléphone par terre près du Hangar.",
+      major: true,
+      memoryFlag: 'leo_honnete',
+      consequenceNotif: "Léo s'en souviendra — Cette action aura des conséquences…",
       readDelay: 2800,
       replies: [
         { typingMs: 2100, text: "Quoi ?! Attends c'est une blague ?? Où exactement tu l'as trouvé ?" },
@@ -213,6 +216,9 @@ export const DIALOGUE_CHOICES = {
     {
       id: 'leo_direct',
       text: "J'ai ramassé ce téléphone devant la salle. C'est qui l'homme avec qui tu l'as vu partir ?",
+      major: true,
+      memoryFlag: 'leo_mefiant',
+      consequenceNotif: "Léo se méfie de vous — Cette action aura des conséquences…",
       readDelay: 2600,
       replies: [
         { typingMs: 1900, text: "T'es qui toi ?! Rends-lui son tel tout de suite !" },
@@ -1033,6 +1039,11 @@ export const CLUE_CATALOG = {
         DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
           id: ch.id || `${stagePrefix}${stageName}_${ci}`,
           text: ch.texte || ch.text || '...',
+          major: Boolean(ch.majeur || ch.major),
+          consequenceNotif: ch.notificationConsequence || ch.consequenceNotif || '',
+          memoryFlag: ch.souvenir || ch.memoryFlag || '',
+          requiresFlag: ch.siSouvenir || ch.requiresFlag || '',
+          forbidsFlag: ch.siPasSouvenir || ch.forbidsFlag || '',
           readDelay: Number(ch.delaiLecture) > 0 ? Number(ch.delaiLecture) : 2400,
           replies: (ch.reponses || ch.replies || []).map((r) => ({
             pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
@@ -1041,7 +1052,7 @@ export const CLUE_CATALOG = {
           })),
           nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
           clueId: ch.indice || null,
-          choiceTag: ch.tagChoix || null,
+          choiceTag: ch.tagChoix || ch.souvenir || null,
         }));
       });
     }
@@ -1057,7 +1068,7 @@ export const CLUE_CATALOG = {
       isSms: Boolean(sc.estSms),
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
-        from: m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
+        from: m.qui === 'date' || m.from === 'date' ? 'date' : m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
         text: m.texte || m.text || '',
         time: m.heure || m.time || '',
       })),

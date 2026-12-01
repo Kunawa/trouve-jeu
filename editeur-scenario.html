@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Éditeur de Scénario — Trouvé</title>
+  <title>Studio Scénario — Trouvé (Style Life is Strange / Telltale)</title>
   <style>
     :root {
-      --bg: #0b0e18;
-      --panel: rgba(24, 29, 46, 0.85);
-      --card: rgba(34, 41, 64, 0.72);
+      --bg: #080b14;
+      --panel: rgba(20, 25, 42, 0.88);
+      --card: rgba(30, 38, 62, 0.72);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent2: #6366f1;
+      --accent2: #818cf8;
       --green: #22c55e;
       --danger: #ef4444;
       --amber: #f59e0b;
@@ -23,8 +23,8 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 34%),
+        radial-gradient(circle at 86% 84%, rgba(192, 132, 252, 0.15), transparent 38%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -32,37 +32,40 @@
       flex-direction: column;
     }
 
-    /* Header */
+    /* Top bar */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 24px;
-      background: rgba(12, 16, 28, 0.88);
-      backdrop-filter: blur(20px);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 22px;
+      background: rgba(10, 14, 24, 0.9);
+      backdrop-filter: blur(22px);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      position: sticky; top: 0; z-index: 60;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
       width: 38px; height: 38px; border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: linear-gradient(135deg, #38bdf8, #c084fc, #f472b6);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 6px 20px rgba(192, 132, 252, 0.35);
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
     .brand small { color: var(--muted); font-size: 12px; }
-    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .dirty-pill {
+      font-size: 11.5px; font-weight: 700; color: #fde68a;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 5px 11px; border-radius: 99px; display: none;
+    }
+    .dirty-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
 
     .btn {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.08); color: #fff;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, filter 0.15s ease;
     }
     .btn:hover { background: rgba(255, 255, 255, 0.14); }
     .btn:active { transform: scale(0.97); }
@@ -71,215 +74,339 @@
     .btn-green:hover { filter: brightness(1.08); background: linear-gradient(135deg, #22c55e, #16a34a); }
     .btn-blue { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; }
     .btn-blue:hover { filter: brightness(1.08); background: linear-gradient(135deg, #0ea5e9, #6366f1); }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
-    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-irid {
+      background: linear-gradient(120deg, rgba(125,211,252,0.34), rgba(192,132,252,0.36), rgba(244,114,182,0.34));
+      border-color: rgba(244, 200, 255, 0.55);
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
 
-    /* Layout */
-    .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      min-height: 0;
-    }
+    /* Workspace */
+    .workspace { flex: 1; display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
     .sidebar {
-      background: rgba(15, 19, 32, 0.72);
+      background: rgba(13, 17, 30, 0.78);
       border-right: 1px solid var(--border);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
     }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
+    .tabs { display: flex; flex-direction: column; gap: 5px; }
     .tab-btn {
       display: flex; align-items: center; gap: 10px;
-      padding: 10px 13px; border-radius: 12px; border: 1px solid transparent;
+      padding: 10px 12px; border-radius: 11px; border: 1px solid transparent;
       background: transparent; color: var(--muted);
-      font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left;
-      transition: background 0.15s ease, color 0.15s ease;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
     }
     .tab-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
     .tab-btn.active {
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(56, 189, 248, 0.15);
       border-color: rgba(56, 189, 248, 0.35);
       color: #fff;
     }
+    .tab-count {
+      margin-left: auto; font-size: 11px; padding: 2px 7px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1); color: #e2e8f0;
+    }
+
     .side-section-title {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.7px;
       text-transform: uppercase; color: var(--muted);
       display: flex; align-items: center; justify-content: space-between;
-      margin-top: 6px;
+      margin-top: 4px;
     }
-    .item-list {
-      display: flex; flex-direction: column; gap: 6px;
-      overflow-y: auto; flex: 1;
-    }
+    .item-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; }
     .side-item {
       display: flex; align-items: center; gap: 10px;
-      padding: 10px 11px; border-radius: 12px;
+      padding: 9px 10px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid transparent;
-      color: #fff; cursor: pointer; text-align: left;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      color: #fff; cursor: pointer; text-align: left; position: relative;
     }
     .side-item:hover { background: rgba(255, 255, 255, 0.08); }
-    .side-item.active {
-      background: rgba(99, 102, 241, 0.22);
-      border-color: rgba(129, 140, 248, 0.5);
-    }
+    .side-item.active { background: rgba(99, 102, 241, 0.22); border-color: rgba(129, 140, 248, 0.55); }
     .side-avatar {
       width: 34px; height: 34px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 14px; flex-shrink: 0;
     }
     .side-item-info { min-width: 0; flex: 1; }
-    .side-item-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .side-item-sub { font-size: 11.5px; color: var(--muted); }
+    .side-item-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-item-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .unsaved-badge { color: #fbbf24; font-weight: 800; }
 
-    /* Main editor pane */
-    .main {
-      padding: 24px 28px 60px;
-      overflow-y: auto;
-      max-width: 980px;
-      width: 100%;
-    }
-    .empty-state {
-      background: var(--panel); border: 1px dashed var(--border);
-      border-radius: 20px; padding: 48px 28px; text-align: center;
-      color: var(--muted);
-    }
-    .empty-state h2 { color: #fff; margin: 0 0 8px; font-size: 20px; }
-    .empty-state p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; }
-
+    /* Main pane */
+    .main { padding: 22px 26px 80px; overflow-y: auto; max-width: 1060px; width: 100%; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px 20px; margin-bottom: 18px;
     }
     .card-header {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 14px;
+      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
     }
     .card-title { margin: 0; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .card-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .field label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    .field label { font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
     .field input, .field select, .field textarea {
-      width: 100%;
-      background: rgba(10, 13, 24, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 9px 11px;
-      color: #fff;
-      font-size: 13.5px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; background: rgba(9, 12, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+      padding: 8px 11px; color: #fff; font-size: 13px; font-family: inherit; outline: none;
     }
     .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
-    .field textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+    .field textarea { resize: vertical; min-height: 58px; line-height: 1.45; }
 
-    .color-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .swatch {
-      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
-      cursor: pointer; transition: transform 0.12s ease;
-    }
-    .swatch.active { border-color: #fff; transform: scale(1.14); }
+    .color-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; padding-top: 3px; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch.active { border-color: #fff; transform: scale(1.16); }
 
-    .quick-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .quick-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
     .qpill {
-      padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
       background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
       color: #e2e8f0; cursor: pointer;
     }
     .qpill:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); }
 
-    /* Message bubbles list */
-    .msg-row {
-      display: grid;
-      grid-template-columns: 115px 1fr 90px auto;
-      gap: 8px;
-      align-items: center;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 8px;
+    /* Visual Old Chat Builder */
+    .chat-history-canvas {
+      background: rgba(6, 8, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 430px; overflow-y: auto;
+      margin-bottom: 12px;
     }
-    .msg-row.is-me { border-left: 3px solid #38bdf8; }
-    .msg-row.is-other { border-left: 3px solid #94a3b8; }
+    .chat-edit-row {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+    }
+    .chat-edit-row.is-me { justify-content: flex-end; }
+    .chat-edit-row.is-date { justify-content: center; }
+    .chat-edit-bubble {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 11px; border-radius: 16px;
+      max-width: 82%; width: 100%;
+    }
+    .chat-edit-row.is-other .chat-edit-bubble {
+      background: rgba(51, 65, 85, 0.72); border-bottom-left-radius: 5px;
+    }
+    .chat-edit-row.is-me .chat-edit-bubble {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(37, 99, 235, 0.85));
+      border-bottom-right-radius: 5px;
+    }
+    .chat-edit-row.is-me.is-sms .chat-edit-bubble {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.85), rgba(22, 163, 74, 0.85));
+    }
+    .chat-edit-row.is-date .chat-edit-bubble {
+      background: rgba(255, 255, 255, 0.08); max-width: 340px; border-radius: 99px; padding: 5px 12px;
+    }
+    .chat-edit-bubble input.msg-txt {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none;
+    }
+    .chat-edit-row.is-date input.msg-txt {
+      text-align: center; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #cbd5e1;
+    }
+    .chat-edit-bubble input.msg-time {
+      width: 68px; background: rgba(0,0,0,0.24); border: none; border-radius: 7px;
+      color: rgba(255,255,255,0.82); font-size: 11px; padding: 3px 6px; text-align: center; outline: none;
+    }
+    .mini-icon-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: none;
+      background: rgba(0, 0, 0, 0.28); color: #e2e8f0; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+    }
+    .mini-icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .mini-icon-btn.del:hover { background: rgba(239, 68, 68, 0.6); }
 
-    /* Stage cards */
-    .stage-box {
-      background: var(--card);
-      border: 1px solid rgba(129, 140, 248, 0.3);
+    /* Scene Map (Life is Strange Flowchart Bar) */
+    .scene-map {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 12px; border-radius: 14px;
+      background: rgba(8, 11, 20, 0.72); border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 16px; align-items: center;
+    }
+    .scene-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .scene-pill:hover { background: rgba(255, 255, 255, 0.14); }
+    .scene-pill.active {
+      background: rgba(99, 102, 241, 0.34); border-color: #818cf8; color: #fff;
+      box-shadow: 0 0 14px rgba(129, 140, 248, 0.35);
+    }
+    .scene-pill.has-major {
+      border-color: rgba(244, 180, 255, 0.7);
+      background: linear-gradient(120deg, rgba(125,211,252,0.22), rgba(192,132,252,0.25), rgba(244,114,182,0.22));
+    }
+    .tag-start {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px;
+      background: rgba(34, 197, 94, 0.28); color: #86efac;
+    }
+    .tag-major {
+      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: linear-gradient(90deg, #7dd3fc, #e879f9, #f472b6); color: #0f172a;
+    }
+
+    /* Life is Strange Choice Block (Crystal clear visual flow!) */
+    .lis-choice {
       border-radius: 16px;
       padding: 15px 16px;
       margin-bottom: 14px;
+      background: rgba(13, 17, 30, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .stage-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 12px; padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .lis-choice.is-major {
+      border-color: rgba(244, 200, 255, 0.75);
+      background:
+        linear-gradient(130deg, rgba(125,211,252,0.14), rgba(192,132,252,0.18), rgba(244,114,182,0.14)),
+        rgba(14, 18, 32, 0.9);
+      box-shadow: 0 0 24px rgba(192, 132, 252, 0.24);
     }
-    .stage-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 99px;
-      background: rgba(99, 102, 241, 0.25); color: #c7d2fe;
-      font-size: 12px; font-weight: 800;
+    .lis-choice-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; flex-wrap: wrap;
     }
-    .stage-start-tag {
-      background: rgba(34, 197, 94, 0.22); color: #86efac;
-      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    .lis-step-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+      color: #7dd3fc;
+    }
+    .lis-choice.is-major .lis-step-tag { color: #f5d0fe; }
+
+    /* Soap-bubble preview bar inside editor */
+    .soap-preview {
+      margin: 6px 0 10px;
+      padding: 10px 14px; border-radius: 14px;
+      font-size: 13px; font-weight: 700; color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      background: linear-gradient(125deg, rgba(125,211,252,0.34), rgba(192,132,252,0.38), rgba(244,114,182,0.34), rgba(103,232,249,0.34));
+      background-size: 240% 240%;
+      animation: soapFlow 4s ease infinite;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+    @keyframes soapFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
-    .choice-card {
-      background: rgba(11, 14, 24, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 13px;
-      padding: 12px 13px;
-      margin-bottom: 10px;
+    .conseq-box {
+      background: rgba(192, 132, 252, 0.08);
+      border: 1px solid rgba(192, 132, 252, 0.26);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
     }
-    .choice-head {
-      display: flex; align-items: center; justify-content: space-between;
+    .reply-branch {
+      margin-top: 12px;
+      padding-left: 16px;
+      border-left: 2.5px solid rgba(148, 163, 184, 0.4);
+    }
+    .reply-branch-title {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+      color: #cbd5e1; display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 8px;
-      font-size: 12px; font-weight: 800; color: var(--accent);
     }
-    .reply-line {
-      display: grid; grid-template-columns: 1fr 125px auto; gap: 8px;
-      align-items: center; margin-bottom: 6px;
+    .reply-row {
+      display: grid; grid-template-columns: 1fr 110px auto; gap: 8px;
+      align-items: center; margin-bottom: 7px;
+    }
+    .next-scene-bar {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .next-scene-bar label { font-size: 12px; font-weight: 800; color: #86efac; white-space: nowrap; }
+    .next-scene-bar select {
+      flex: 1; min-width: 190px;
+      background: rgba(9, 12, 22, 0.82); border: 1px solid rgba(134, 239, 172, 0.35);
+      border-radius: 9px; padding: 7px 10px; color: #fff; font-size: 12.5px; font-weight: 600;
     }
 
-    .checkbox-row {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-      padding: 6px 0;
+    .toggle-row {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
     }
-    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .toggle-row input { width: 15px; height: 15px; accent-color: #c084fc; }
+    .toggle-row.active-major {
+      background: linear-gradient(120deg, rgba(125,211,252,0.22), rgba(192,132,252,0.28), rgba(244,114,182,0.24));
+      border-color: rgba(244, 200, 255, 0.65); color: #fff;
+    }
+
+    /* Live Simulator Modal */
+    .sim-modal {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(4, 6, 12, 0.8); backdrop-filter: blur(14px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .sim-modal.open { display: flex; }
+    .sim-phone {
+      width: 375px; max-width: 100%; height: 700px; max-height: 92vh;
+      background: #0b0e18; border-radius: 36px; border: 2px solid rgba(255, 255, 255, 0.22);
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+    }
+    .sim-head {
+      padding: 14px 16px; background: rgba(22, 26, 40, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sim-chat {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .sim-bub {
+      max-width: 82%; padding: 9px 13px; border-radius: 17px; font-size: 13.5px; line-height: 1.38;
+    }
+    .sim-bub.them { align-self: flex-start; background: #262936; color: #fff; border-bottom-left-radius: 5px; }
+    .sim-bub.me { align-self: flex-end; background: #0a84ff; color: #fff; border-bottom-right-radius: 5px; }
+    .sim-bub.me.sms { background: #22c55e; }
+    .sim-date { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; }
+    .sim-dock { padding: 12px; background: rgba(16, 20, 32, 0.96); border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; gap: 7px; }
+    .sim-ch {
+      width: 100%; text-align: left; padding: 10px 13px; border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08);
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .sim-ch.major {
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      background: linear-gradient(125deg, rgba(125,211,252,0.34), rgba(192,132,252,0.38), rgba(244,114,182,0.34), rgba(103,232,249,0.34));
+      background-size: 240% 240%; animation: soapFlow 3.8s ease infinite;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
+    }
+    .sim-conseq {
+      position: absolute; top: 62px; left: 12px; right: 12px; z-index: 20;
+      padding: 10px 13px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(18, 22, 42, 0.95), rgba(44, 24, 68, 0.95));
+      border: 1.5px solid rgba(244, 200, 255, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(192, 132, 252, 0.45);
+      font-size: 12.5px; font-weight: 700; display: none;
+    }
+    .sim-conseq.show { display: block; }
 
     .toast {
-      position: fixed; right: 22px; bottom: 22px; z-index: 200;
-      padding: 12px 18px; border-radius: 14px;
-      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #fff; font-size: 13.5px; font-weight: 700;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      position: fixed; right: 20px; bottom: 20px; z-index: 220;
+      padding: 11px 17px; border-radius: 13px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #fff; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       opacity: 0; transform: translateY(14px); pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .workspace { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -290,20 +417,25 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 12c-2.8-4.2-7.5-5.6-8.5-2.5-.8 2.5 1.8 4.8 4.4 4.5-2.4 1.3-3.1 4.2-1.2 5.4 2.1 1.3 4.8-1 5.3-4.4"/>
+          <path d="M12 12c2.8-4.2 7.5-5.6 8.5-2.5.8 2.5-1.8 4.8-4.4 4.5 2.4 1.3 3.1 4.2 1.2 5.4-2.1 1.3-4.8-1-5.3-4.4"/>
+          <line x1="12" y1="7" x2="12" y2="18"/>
+        </svg>
       </div>
       <div>
-        <h1>Éditeur Visuel de Scénario</h1>
-        <small>Crée tes discussions Messages & appels 5 secondes sans coder</small>
+        <h1>Studio Scénario — Trouvé</h1>
+        <small>Style Life is Strange / Telltale • Sauvegarde auto entre onglets</small>
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn btn-green" id="btn-save">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Enregistrer
+      <span class="dirty-pill" id="dirty-pill"><span class="dirty-dot"></span> Modifications non enregistrées</span>
+      <button type="button" class="btn btn-green" id="btn-save-all">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Tout enregistrer
       </button>
       <button type="button" class="btn btn-blue" id="btn-publish">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
         Publier sur mon Samsung
       </button>
     </div>
@@ -313,20 +445,27 @@
     <aside class="sidebar">
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="messages">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
           Discussions Messages
+          <span class="tab-count" id="cnt-messages">0</span>
         </button>
         <button type="button" class="tab-btn" data-tab="appels">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
           Appels Interactifs (5s)
+          <span class="tab-count" id="cnt-appels">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="consequences">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12c-2.5-3.8-6.8-5-7.8-2.2-.7 2.2 1.6 4.3 4 4-2.1 1.1-2.8 3.8-1 4.9 1.9 1.1 4.3-.9 4.8-4"/><path d="M12 12c2.5-3.8 6.8-5 7.8-2.2.7 2.2-1.6 4.3-4 4 2.1 1.1 2.8 3.8 1 4.9-1.9 1.1-4.3-.9-4.8-4"/></svg>
+          Souvenirs & Conséquences
+          <span class="tab-count" id="cnt-flags">0</span>
         </button>
         <button type="button" class="tab-btn" data-tab="config">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
           Codes & Profil
         </button>
       </div>
 
-      <div id="side-list-wrap" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+      <div id="side-list-wrap" style="display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;">
         <div class="side-section-title">
           <span id="side-list-label">Mes discussions</span>
           <button type="button" class="btn btn-sm btn-blue" id="btn-new-item">+ Nouveau</button>
@@ -338,9 +477,33 @@
     <main class="main" id="main-editor"></main>
   </div>
 
+  <!-- Live Simulator Modal -->
+  <div class="sim-modal" id="sim-modal">
+    <div class="sim-phone">
+      <div class="sim-conseq" id="sim-conseq">
+        <div style="font-size:9.5px;letter-spacing:1.2px;color:#e9d5ff;margin-bottom:2px;">CONSÉQUENCE</div>
+        <div id="sim-conseq-txt">Cette action aura des conséquences…</div>
+      </div>
+      <div class="sim-head">
+        <div>
+          <strong id="sim-name" style="font-size:15px;">Contact</strong>
+          <div style="font-size:11px;color:var(--muted);">Aperçu interactif en direct</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm" id="sim-restart">Recommencer</button>
+          <button type="button" class="btn btn-sm btn-danger" id="sim-close">Fermer</button>
+        </div>
+      </div>
+      <div class="sim-chat" id="sim-chat"></div>
+      <div class="sim-dock" id="sim-dock"></div>
+    </div>
+  </div>
+
+  <datalist id="all-souvenirs-list"></datalist>
   <div class="toast" id="toast"></div>
 
   <script>
+    const DRAFT_STORAGE_KEY = 'trouve_editor_drafts_v2';
     const AVATAR_COLORS = [
       'linear-gradient(135deg, #0ea5e9, #6366f1)',
       'linear-gradient(135deg, #22c55e, #16a34a)',
@@ -353,15 +516,61 @@
 
     let appData = { messages: [], appels: [], config: {}, callAudios: [] };
     let activeTab = 'messages';
-    let selectedIndex = 0;
-    let currentDraft = null;
+    let selectedMsgIdx = 0;
+    let selectedCallIdx = 0;
+    let selectedMsgScene = {}; // map convIndex -> sceneName
+    let selectedCallScene = {}; // map callIndex -> sceneName
+    let hasUnsavedChanges = false;
 
     function esc(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
     function slugify(s) {
-      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'etape';
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'scene';
+    }
+
+    // Synthesized Life is Strange sounds inside the editor preview!
+    let simAudioCtx = null;
+    function getSimAudio() {
+      if (!simAudioCtx) simAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (simAudioCtx.state === 'suspended') simAudioCtx.resume();
+      return simAudioCtx;
+    }
+    function playPreviewMajorSound() {
+      try {
+        const ctx = getSimAudio();
+        const now = ctx.currentTime;
+        const freqs = [293.66, 349.23, 440, 659.25];
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f + (i - 1.5), now + i * 0.05);
+          g.gain.setValueAtTime(0.0001, now + i * 0.05);
+          g.gain.linearRampToValueAtTime(0.04, now + i * 0.05 + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + i * 0.05); osc.stop(now + 1.85);
+        });
+      } catch (_) {}
+    }
+    function playPreviewConseqSound() {
+      try {
+        const ctx = getSimAudio();
+        const now = ctx.currentTime;
+        [220, 329.63, 523.25, 493.88].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t = now + i * 0.08;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.05, t + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 1.95);
+        });
+      } catch (_) {}
     }
 
     let toastTimer = null;
@@ -374,135 +583,253 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    async function loadData(keepSelection = false) {
-      const res = await fetch('/api/data');
-      appData = await res.json();
-      if (!keepSelection) selectTab(activeTab, 0);
-      else {
-        renderSidebar();
-        renderEditor();
-      }
+    // Persistent auto-backup in localStorage so switching tabs or refreshing NEVER loses work!
+    function markDirty(item = null) {
+      hasUnsavedChanges = true;
+      if (item) item._dirty = true;
+      document.getElementById('dirty-pill').classList.add('show');
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+          messages: appData.messages,
+          appels: appData.appels,
+          config: appData.config,
+          ts: Date.now(),
+        }));
+      } catch (_) {}
+      updateCountersAndDatalist();
     }
 
-    function selectTab(tab, idx = 0) {
+    function clearDraftStorage() {
+      hasUnsavedChanges = false;
+      appData.messages.forEach((m) => delete m._dirty);
+      appData.appels.forEach((c) => delete c._dirty);
+      document.getElementById('dirty-pill').classList.remove('show');
+      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+    }
+
+    function collectAllSouvenirs() {
+      const map = new Map(); // flag -> { triggers: [], uses: [] }
+      const touch = (flag) => {
+        if (!flag) return null;
+        if (!map.has(flag)) map.set(flag, { triggers: [], uses: [] });
+        return map.get(flag);
+      };
+      (appData.messages || []).forEach((m) => {
+        Object.entries(m.etapes || {}).forEach(([sn, choices]) => {
+          (choices || []).forEach((ch) => {
+            if (ch.souvenir) touch(ch.souvenir).triggers.push({ where: `Messages • ${m.nom} (${sn})`, text: ch.texte, major: ch.majeur, notif: ch.notificationConsequence });
+            if (ch.siSouvenir) touch(ch.siSouvenir).uses.push(`Messages • ${m.nom} (${sn}) : requis`);
+            if (ch.siPasSouvenir) touch(ch.siPasSouvenir).uses.push(`Messages • ${m.nom} (${sn}) : interdit`);
+          });
+        });
+      });
+      (appData.appels || []).forEach((c) => {
+        Object.entries(c.etapes || {}).forEach(([sn, node]) => {
+          (node.choix || []).forEach((ch) => {
+            if (ch.souvenir) touch(ch.souvenir).triggers.push({ where: `Appel 5s • ${c.nom} (${sn})`, text: ch.texte, major: ch.majeur || node.choixMajeur, notif: ch.notificationConsequence });
+            if (ch.siSouvenir) touch(ch.siSouvenir).uses.push(`Appel 5s • ${c.nom} (${sn}) : requis`);
+            if (ch.siPasSouvenir) touch(ch.siPasSouvenir).uses.push(`Appel 5s • ${c.nom} (${sn}) : interdit`);
+          });
+        });
+      });
+      return map;
+    }
+
+    function updateCountersAndDatalist() {
+      document.getElementById('cnt-messages').textContent = String((appData.messages || []).length);
+      document.getElementById('cnt-appels').textContent = String((appData.appels || []).length);
+      const flagsMap = collectAllSouvenirs();
+      document.getElementById('cnt-flags').textContent = String(flagsMap.size);
+      document.getElementById('all-souvenirs-list').innerHTML = Array.from(flagsMap.keys())
+        .map((k) => `<option value="${esc(k)}"></option>`)
+        .join('');
+    }
+
+    async function loadInitialData() {
+      const res = await fetch('/api/data');
+      const serverData = await res.json();
+      appData = serverData;
+      (appData.messages || []).forEach((m) => { m._oldFilename = m._filename || null; });
+      (appData.appels || []).forEach((c) => { c._oldFilename = c._filename || null; });
+
+      // Restore unsaved browser draft if present!
+      try {
+        const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.messages) && Array.isArray(parsed.appels)) {
+            appData.messages = parsed.messages;
+            appData.appels = parsed.appels;
+            if (parsed.config) appData.config = parsed.config;
+            hasUnsavedChanges = true;
+            document.getElementById('dirty-pill').classList.add('show');
+            showToast('Brouillon précédent restauré automatiquement !');
+          }
+        }
+      } catch (_) {}
+
+      updateCountersAndDatalist();
+      renderSidebar();
+      renderEditor();
+    }
+
+    function switchTab(tab) {
+      // NEVER resets or deletes any draft — everything stays live in appData!
       activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       const sideWrap = document.getElementById('side-list-wrap');
-      sideWrap.style.display = tab === 'config' ? 'none' : 'flex';
+      sideWrap.style.display = (tab === 'messages' || tab === 'appels') ? 'flex' : 'none';
       document.getElementById('side-list-label').textContent = tab === 'messages' ? 'Mes discussions' : 'Mes appels (5s)';
-
-      const list = tab === 'messages' ? appData.messages : tab === 'appels' ? appData.appels : [];
-      if (tab === 'config') {
-        currentDraft = JSON.parse(JSON.stringify(appData.config || {}));
-      } else if (list.length > 0) {
-        selectedIndex = Math.min(idx, list.length - 1);
-        currentDraft = JSON.parse(JSON.stringify(list[selectedIndex]));
-        currentDraft._oldFilename = list[selectedIndex]._filename || null;
-      } else {
-        selectedIndex = -1;
-        currentDraft = null;
-      }
       renderSidebar();
       renderEditor();
     }
 
     function renderSidebar() {
+      updateCountersAndDatalist();
       const listEl = document.getElementById('side-item-list');
+      if (activeTab !== 'messages' && activeTab !== 'appels') return;
       const list = activeTab === 'messages' ? appData.messages : appData.appels;
-      if (!list || list.length === 0) {
-        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:12px 4px;">Aucun élément personnalisé. Clique sur <strong>+ Nouveau</strong> !</div>`;
+      const curIdx = activeTab === 'messages' ? selectedMsgIdx : selectedCallIdx;
+
+      if (!list.length) {
+        listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:12px 4px;">Aucune entrée pour l'instant.<br>Clique sur <strong>+ Nouveau</strong> !</div>`;
         return;
       }
+
       listEl.innerHTML = list.map((it, i) => `
-        <button type="button" class="side-item ${i === selectedIndex ? 'active' : ''}" data-pick="${i}">
+        <button type="button" class="side-item ${i === curIdx ? 'active' : ''}" data-pick="${i}">
           <div class="side-avatar" style="background:${esc(it.avatarCouleur || AVATAR_COLORS[i % AVATAR_COLORS.length])}">
             ${esc(it.avatarLettre || String(it.nom || '?').charAt(0).toUpperCase())}
           </div>
           <div class="side-item-info">
             <div class="side-item-name">${esc(it.nom || it.id || it.contactId)}</div>
-            <div class="side-item-sub">${esc(it._filename || '')}</div>
+            <div class="side-item-sub">
+              <span>${Object.keys(it.etapes || {}).length} scène(s)</span>
+              ${it._dirty ? `<span class="unsaved-badge">● Brouillon</span>` : ''}
+            </div>
           </div>
         </button>
       `).join('');
 
       listEl.querySelectorAll('[data-pick]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedIndex = parseInt(btn.dataset.pick, 10);
-          currentDraft = JSON.parse(JSON.stringify(list[selectedIndex]));
-          currentDraft._oldFilename = list[selectedIndex]._filename || null;
+        btn.onclick = () => {
+          const i = parseInt(btn.dataset.pick, 10);
+          if (activeTab === 'messages') selectedMsgIdx = i;
+          else selectedCallIdx = i;
           renderSidebar();
           renderEditor();
-        });
+        };
       });
     }
 
     function createNewItem() {
       if (activeTab === 'messages') {
-        currentDraft = {
+        const n = appData.messages.length + 1;
+        const item = {
           _oldFilename: null,
-          id: 'nouveau_' + (appData.messages.length + 1),
-          nom: 'Nouveau Contact',
-          avatarLettre: 'N',
-          avatarCouleur: AVATAR_COLORS[0],
+          _dirty: true,
+          id: `contact_${n}`,
+          nom: `Contact ${n}`,
+          avatarLettre: 'C',
+          avatarCouleur: AVATAR_COLORS[n % AVATAR_COLORS.length],
           nonLus: 1,
           heure: '23:45',
           estSms: false,
           messagesInitiaux: [
-            { qui: 'autre', texte: 'Salut, tu es là ?', heure: '23:45' }
+            { qui: 'date', texte: 'Mardi 12 mai', heure: '' },
+            { qui: 'autre', texte: 'Tu viens toujours au concert samedi ?', heure: '19:20' },
+            { qui: 'moi', texte: 'Ouais carrément, j’ai déjà les places !', heure: '19:24' },
+            { qui: 'date', texte: 'Aujourd’hui', heure: '' },
+            { qui: 'autre', texte: 'Eh ! Tu es où ? Réponds vite…', heure: '23:45' },
           ],
           etapeDepart: 'debut',
           etapes: {
             debut: [
               {
-                texte: 'Bonjour, j’ai trouvé ce téléphone par terre.',
+                texte: 'Je dois te dire la vérité : je ne suis pas le propriétaire de ce téléphone.',
+                majeur: true,
+                souvenir: `honnete_contact_${n}`,
+                notificationConsequence: 'Cette action aura des conséquences…',
                 delaiLecture: 2400,
-                reponses: [{ texte: 'Attends quoi ?! Tu l’as trouvé où ?', tempsEcriture: 2000 }],
-                suivant: null
+                reponses: [
+                  { texte: 'Attends… quoi ?! Comment tu as eu son téléphone ?!', tempsEcriture: 2000 }
+                ],
+                suivant: null,
+              },
+              {
+                texte: 'Tout va bien, je te rappelle plus tard.',
+                majeur: false,
+                souvenir: `menti_contact_${n}`,
+                notificationConsequence: `Contact ${n} se souviendra de ce mensonge.`,
+                delaiLecture: 2000,
+                reponses: [
+                  { texte: 'Bizarre… tu parles jamais comme ça d’habitude.', tempsEcriture: 1900 }
+                ],
+                suivant: null,
               }
             ]
           }
         };
-        selectedIndex = -1;
+        appData.messages.push(item);
+        selectedMsgIdx = appData.messages.length - 1;
+        selectedMsgScene[selectedMsgIdx] = 'debut';
+        markDirty(item);
       } else if (activeTab === 'appels') {
-        currentDraft = {
+        const n = appData.appels.length + 1;
+        const item = {
           _oldFilename: null,
-          contactId: 'contact_' + (appData.appels.length + 1),
-          nom: 'Nouveau Contact',
-          numero: '06 12 34 56 78',
+          _dirty: true,
+          contactId: `appel_${n}`,
+          nom: `Contact ${n}`,
+          numero: `06 12 34 56 ${String(10 + n).slice(-2)}`,
           relation: 'Contact',
-          avatarLettre: 'N',
-          avatarCouleur: AVATAR_COLORS[1],
+          avatarLettre: 'C',
+          avatarCouleur: AVATAR_COLORS[n % AVATAR_COLORS.length],
           sonneriesMs: 2600,
           etapeDepart: 'debut',
           etapes: {
             debut: {
-              texte: 'Allô ? Qui est à l’appareil ?',
+              texte: 'Allô ? Qui est à l’appareil ? Pourquoi tu m’appelles à cette heure ?',
               audio: '',
-              dureeSecondes: 3.0,
+              dureeSecondes: 3.4,
               tempsReponse: 5,
+              choixMajeur: true,
               choix: [
-                { texte: 'J’ai trouvé ce téléphone !', suivant: 'suite_1' },
-                { texte: 'Ne raccroche pas, c’est urgent.', suivant: 'suite_1' }
+                {
+                  texte: 'J’ai trouvé ce téléphone par terre, je cherche son propriétaire.',
+                  majeur: true,
+                  souvenir: `appel_honnete_${n}`,
+                  notificationConsequence: 'Cette action aura des conséquences…',
+                  suivant: 'reaction_honnete',
+                },
+                {
+                  texte: 'Ne pose pas de questions et dis-moi où il est.',
+                  majeur: true,
+                  souvenir: `appel_menace_${n}`,
+                  notificationConsequence: `Contact ${n} s'en souviendra.`,
+                  suivant: 'reaction_tendue',
+                }
               ],
-              siTempsEcoule: 'silence'
+              siTempsEcoule: 'silence',
             },
-            suite_1: {
-              texte: 'Quoi ?! Garde-le bien avec toi, j’arrive !',
-              audio: '',
-              dureeSecondes: 3.0,
-              fin: true,
-              messageFin: 'Appel terminé'
+            reaction_honnete: {
+              texte: 'Quoi ?! Garde-le allumé, je viens te rejoindre tout de suite !',
+              audio: '', dureeSecondes: 3.0, fin: true, messageFin: 'Appel terminé',
+            },
+            reaction_tendue: {
+              texte: 'T’es malade ?! Ne m’appelle plus jamais !',
+              audio: '', dureeSecondes: 2.6, fin: true, messageFin: "L'interlocuteur a raccroché",
             },
             silence: {
-              texte: 'Allô ? Tu réponds pas ? Bon je raccroche…',
-              audio: '',
-              dureeSecondes: 2.8,
-              fin: true,
-              messageFin: 'L’interlocuteur a raccroché'
+              texte: 'Allô ? Tu réponds pas ? Bon, je raccroche…',
+              audio: '', dureeSecondes: 2.8, fin: true, messageFin: 'Raccroché (temps écoulé)',
             }
           }
         };
-        selectedIndex = -1;
+        appData.appels.push(item);
+        selectedCallIdx = appData.appels.length - 1;
+        selectedCallScene[selectedCallIdx] = 'debut';
+        markDirty(item);
       }
       renderSidebar();
       renderEditor();
@@ -510,51 +837,59 @@
 
     function renderEditor() {
       const main = document.getElementById('main-editor');
-      if (activeTab === 'config') {
-        renderConfigEditor(main);
-        return;
-      }
-      if (!currentDraft) {
+      if (activeTab === 'consequences') { renderConsequencesTab(main); return; }
+      if (activeTab === 'config') { renderConfigEditor(main); return; }
+
+      const list = activeTab === 'messages' ? appData.messages : appData.appels;
+      const idx = activeTab === 'messages' ? selectedMsgIdx : selectedCallIdx;
+      const item = list[idx];
+      if (!item) {
         main.innerHTML = `
-          <div class="empty-state">
-            <h2>${activeTab === 'messages' ? 'Crée ta première discussion Messages' : 'Crée ton premier appel interactif (5s)'}</h2>
-            <p>${activeTab === 'messages'
-              ? 'Écris les messages déjà présents, tes propres choix de réponse et les réactions du contact sans toucher une seule ligne de code.'
-              : 'Définis ce que dit la personne quand elle décroche, ajoute les choix de 5 secondes et la réaction si le joueur ne répond pas à temps.'}</p>
-            <button type="button" class="btn btn-blue" id="empty-new-btn">+ Créer maintenant</button>
+          <div class="card" style="text-align:center;padding:46px 24px;">
+            <h2 style="margin:0 0 8px;">${activeTab === 'messages' ? 'Crée ta première discussion interactive' : 'Crée ton premier appel interactif (5 secondes)'}</h2>
+            <p style="color:var(--muted);max-width:520px;margin:0 auto 18px;font-size:13.5px;line-height:1.5;">
+              Monte une ancienne conversation réaliste, ajoute des <strong>choix majeurs façon Life is Strange</strong> (bulles irisées + son de tension) et des notifications de conséquences !
+            </p>
+            <button type="button" class="btn btn-blue" id="empty-create-btn">+ Créer maintenant</button>
           </div>
         `;
-        document.getElementById('empty-new-btn').addEventListener('click', createNewItem);
+        document.getElementById('empty-create-btn').onclick = createNewItem;
         return;
       }
-      if (activeTab === 'messages') renderMessageEditor(main);
-      else renderCallEditor(main);
+
+      if (activeTab === 'messages') renderMessageEditor(main, item, idx);
+      else renderCallEditor(main, item, idx);
     }
 
-    /* ==================== MESSAGES EDITOR ==================== */
-    function renderMessageEditor(main) {
-      const d = currentDraft;
+    /* ==================== 1. MESSAGES EDITOR (LIFE IS STRANGE / TELLTALE WORKFLOW) ==================== */
+    function renderMessageEditor(main, d, idx) {
       d.messagesInitiaux = d.messagesInitiaux || [];
       d.etapes = d.etapes || {};
-      const stageNames = Object.keys(d.etapes);
+      const sceneNames = Object.keys(d.etapes);
+      if (!selectedMsgScene[idx] || !d.etapes[selectedMsgScene[idx]]) {
+        selectedMsgScene[idx] = d.etapeDepart && d.etapes[d.etapeDepart] ? d.etapeDepart : (sceneNames[0] || '');
+      }
+      const curScene = selectedMsgScene[idx];
+      const curChoices = curScene ? (d.etapes[curScene] || []) : [];
 
       main.innerHTML = `
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Identité du contact</h2>
-              <p class="card-sub">Utilise un ID existant (leo, maman, clara, k) pour modifier sa discussion, ou un nouveau nom pour créer un contact.</p>
+              <h2 class="card-title">Contact & Paramètres</h2>
+              <p class="card-sub">Tout est sauvegardé automatiquement dans ton brouillon même si tu changes d'onglet.</p>
             </div>
-            ${d._oldFilename ? `<button type="button" class="btn btn-sm btn-danger" id="btn-del-cur">Supprimer</button>` : ''}
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-irid" id="btn-test-sim">Tester cette discussion</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-del-msg">Supprimer</button>
+            </div>
           </div>
+
           <div class="grid-3">
+            <div class="field"><label>Prénom / Nom</label><input id="m-nom" value="${esc(d.nom)}" /></div>
             <div class="field">
-              <label>Prénom / Nom affiché</label>
-              <input id="f-nom" value="${esc(d.nom)}" />
-            </div>
-            <div class="field">
-              <label>ID unique (sans espaces)</label>
-              <input id="f-id" value="${esc(d.id)}" />
+              <label>ID unique (remplace un contact si même ID)</label>
+              <input id="m-id" value="${esc(d.id)}" />
               <div class="quick-pills">
                 <button type="button" class="qpill" data-qid="leo">leo</button>
                 <button type="button" class="qpill" data-qid="maman">maman</button>
@@ -562,258 +897,351 @@
                 <button type="button" class="qpill" data-qid="k">k</button>
               </div>
             </div>
-            <div class="field">
-              <label>Lettre avatar</label>
-              <input id="f-avatar" maxlength="2" value="${esc(d.avatarLettre || '')}" />
-            </div>
+            <div class="field"><label>Lettre avatar</label><input id="m-avatar" maxlength="2" value="${esc(d.avatarLettre || '')}" /></div>
           </div>
           <div class="grid-3">
+            <div class="field"><label>Heure affichée dans la liste</label><input id="m-heure" value="${esc(d.heure || '23:45')}" /></div>
+            <div class="field"><label>Non lus (badge rouge)</label><input id="m-nonlus" type="number" min="0" max="99" value="${Number(d.nonLus || 0)}" /></div>
             <div class="field">
-              <label>Heure affichée dans la liste</label>
-              <input id="f-heure" value="${esc(d.heure || '23:45')}" />
-            </div>
-            <div class="field">
-              <label>Messages non lus (badge rouge)</label>
-              <input id="f-nonlus" type="number" min="0" max="99" value="${Number(d.nonLus || 0)}" />
-            </div>
-            <div class="field">
-              <label>Couleur de l'avatar</label>
+              <label>Couleur d'avatar</label>
               <div class="color-row">
                 ${AVATAR_COLORS.map((c) => `<button type="button" class="swatch ${d.avatarCouleur === c ? 'active' : ''}" data-color="${esc(c)}" style="background:${c}"></button>`).join('')}
               </div>
             </div>
           </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="f-sms" ${d.estSms ? 'checked' : ''} />
+          <label class="toggle-row" style="margin-top:4px;">
+            <input type="checkbox" id="m-sms" ${d.estSms ? 'checked' : ''} />
             <span>Style SMS vert (au lieu de pMessage bleu)</span>
           </label>
         </div>
 
+        <!-- SECTION 1 : ANCIENNE CONVERSATION MONTÉE -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Historique initial (${d.messagesInitiaux.length} messages)</h2>
-              <p class="card-sub">Les messages déjà présents dans la conversation avant que le joueur commence à répondre.</p>
+              <h2 class="card-title">1. Ancienne conversation montée (${d.messagesInitiaux.length} éléments)</h2>
+              <p class="card-sub">Crée un vrai historique sur plusieurs jours ou semaines pour l'immersion. Les bulles s'affichent exactement comme dans le téléphone !</p>
             </div>
-            <button type="button" class="btn btn-sm btn-blue" id="btn-add-init-msg">+ Ajouter un message</button>
           </div>
-          <div id="init-msgs-list">
-            ${d.messagesInitiaux.map((m, i) => `
-              <div class="msg-row ${m.qui === 'moi' ? 'is-me' : 'is-other'}">
-                <select data-im-qui="${i}">
-                  <option value="autre" ${m.qui !== 'moi' ? 'selected' : ''}>Lui / Elle</option>
-                  <option value="moi" ${m.qui === 'moi' ? 'selected' : ''}>Moi (bleu)</option>
-                </select>
-                <input data-im-txt="${i}" value="${esc(m.texte)}" placeholder="Texte du message…" />
-                <input data-im-time="${i}" value="${esc(m.heure || '')}" placeholder="23:45" />
-                <button type="button" class="btn btn-sm btn-danger" data-im-del="${i}">×</button>
-              </div>
-            `).join('')}
+
+          <div class="chat-history-canvas" id="chat-history-canvas">
+            ${d.messagesInitiaux.length === 0 ? `<div style="text-align:center;color:var(--muted);font-size:13px;padding:18px;">Aucun message dans l'historique. Ajoute une date et des messages ci-dessous !</div>` : ''}
+            ${d.messagesInitiaux.map((m, i) => {
+              const cls = m.qui === 'date' ? 'is-date' : m.qui === 'moi' ? `is-me ${d.estSms ? 'is-sms' : ''}` : 'is-other';
+              return `
+                <div class="chat-edit-row ${cls}">
+                  <div class="chat-edit-bubble">
+                    <input class="msg-txt" data-im-txt="${i}" value="${esc(m.texte)}" placeholder="${m.qui === 'date' ? 'Ex: Mardi 12 mai' : 'Écris le message…'}" />
+                    ${m.qui !== 'date' ? `<input class="msg-time" data-im-time="${i}" value="${esc(m.heure || '')}" placeholder="19:20" />` : ''}
+                    <button type="button" class="mini-icon-btn" data-im-up="${i}" title="Monter">↑</button>
+                    <button type="button" class="mini-icon-btn" data-im-dn="${i}" title="Descendre">↓</button>
+                    <button type="button" class="mini-icon-btn del" data-im-del="${i}" title="Supprimer">×</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btn-add-date">+ Séparateur de date (ex: Il y a 3 jours)</button>
+            <button type="button" class="btn btn-sm" id="btn-add-other">+ Message de ${esc(d.nom || 'lui/elle')} (gris)</button>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-me">+ Mon message (bleu/vert)</button>
           </div>
         </div>
 
+        <!-- SECTION 2 : SCÈNES & CHOIX INTERACTIFS (STYLE LIFE IS STRANGE) -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Arbre de choix & réponses (${stageNames.length} étapes)</h2>
-              <p class="card-sub">Chaque étape propose des boutons de réponse au joueur, puis renvoie les messages du contact et passe à l'étape suivante.</p>
+              <h2 class="card-title">2. Choix interactifs & Conséquences (Life is Strange / Telltale)</h2>
+              <p class="card-sub">Clique sur une scène ci-dessous pour éditer ce que le joueur peut répondre, puis la réponse exacte de ${esc(d.nom)} juste en dessous.</p>
             </div>
-            <button type="button" class="btn btn-sm btn-blue" id="btn-add-stage">+ Nouvelle étape</button>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-new-scene">+ Nouvelle scène</button>
           </div>
 
-          <div class="field" style="max-width:320px;">
-            <label>Étape de départ (premiers choix proposés)</label>
-            <select id="f-start-stage">
-              <option value="">Aucune (discussion sans choix)</option>
-              ${stageNames.map((sn) => `<option value="${esc(sn)}" ${d.etapeDepart === sn ? 'selected' : ''}>${esc(sn)}</option>`).join('')}
-            </select>
+          <!-- Scene Map -->
+          <div class="scene-map">
+            ${sceneNames.map((sn) => {
+              const hasMaj = (d.etapes[sn] || []).some((ch) => ch.majeur);
+              return `
+                <button type="button" class="scene-pill ${sn === curScene ? 'active' : ''} ${hasMaj ? 'has-major' : ''}" data-pick-scene="${esc(sn)}">
+                  <span>${esc(sn)}</span>
+                  ${d.etapeDepart === sn ? `<span class="tag-start">DÉPART</span>` : ''}
+                  ${hasMaj ? `<span class="tag-major">MAJEUR</span>` : ''}
+                </button>
+              `;
+            }).join('')}
           </div>
 
-          ${stageNames.map((sn) => {
-            const choices = d.etapes[sn] || [];
-            return `
-              <div class="stage-box">
-                <div class="stage-top">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="stage-badge">Étape : ${esc(sn)}</span>
-                    ${d.etapeDepart === sn ? `<span class="stage-start-tag">DÉPART</span>` : ''}
+          ${curScene ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <strong style="font-size:15px;">Scène sélectionnée : <span style="color:var(--accent);">${esc(curScene)}</span></strong>
+                ${d.etapeDepart !== curScene ? `<button type="button" class="btn btn-sm" id="btn-set-start">Définir comme scène de départ</button>` : `<span class="tag-start">SCÈNE DE DÉPART</span>`}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-sm btn-blue" id="btn-add-choice">+ Ajouter un choix de réponse</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-del-scene">Supprimer la scène</button>
+              </div>
+            </div>
+
+            ${curChoices.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:20px;border:1px dashed var(--border);border-radius:14px;">Aucun choix dans cette scène. Clique sur <strong>+ Ajouter un choix de réponse</strong> !</div>` : ''}
+
+            ${curChoices.map((ch, ci) => {
+              const isMaj = Boolean(ch.majeur);
+              const hasNotif = Boolean(ch.notificationConsequence || isMaj);
+              return `
+                <div class="lis-choice ${isMaj ? 'is-major' : ''}">
+                  <div class="lis-choice-head">
+                    <span class="lis-step-tag">CHOIX #${ci + 1} • CE QUE LE JOUEUR ENVOIE</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <label class="toggle-row ${isMaj ? 'active-major' : ''}">
+                        <input type="checkbox" data-ch-major="${ci}" ${isMaj ? 'checked' : ''} />
+                        <span>Choix Majeur (bulle savon + son)</span>
+                      </label>
+                      <button type="button" class="btn btn-sm btn-danger" data-del-choice="${ci}">Supprimer</button>
+                    </div>
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-sm btn-blue" data-add-choice="${esc(sn)}">+ Ajouter un choix</button>
-                    <button type="button" class="btn btn-sm btn-danger" data-del-stage="${esc(sn)}">Supprimer l'étape</button>
+
+                  <div class="field">
+                    <textarea data-ch-txt="${ci}" placeholder="Écris la phrase que le joueur peut choisir d'envoyer…">${esc(ch.texte)}</textarea>
+                  </div>
+
+                  ${isMaj ? `<div class="soap-preview">Aperçu bulle savon : « ${esc(ch.texte || 'Ton choix majeur brillera comme ça !')} »</div>` : ''}
+
+                  <!-- Conséquences & Souvenirs (marche aussi sur les choix simples !) -->
+                  <div class="conseq-box">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                      <label class="toggle-row" style="background:transparent;border:none;padding:0;">
+                        <input type="checkbox" data-ch-hasnotif="${ci}" ${hasNotif ? 'checked' : ''} />
+                        <span style="color:#e9d5ff;">Afficher la notification « aura des conséquences »</span>
+                      </label>
+                    </div>
+                    <div class="grid-3">
+                      <div class="field" style="margin-bottom:0;">
+                        <label>Texte de la notification de conséquence</label>
+                        <input data-ch-notif="${ci}" value="${esc(ch.notificationConsequence || (isMaj ? 'Cette action aura des conséquences…' : ''))}" placeholder="Ex: Léo s'en souviendra." ${hasNotif ? '' : 'disabled'} />
+                      </div>
+                      <div class="field" style="margin-bottom:0;">
+                        <label>Souvenir enregistré (mémoire Telltale)</label>
+                        <input list="all-souvenirs-list" data-ch-flag="${ci}" value="${esc(ch.souvenir || '')}" placeholder="Ex: menti_a_leo" />
+                      </div>
+                      <div class="field" style="margin-bottom:0;">
+                        <label>Condition : visible seulement si souvenir…</label>
+                        <input list="all-souvenirs-list" data-ch-req="${ci}" value="${esc(ch.siSouvenir || '')}" placeholder="Optionnel (ex: trouve_indice)" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Réponse directe du contact à CE choix -->
+                  <div class="reply-branch">
+                    <div class="reply-branch-title">
+                      <span>↳ Ce que ${esc(d.nom || 'le contact')} répond juste après ce choix :</span>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="font-size:11px;color:var(--muted);text-transform:none;">Délai "Lu" :</span>
+                        <input type="number" step="0.5" min="0.5" max="15" data-ch-read="${ci}" value="${((ch.delaiLecture || 2400) / 1000).toFixed(1)}" style="width:58px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:7px;color:#fff;padding:3px 6px;font-size:11.5px;" />
+                        <span style="font-size:11px;color:var(--muted);text-transform:none;">s</span>
+                        <button type="button" class="btn btn-sm" data-add-rep="${ci}">+ Ajouter une bulle</button>
+                      </div>
+                    </div>
+
+                    ${(ch.reponses || []).map((r, ri) => `
+                      <div class="reply-row">
+                        <input data-rep-txt="${ci}:${ri}" value="${esc(r.texte || '')}" placeholder="Réponse de ${esc(d.nom || 'contact')}…" style="background:rgba(51,65,85,0.48);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px 11px;color:#fff;font-size:13px;" />
+                        <input type="number" step="0.5" min="0.5" max="10" data-rep-ms="${ci}:${ri}" value="${((r.tempsEcriture || 2000) / 1000).toFixed(1)}" title="Temps d'écriture en secondes" style="background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:9px;padding:7px 9px;color:#cbd5e1;font-size:12px;" />
+                        <button type="button" class="mini-icon-btn del" data-del-rep="${ci}:${ri}">×</button>
+                      </div>
+                    `).join('')}
+
+                    <div class="next-scene-bar">
+                      <label>↳ Puis continuer vers :</label>
+                      <select data-ch-next="${ci}">
+                        <option value="">Fin de la discussion</option>
+                        ${sceneNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Scène → ${esc(opt)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-sm btn-green" data-create-next="${ci}">+ Créer & lier la scène suivante</button>
+                      ${ch.suivant && d.etapes[ch.suivant] ? `<button type="button" class="btn btn-sm" data-jump-scene="${esc(ch.suivant)}">Ouvrir « ${esc(ch.suivant)} » →</button>` : ''}
+                    </div>
                   </div>
                 </div>
-                ${choices.map((ch, ci) => `
-                  <div class="choice-card">
-                    <div class="choice-head">
-                      <span>CHOIX #${ci + 1} (ce que le joueur envoie)</span>
-                      <button type="button" class="btn btn-sm btn-danger" data-del-choice="${esc(sn)}:${ci}">Supprimer</button>
-                    </div>
-                    <div class="field">
-                      <textarea data-ch-txt="${esc(sn)}:${ci}" placeholder="Phrase que le joueur clique pour envoyer…">${esc(ch.texte)}</textarea>
-                    </div>
-                    <div class="grid-2">
-                      <div class="field">
-                        <label>Étape suivante après sa réponse</label>
-                        <select data-ch-next="${esc(sn)}:${ci}">
-                          <option value="">Fin de la discussion</option>
-                          ${stageNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Aller à → ${esc(opt)}</option>`).join('')}
-                        </select>
-                      </div>
-                      <div class="field">
-                        <label>Délai avant "Lu" (secondes)</label>
-                        <input type="number" step="0.5" min="0.5" max="15" data-ch-read="${esc(sn)}:${ci}" value="${((ch.delaiLecture || 2400) / 1000).toFixed(1)}" />
-                      </div>
-                    </div>
-                    <div style="margin-top:6px;">
-                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                        <strong style="font-size:12px;color:#cbd5e1;">Réponses que le contact renvoie :</strong>
-                        <button type="button" class="btn btn-sm" data-add-rep="${esc(sn)}:${ci}">+ Bulle de réponse</button>
-                      </div>
-                      ${(ch.reponses || []).map((r, ri) => `
-                        <div class="reply-line">
-                          <input data-rep-txt="${esc(sn)}:${ci}:${ri}" value="${esc(r.texte || '')}" placeholder="Message renvoyé par le contact…" />
-                          <input type="number" step="0.5" min="0.5" max="10" data-rep-ms="${esc(sn)}:${ci}:${ri}" value="${((r.tempsEcriture || 2000) / 1000).toFixed(1)}" title="Temps d'écriture (secondes)" />
-                          <button type="button" class="btn btn-sm btn-danger" data-del-rep="${esc(sn)}:${ci}:${ri}">×</button>
-                        </div>
-                      `).join('')}
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+          ` : `<div style="color:var(--muted);font-size:13px;">Clique sur <strong>+ Nouvelle scène</strong> pour ajouter des choix au joueur !</div>`}
         </div>
       `;
 
-      // Bindings
-      main.querySelector('#f-nom').oninput = (e) => { d.nom = e.target.value; };
-      main.querySelector('#f-id').oninput = (e) => { d.id = e.target.value; };
-      main.querySelector('#f-avatar').oninput = (e) => { d.avatarLettre = e.target.value; };
-      main.querySelector('#f-heure').oninput = (e) => { d.heure = e.target.value; };
-      main.querySelector('#f-nonlus').oninput = (e) => { d.nonLus = parseInt(e.target.value || '0', 10); };
-      main.querySelector('#f-sms').onchange = (e) => { d.estSms = e.target.checked; };
-      main.querySelector('#f-start-stage').onchange = (e) => { d.etapeDepart = e.target.value || null; renderEditor(); };
+      // Contact info bindings
+      main.querySelector('#m-nom').oninput = (e) => { d.nom = e.target.value; markDirty(d); renderSidebar(); };
+      main.querySelector('#m-id').oninput = (e) => { d.id = e.target.value; markDirty(d); };
+      main.querySelector('#m-avatar').oninput = (e) => { d.avatarLettre = e.target.value; markDirty(d); renderSidebar(); };
+      main.querySelector('#m-heure').oninput = (e) => { d.heure = e.target.value; markDirty(d); };
+      main.querySelector('#m-nonlus').oninput = (e) => { d.nonLus = parseInt(e.target.value || '0', 10); markDirty(d); };
+      main.querySelector('#m-sms').onchange = (e) => { d.estSms = e.target.checked; markDirty(d); renderEditor(); };
+      main.querySelectorAll('[data-qid]').forEach((b) => { b.onclick = () => { d.id = b.dataset.qid; markDirty(d); renderEditor(); }; });
+      main.querySelectorAll('[data-color]').forEach((b) => { b.onclick = () => { d.avatarCouleur = b.dataset.color; markDirty(d); renderSidebar(); renderEditor(); }; });
+      main.querySelector('#btn-test-sim').onclick = () => openSimulator(d);
+      main.querySelector('#btn-del-msg').onclick = () => deleteItem('messages', idx);
 
-      main.querySelectorAll('[data-qid]').forEach((b) => {
-        b.onclick = () => { d.id = b.dataset.qid; renderEditor(); };
+      // History bindings
+      main.querySelector('#btn-add-date').onclick = () => { d.messagesInitiaux.push({ qui: 'date', texte: 'Hier', heure: '' }); markDirty(d); renderEditor(); };
+      main.querySelector('#btn-add-other').onclick = () => { d.messagesInitiaux.push({ qui: 'autre', texte: '', heure: d.heure || '23:45' }); markDirty(d); renderEditor(); };
+      main.querySelector('#btn-add-me').onclick = () => { d.messagesInitiaux.push({ qui: 'moi', texte: '', heure: d.heure || '23:45' }); markDirty(d); renderEditor(); };
+      main.querySelectorAll('[data-im-txt]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTxt].texte = i.value; markDirty(d); }; });
+      main.querySelectorAll('[data-im-time]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTime].heure = i.value; markDirty(d); }; });
+      main.querySelectorAll('[data-im-up]').forEach((b) => {
+        b.onclick = () => {
+          const i = parseInt(b.dataset.imUp, 10);
+          if (i > 0) { const [x] = d.messagesInitiaux.splice(i, 1); d.messagesInitiaux.splice(i - 1, 0, x); markDirty(d); renderEditor(); }
+        };
       });
-      main.querySelectorAll('[data-color]').forEach((b) => {
-        b.onclick = () => { d.avatarCouleur = b.dataset.color; renderEditor(); };
+      main.querySelectorAll('[data-im-dn]').forEach((b) => {
+        b.onclick = () => {
+          const i = parseInt(b.dataset.imDn, 10);
+          if (i < d.messagesInitiaux.length - 1) { const [x] = d.messagesInitiaux.splice(i, 1); d.messagesInitiaux.splice(i + 1, 0, x); markDirty(d); renderEditor(); }
+        };
       });
-      main.querySelector('#btn-del-cur')?.addEventListener('click', deleteCurrentItem);
+      main.querySelectorAll('[data-im-del]').forEach((b) => {
+        b.onclick = () => { d.messagesInitiaux.splice(parseInt(b.dataset.imDel, 10), 1); markDirty(d); renderEditor(); };
+      });
 
-      main.querySelector('#btn-add-init-msg').onclick = () => {
-        d.messagesInitiaux.push({ qui: 'autre', texte: '', heure: d.heure || '23:45' });
-        renderEditor();
-      };
-      main.querySelectorAll('[data-im-qui]').forEach((s) => { s.onchange = () => { d.messagesInitiaux[s.dataset.imQui].qui = s.value; renderEditor(); }; });
-      main.querySelectorAll('[data-im-txt]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTxt].texte = i.value; }; });
-      main.querySelectorAll('[data-im-time]').forEach((i) => { i.oninput = () => { d.messagesInitiaux[i.dataset.imTime].heure = i.value; }; });
-      main.querySelectorAll('[data-im-del]').forEach((b) => { b.onclick = () => { d.messagesInitiaux.splice(parseInt(b.dataset.imDel, 10), 1); renderEditor(); }; });
-
-      main.querySelector('#btn-add-stage').onclick = () => {
-        const raw = prompt("Nom de la nouvelle étape (ex: suite_honnete, colere, fin) :");
+      // Scene map & choices bindings
+      main.querySelectorAll('[data-pick-scene]').forEach((b) => {
+        b.onclick = () => { selectedMsgScene[idx] = b.dataset.pickScene; renderEditor(); };
+      });
+      main.querySelector('#btn-new-scene').onclick = () => {
+        const raw = prompt("Nom de la nouvelle scène (ex: suite_verite, colere, fin) :");
         if (!raw) return;
         const key = slugify(raw);
         if (!d.etapes[key]) d.etapes[key] = [];
         if (!d.etapeDepart) d.etapeDepart = key;
-        renderEditor();
+        selectedMsgScene[idx] = key;
+        markDirty(d); renderEditor();
       };
-      main.querySelectorAll('[data-del-stage]').forEach((b) => {
-        b.onclick = () => {
-          const sn = b.dataset.delStage;
-          if (!confirm(`Supprimer l'étape "${sn}" ?`)) return;
-          delete d.etapes[sn];
-          if (d.etapeDepart === sn) d.etapeDepart = Object.keys(d.etapes)[0] || null;
-          renderEditor();
-        };
+      main.querySelector('#btn-set-start')?.addEventListener('click', () => { d.etapeDepart = curScene; markDirty(d); renderEditor(); });
+      main.querySelector('#btn-del-scene')?.addEventListener('click', () => {
+        if (!confirm(`Supprimer la scène "${curScene}" ?`)) return;
+        delete d.etapes[curScene];
+        const remaining = Object.keys(d.etapes);
+        if (d.etapeDepart === curScene) d.etapeDepart = remaining[0] || null;
+        selectedMsgScene[idx] = remaining[0] || '';
+        markDirty(d); renderEditor();
       });
-      main.querySelectorAll('[data-add-choice]').forEach((b) => {
-        b.onclick = () => {
-          d.etapes[b.dataset.addChoice].push({
-            texte: '',
-            delaiLecture: 2400,
-            reponses: [{ texte: '', tempsEcriture: 2000 }],
-            suivant: null,
-          });
-          renderEditor();
-        };
+      main.querySelector('#btn-add-choice')?.addEventListener('click', () => {
+        d.etapes[curScene].push({
+          texte: '', majeur: false, notificationConsequence: '', souvenir: '', siSouvenir: '',
+          delaiLecture: 2400, reponses: [{ texte: '', tempsEcriture: 2000 }], suivant: null,
+        });
+        markDirty(d); renderEditor();
       });
+
       main.querySelectorAll('[data-del-choice]').forEach((b) => {
-        b.onclick = () => {
-          const [sn, ci] = b.dataset.delChoice.split(':');
-          d.etapes[sn].splice(parseInt(ci, 10), 1);
-          renderEditor();
+        b.onclick = () => { d.etapes[curScene].splice(parseInt(b.dataset.delChoice, 10), 1); markDirty(d); renderEditor(); };
+      });
+      main.querySelectorAll('[data-ch-major]').forEach((cb) => {
+        cb.onchange = () => {
+          const ch = d.etapes[curScene][cb.dataset.chMajor];
+          ch.majeur = cb.checked;
+          if (ch.majeur && !ch.notificationConsequence) ch.notificationConsequence = 'Cette action aura des conséquences…';
+          if (ch.majeur) playPreviewMajorSound();
+          markDirty(d); renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-ch-hasnotif]').forEach((cb) => {
+        cb.onchange = () => {
+          const ch = d.etapes[curScene][cb.dataset.chHasnotif];
+          ch.notificationConsequence = cb.checked ? (ch.notificationConsequence || `${d.nom || 'Il/Elle'} s'en souviendra — Cette action aura des conséquences…`) : '';
+          markDirty(d); renderEditor();
         };
       });
       main.querySelectorAll('[data-ch-txt]').forEach((t) => {
         t.oninput = () => {
-          const [sn, ci] = t.dataset.chTxt.split(':');
-          d.etapes[sn][ci].texte = t.value;
+          const ch = d.etapes[curScene][t.dataset.chTxt];
+          ch.texte = t.value;
+          markDirty(d);
         };
       });
-      main.querySelectorAll('[data-ch-next]').forEach((s) => {
-        s.onchange = () => {
-          const [sn, ci] = s.dataset.chNext.split(':');
-          d.etapes[sn][ci].suivant = s.value || null;
-        };
+      main.querySelectorAll('[data-ch-notif]').forEach((i) => {
+        i.oninput = () => { d.etapes[curScene][i.dataset.chNotif].notificationConsequence = i.value; markDirty(d); };
+      });
+      main.querySelectorAll('[data-ch-flag]').forEach((i) => {
+        i.oninput = () => { d.etapes[curScene][i.dataset.chFlag].souvenir = slugify(i.value) === 'scene' && !i.value ? '' : i.value.trim(); markDirty(d); };
+      });
+      main.querySelectorAll('[data-ch-req]').forEach((i) => {
+        i.oninput = () => { d.etapes[curScene][i.dataset.chReq].siSouvenir = i.value.trim(); markDirty(d); };
       });
       main.querySelectorAll('[data-ch-read]').forEach((i) => {
-        i.oninput = () => {
-          const [sn, ci] = i.dataset.chRead.split(':');
-          d.etapes[sn][ci].delaiLecture = Math.round(parseFloat(i.value || '2') * 1000);
-        };
+        i.oninput = () => { d.etapes[curScene][i.dataset.chRead].delaiLecture = Math.round(parseFloat(i.value || '2') * 1000); markDirty(d); };
       });
       main.querySelectorAll('[data-add-rep]').forEach((b) => {
         b.onclick = () => {
-          const [sn, ci] = b.dataset.addRep.split(':');
-          d.etapes[sn][ci].reponses = d.etapes[sn][ci].reponses || [];
-          d.etapes[sn][ci].reponses.push({ texte: '', pauseAvant: 800, tempsEcriture: 2000 });
-          renderEditor();
+          const ch = d.etapes[curScene][b.dataset.addRep];
+          ch.reponses = ch.reponses || [];
+          ch.reponses.push({ texte: '', pauseAvant: 800, tempsEcriture: 2000 });
+          markDirty(d); renderEditor();
         };
       });
       main.querySelectorAll('[data-del-rep]').forEach((b) => {
         b.onclick = () => {
-          const [sn, ci, ri] = b.dataset.delRep.split(':');
-          d.etapes[sn][ci].reponses.splice(parseInt(ri, 10), 1);
-          renderEditor();
+          const [ci, ri] = b.dataset.delRep.split(':');
+          d.etapes[curScene][ci].reponses.splice(parseInt(ri, 10), 1);
+          markDirty(d); renderEditor();
         };
       });
       main.querySelectorAll('[data-rep-txt]').forEach((i) => {
         i.oninput = () => {
-          const [sn, ci, ri] = i.dataset.repTxt.split(':');
-          d.etapes[sn][ci].reponses[ri].texte = i.value;
+          const [ci, ri] = i.dataset.repTxt.split(':');
+          d.etapes[curScene][ci].reponses[ri].texte = i.value;
+          markDirty(d);
         };
       });
       main.querySelectorAll('[data-rep-ms]').forEach((i) => {
         i.oninput = () => {
-          const [sn, ci, ri] = i.dataset.repMs.split(':');
-          d.etapes[sn][ci].reponses[ri].tempsEcriture = Math.round(parseFloat(i.value || '2') * 1000);
+          const [ci, ri] = i.dataset.repMs.split(':');
+          d.etapes[curScene][ci].reponses[ri].tempsEcriture = Math.round(parseFloat(i.value || '2') * 1000);
+          markDirty(d);
         };
+      });
+      main.querySelectorAll('[data-ch-next]').forEach((s) => {
+        s.onchange = () => { d.etapes[curScene][s.dataset.chNext].suivant = s.value || null; markDirty(d); renderEditor(); };
+      });
+      main.querySelectorAll('[data-create-next]').forEach((b) => {
+        b.onclick = () => {
+          const ci = parseInt(b.dataset.createNext, 10);
+          const raw = prompt("Nom de la scène suivante à créer (ex: suite_honnete) :");
+          if (!raw) return;
+          const key = slugify(raw);
+          if (!d.etapes[key]) d.etapes[key] = [];
+          d.etapes[curScene][ci].suivant = key;
+          selectedMsgScene[idx] = key;
+          markDirty(d); renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-jump-scene]').forEach((b) => {
+        b.onclick = () => { selectedMsgScene[idx] = b.dataset.jumpScene; renderEditor(); };
       });
     }
 
-    /* ==================== INTERACTIVE 5-SECOND CALL EDITOR ==================== */
-    function renderCallEditor(main) {
-      const d = currentDraft;
+    /* ==================== 2. APPELS INTERACTIFS (5 SECONDES) ==================== */
+    function renderCallEditor(main, d, idx) {
       d.etapes = d.etapes || {};
-      const stageNames = Object.keys(d.etapes);
+      const sceneNames = Object.keys(d.etapes);
+      if (!selectedCallScene[idx] || !d.etapes[selectedCallScene[idx]]) {
+        selectedCallScene[idx] = d.etapeDepart && d.etapes[d.etapeDepart] ? d.etapeDepart : (sceneNames[0] || '');
+      }
+      const curScene = selectedCallScene[idx];
+      const node = curScene ? d.etapes[curScene] : null;
 
       main.innerHTML = `
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Contact appelé (Appel interactif 5 secondes)</h2>
-              <p class="card-sub">Quand le joueur appelle ce contact ou compose son numéro, il décroche et les choix chronométrés apparaissent.</p>
+              <h2 class="card-title">Appel Interactif (Chrono 5 secondes)</h2>
+              <p class="card-sub">La personne décroche, parle (texte + voix .mp3 optionnelle dans media/appels/), et le joueur a 5s pour répondre.</p>
             </div>
-            ${d._oldFilename ? `<button type="button" class="btn btn-sm btn-danger" id="btn-del-cur">Supprimer</button>` : ''}
+            <button type="button" class="btn btn-sm btn-danger" id="btn-del-call">Supprimer</button>
           </div>
           <div class="grid-3">
-            <div class="field">
-              <label>Prénom / Nom</label>
-              <input id="c-nom" value="${esc(d.nom)}" />
-            </div>
+            <div class="field"><label>Prénom / Nom</label><input id="c-nom" value="${esc(d.nom)}" /></div>
             <div class="field">
               <label>ID du contact</label>
               <input id="c-id" value="${esc(d.contactId || '')}" />
@@ -824,21 +1252,15 @@
                 <button type="button" class="qpill" data-cid="k">k</button>
               </div>
             </div>
-            <div class="field">
-              <label>Numéro de téléphone</label>
-              <input id="c-num" value="${esc(d.numero || '')}" placeholder="06 12 34 56 78" />
-            </div>
+            <div class="field"><label>Numéro de téléphone</label><input id="c-num" value="${esc(d.numero || '')}" /></div>
           </div>
           <div class="grid-2">
+            <div class="field"><label>Durée des sonneries avant décrochage (sec)</label><input id="c-ring" type="number" step="0.5" min="1" max="10" value="${((d.sonneriesMs || 2600) / 1000).toFixed(1)}" /></div>
             <div class="field">
-              <label>Sonneries avant qu'il décroche (secondes)</label>
-              <input id="c-ring" type="number" step="0.5" min="1" max="10" value="${((d.sonneriesMs || 2600) / 1000).toFixed(1)}" />
-            </div>
-            <div class="field">
-              <label>Première réplique quand il décroche</label>
-              <select id="c-start">
-                ${stageNames.map((sn) => `<option value="${esc(sn)}" ${d.etapeDepart === sn ? 'selected' : ''}>${esc(sn)}</option>`).join('')}
-              </select>
+              <label>Couleur avatar</label>
+              <div class="color-row">
+                ${AVATAR_COLORS.map((c) => `<button type="button" class="swatch ${d.avatarCouleur === c ? 'active' : ''}" data-ccolor="${esc(c)}" style="background:${c}"></button>`).join('')}
+              </div>
             </div>
           </div>
         </div>
@@ -846,178 +1268,236 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Étapes de l'appel (${stageNames.length})</h2>
-              <p class="card-sub">Astuce : dépose tes voix .mp3 dans le dossier <strong>media/appels/</strong> pour les choisir dans le menu Audio !</p>
+              <h2 class="card-title">Scènes de l'appel (${sceneNames.length})</h2>
+              <p class="card-sub">Navigue entre les répliques de l'appel comme un scénario Life is Strange.</p>
             </div>
-            <button type="button" class="btn btn-sm btn-blue" id="btn-add-cstage">+ Nouvelle étape d'appel</button>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-new-cscene">+ Nouvelle réplique</button>
           </div>
 
-          ${stageNames.map((sn) => {
-            const node = d.etapes[sn];
-            const choices = node.choix || [];
-            return `
-              <div class="stage-box">
-                <div class="stage-top">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="stage-badge">Étape : ${esc(sn)}</span>
-                    ${d.etapeDepart === sn ? `<span class="stage-start-tag">DÉPART</span>` : ''}
-                    ${node.fin ? `<span class="stage-start-tag" style="background:rgba(239,68,68,0.22);color:#fca5a5;">FIN D'APPEL</span>` : ''}
-                  </div>
-                  <button type="button" class="btn btn-sm btn-danger" data-del-cstage="${esc(sn)}">Supprimer</button>
-                </div>
+          <div class="scene-map">
+            ${sceneNames.map((sn) => {
+              const nd = d.etapes[sn];
+              const hasMaj = Boolean(nd.choixMajeur || (nd.choix || []).some((ch) => ch.majeur));
+              return `
+                <button type="button" class="scene-pill ${sn === curScene ? 'active' : ''} ${hasMaj ? 'has-major' : ''}" data-pick-cscene="${esc(sn)}">
+                  <span>${esc(sn)}</span>
+                  ${d.etapeDepart === sn ? `<span class="tag-start">DÉPART</span>` : ''}
+                  ${hasMaj ? `<span class="tag-major">MAJEUR</span>` : ''}
+                  ${nd.fin ? `<span style="font-size:10px;color:#fca5a5;">FIN</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
 
-                <div class="field">
-                  <label>Ce que dit la personne au téléphone (affiché en direct)</label>
-                  <textarea data-cn-txt="${esc(sn)}" placeholder="Ex: Allô ?! Qui est à l'appareil ?!">${esc(node.texte || '')}</textarea>
-                </div>
-
-                <div class="grid-3">
-                  <div class="field">
-                    <label>Fichier voix (optionnel, dans media/appels/)</label>
-                    <select data-cn-aud="${esc(sn)}">
-                      <option value="">Aucun (texte + durée auto)</option>
-                      ${appData.callAudios.map((af) => `<option value="${esc(af)}" ${node.audio === af ? 'selected' : ''}>${esc(af)}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>Durée de parole (sec, si pas d'audio)</label>
-                    <input type="number" step="0.2" min="1" max="30" data-cn-dur="${esc(sn)}" value="${Number(node.dureeSecondes || 3.5)}" />
-                  </div>
-                  <div class="field">
-                    <label>Chrono pour répondre (secondes)</label>
-                    <input type="number" step="1" min="2" max="20" data-cn-time="${esc(sn)}" value="${Number(node.tempsReponse || 5)}" />
-                  </div>
-                </div>
-
-                <label class="checkbox-row">
-                  <input type="checkbox" data-cn-fin="${esc(sn)}" ${node.fin ? 'checked' : ''} />
-                  <span>Fin d'appel : la personne raccroche après cette phrase</span>
-                </label>
-
-                ${node.fin ? `
-                  <div class="field">
-                    <label>Statut affiché à la fin de l'appel</label>
-                    <input data-cn-msgfin="${esc(sn)}" value="${esc(node.messageFin || "L'interlocuteur a raccroché")}" />
-                  </div>
-                ` : `
-                  <div style="margin-top:8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                      <strong style="font-size:12.5px;color:#7dd3fc;">Choix affichés au joueur (${Number(node.tempsReponse || 5)}s) :</strong>
-                      <button type="button" class="btn btn-sm btn-blue" data-add-cchoice="${esc(sn)}">+ Ajouter un choix</button>
-                    </div>
-                    ${choices.map((ch, ci) => `
-                      <div class="reply-line" style="grid-template-columns:1fr 210px auto;">
-                        <input data-cc-txt="${esc(sn)}:${ci}" value="${esc(ch.texte || '')}" placeholder="Réponse du joueur…" />
-                        <select data-cc-next="${esc(sn)}:${ci}">
-                          <option value="raccrocher" ${!ch.suivant || ch.suivant === 'raccrocher' ? 'selected' : ''}>Raccrocher</option>
-                          ${stageNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Réaction → ${esc(opt)}</option>`).join('')}
-                        </select>
-                        <button type="button" class="btn btn-sm btn-danger" data-del-cchoice="${esc(sn)}:${ci}">×</button>
-                      </div>
-                    `).join('')}
-
-                    <div class="field" style="margin-top:10px;max-width:360px;">
-                      <label style="color:#fbbf24;">Si le joueur ne répond pas dans les ${Number(node.tempsReponse || 5)}s (Silence) :</label>
-                      <select data-cn-timeout="${esc(sn)}">
-                        <option value="raccrocher" ${!node.siTempsEcoule || node.siTempsEcoule === 'raccrocher' ? 'selected' : ''}>Raccrocher immédiatement</option>
-                        ${stageNames.map((opt) => `<option value="${esc(opt)}" ${node.siTempsEcoule === opt ? 'selected' : ''}>Aller à → ${esc(opt)}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-                `}
+          ${node ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong style="font-size:15px;">Réplique : <span style="color:var(--accent);">${esc(curScene)}</span></strong>
+                ${d.etapeDepart !== curScene ? `<button type="button" class="btn btn-sm" id="btn-c-start">Définir comme début d'appel</button>` : `<span class="tag-start">DÉBUT D'APPEL</span>`}
               </div>
-            `;
-          }).join('')}
+              <button type="button" class="btn btn-sm btn-danger" id="btn-del-cscene">Supprimer cette réplique</button>
+            </div>
+
+            <div class="field">
+              <label>1. Ce que dit ${esc(d.nom || 'la personne')} au téléphone :</label>
+              <textarea id="cn-txt">${esc(node.texte || '')}</textarea>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Fichier voix (.mp3 dans media/appels/)</label>
+                <select id="cn-aud">
+                  <option value="">Aucun (sous-titres + durée auto)</option>
+                  ${(appData.callAudios || []).map((af) => `<option value="${esc(af)}" ${node.audio === af ? 'selected' : ''}>${esc(af)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field"><label>Durée de parole (sec)</label><input id="cn-dur" type="number" step="0.2" min="1" max="30" value="${Number(node.dureeSecondes || 3.5)}" /></div>
+              <div class="field"><label>Chrono pour répondre (sec)</label><input id="cn-time" type="number" step="1" min="2" max="20" value="${Number(node.tempsReponse || 5)}" /></div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px;">
+              <label class="toggle-row ${node.choixMajeur ? 'active-major' : ''}">
+                <input type="checkbox" id="cn-major" ${node.choixMajeur ? 'checked' : ''} />
+                <span>Choix Majeur Life is Strange (tous les boutons brillent en bulle savon + son)</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="cn-fin" ${node.fin ? 'checked' : ''} />
+                <span>Fin d'appel (la personne raccroche après cette phrase)</span>
+              </label>
+            </div>
+
+            ${node.fin ? `
+              <div class="field"><label>Statut affiché à la fin</label><input id="cn-msgfin" value="${esc(node.messageFin || "L'interlocuteur a raccroché")}" /></div>
+            ` : `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <strong style="font-size:13.5px;color:#7dd3fc;">2. Choix affichés au joueur (${Number(node.tempsReponse || 5)}s) :</strong>
+                <button type="button" class="btn btn-sm btn-blue" id="btn-add-cchoice">+ Ajouter un choix</button>
+              </div>
+              ${(node.choix || []).map((ch, ci) => {
+                const isMaj = Boolean(ch.majeur || node.choixMajeur);
+                return `
+                  <div class="lis-choice ${isMaj ? 'is-major' : ''}" style="padding:12px 14px;">
+                    <div class="lis-choice-head">
+                      <span class="lis-step-tag">RÉPONSE #${ci + 1}</span>
+                      <div style="display:flex;gap:7px;">
+                        <label class="toggle-row ${isMaj ? 'active-major' : ''}">
+                          <input type="checkbox" data-cc-major="${ci}" ${ch.majeur ? 'checked' : ''} />
+                          <span>Choix Majeur</span>
+                        </label>
+                        <button type="button" class="btn btn-sm btn-danger" data-del-cc="${ci}">Supprimer</button>
+                      </div>
+                    </div>
+                    <div class="field"><input data-cc-txt="${ci}" value="${esc(ch.texte || '')}" placeholder="Ce que le joueur répond…" /></div>
+                    <div class="grid-3">
+                      <div class="field" style="margin-bottom:0;"><label>Notification de conséquence</label><input data-cc-notif="${ci}" value="${esc(ch.notificationConsequence || '')}" placeholder="Ex: Léo s'en souviendra." /></div>
+                      <div class="field" style="margin-bottom:0;"><label>Souvenir enregistré</label><input list="all-souvenirs-list" data-cc-flag="${ci}" value="${esc(ch.souvenir || '')}" placeholder="Ex: leo_confiance" /></div>
+                      <div class="field" style="margin-bottom:0;"><label>Condition (si souvenir)</label><input list="all-souvenirs-list" data-cc-req="${ci}" value="${esc(ch.siSouvenir || '')}" placeholder="Optionnel" /></div>
+                    </div>
+                    <div class="next-scene-bar">
+                      <label>↳ Réaction de ${esc(d.nom || 'contact')} :</label>
+                      <select data-cc-next="${ci}">
+                        <option value="raccrocher" ${!ch.suivant || ch.suivant === 'raccrocher' ? 'selected' : ''}>Raccrocher</option>
+                        ${sceneNames.map((opt) => `<option value="${esc(opt)}" ${ch.suivant === opt ? 'selected' : ''}>Réplique → ${esc(opt)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-sm btn-green" data-cc-create="${ci}">+ Créer & lier</button>
+                      ${ch.suivant && d.etapes[ch.suivant] ? `<button type="button" class="btn btn-sm" data-jump-cscene="${esc(ch.suivant)}">Ouvrir →</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              <div class="field" style="margin-top:12px;max-width:460px;">
+                <label style="color:#fbbf24;">3. Si le joueur ne répond pas dans les ${Number(node.tempsReponse || 5)} secondes (Silence) :</label>
+                <select id="cn-timeout">
+                  <option value="raccrocher" ${!node.siTempsEcoule || node.siTempsEcoule === 'raccrocher' ? 'selected' : ''}>Raccrocher immédiatement</option>
+                  ${sceneNames.map((opt) => `<option value="${esc(opt)}" ${node.siTempsEcoule === opt ? 'selected' : ''}>Réplique → ${esc(opt)}</option>`).join('')}
+                </select>
+              </div>
+            `}
+          ` : ''}
         </div>
       `;
 
-      main.querySelector('#c-nom').oninput = (e) => { d.nom = e.target.value; };
-      main.querySelector('#c-id').oninput = (e) => { d.contactId = e.target.value; };
-      main.querySelector('#c-num').oninput = (e) => { d.numero = e.target.value; };
-      main.querySelector('#c-ring').oninput = (e) => { d.sonneriesMs = Math.round(parseFloat(e.target.value || '2.6') * 1000); };
-      main.querySelector('#c-start').onchange = (e) => { d.etapeDepart = e.target.value; renderEditor(); };
-      main.querySelectorAll('[data-cid]').forEach((b) => { b.onclick = () => { d.contactId = b.dataset.cid; renderEditor(); }; });
-      main.querySelector('#btn-del-cur')?.addEventListener('click', deleteCurrentItem);
+      main.querySelector('#c-nom').oninput = (e) => { d.nom = e.target.value; markDirty(d); renderSidebar(); };
+      main.querySelector('#c-id').oninput = (e) => { d.contactId = e.target.value; markDirty(d); };
+      main.querySelector('#c-num').oninput = (e) => { d.numero = e.target.value; markDirty(d); };
+      main.querySelector('#c-ring').oninput = (e) => { d.sonneriesMs = Math.round(parseFloat(e.target.value || '2.6') * 1000); markDirty(d); };
+      main.querySelectorAll('[data-cid]').forEach((b) => { b.onclick = () => { d.contactId = b.dataset.cid; markDirty(d); renderEditor(); }; });
+      main.querySelectorAll('[data-ccolor]').forEach((b) => { b.onclick = () => { d.avatarCouleur = b.dataset.ccolor; markDirty(d); renderSidebar(); renderEditor(); }; });
+      main.querySelector('#btn-del-call').onclick = () => deleteItem('appels', idx);
 
-      main.querySelector('#btn-add-cstage').onclick = () => {
-        const raw = prompt("Nom de la nouvelle étape d'appel (ex: reaction_colere, silence_2, fin) :");
+      main.querySelectorAll('[data-pick-cscene]').forEach((b) => { b.onclick = () => { selectedCallScene[idx] = b.dataset.pickCscene; renderEditor(); }; });
+      main.querySelector('#btn-new-cscene').onclick = () => {
+        const raw = prompt("Nom de la nouvelle réplique (ex: colere, silence_2, fin) :");
         if (!raw) return;
         const key = slugify(raw);
-        if (!d.etapes[key]) {
-          d.etapes[key] = { texte: '', audio: '', dureeSecondes: 3.5, tempsReponse: 5, choix: [], siTempsEcoule: 'raccrocher' };
-        }
+        if (!d.etapes[key]) d.etapes[key] = { texte: '', audio: '', dureeSecondes: 3.4, tempsReponse: 5, choix: [], siTempsEcoule: 'raccrocher' };
         if (!d.etapeDepart) d.etapeDepart = key;
-        renderEditor();
+        selectedCallScene[idx] = key;
+        markDirty(d); renderEditor();
       };
-      main.querySelectorAll('[data-del-cstage]').forEach((b) => {
-        b.onclick = () => {
-          const sn = b.dataset.delCstage;
-          if (!confirm(`Supprimer l'étape "${sn}" ?`)) return;
-          delete d.etapes[sn];
-          if (d.etapeDepart === sn) d.etapeDepart = Object.keys(d.etapes)[0] || '';
-          renderEditor();
-        };
-      });
-      main.querySelectorAll('[data-cn-txt]').forEach((t) => { t.oninput = () => { d.etapes[t.dataset.cnTxt].texte = t.value; }; });
-      main.querySelectorAll('[data-cn-aud]').forEach((s) => { s.onchange = () => { d.etapes[s.dataset.cnAud].audio = s.value; }; });
-      main.querySelectorAll('[data-cn-dur]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnDur].dureeSecondes = parseFloat(i.value || '3.5'); }; });
-      main.querySelectorAll('[data-cn-time]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnTime].tempsReponse = parseInt(i.value || '5', 10); }; });
-      main.querySelectorAll('[data-cn-fin]').forEach((c) => { c.onchange = () => { d.etapes[c.dataset.cnFin].fin = c.checked; renderEditor(); }; });
-      main.querySelectorAll('[data-cn-msgfin]').forEach((i) => { i.oninput = () => { d.etapes[i.dataset.cnMsgfin].messageFin = i.value; }; });
-      main.querySelectorAll('[data-cn-timeout]').forEach((s) => { s.onchange = () => { d.etapes[s.dataset.cnTimeout].siTempsEcoule = s.value; }; });
+      if (!node) return;
 
-      main.querySelectorAll('[data-add-cchoice]').forEach((b) => {
+      main.querySelector('#btn-c-start')?.addEventListener('click', () => { d.etapeDepart = curScene; markDirty(d); renderEditor(); });
+      main.querySelector('#btn-del-cscene').onclick = () => {
+        if (!confirm(`Supprimer "${curScene}" ?`)) return;
+        delete d.etapes[curScene];
+        const rem = Object.keys(d.etapes);
+        if (d.etapeDepart === curScene) d.etapeDepart = rem[0] || '';
+        selectedCallScene[idx] = rem[0] || '';
+        markDirty(d); renderEditor();
+      };
+      main.querySelector('#cn-txt').oninput = (e) => { node.texte = e.target.value; markDirty(d); };
+      main.querySelector('#cn-aud').onchange = (e) => { node.audio = e.target.value; markDirty(d); };
+      main.querySelector('#cn-dur').oninput = (e) => { node.dureeSecondes = parseFloat(e.target.value || '3.5'); markDirty(d); };
+      main.querySelector('#cn-time').oninput = (e) => { node.tempsReponse = parseInt(e.target.value || '5', 10); markDirty(d); };
+      main.querySelector('#cn-major').onchange = (e) => { node.choixMajeur = e.target.checked; if (node.choixMajeur) playPreviewMajorSound(); markDirty(d); renderEditor(); };
+      main.querySelector('#cn-fin').onchange = (e) => { node.fin = e.target.checked; markDirty(d); renderEditor(); };
+      main.querySelector('#cn-msgfin')?.addEventListener('input', (e) => { node.messageFin = e.target.value; markDirty(d); });
+      main.querySelector('#cn-timeout')?.addEventListener('change', (e) => { node.siTempsEcoule = e.target.value; markDirty(d); });
+
+      main.querySelector('#btn-add-cchoice')?.addEventListener('click', () => {
+        node.choix = node.choix || [];
+        node.choix.push({ texte: '', majeur: Boolean(node.choixMajeur), notificationConsequence: '', souvenir: '', siSouvenir: '', suivant: 'raccrocher' });
+        markDirty(d); renderEditor();
+      });
+      main.querySelectorAll('[data-del-cc]').forEach((b) => { b.onclick = () => { node.choix.splice(parseInt(b.dataset.delCc, 10), 1); markDirty(d); renderEditor(); }; });
+      main.querySelectorAll('[data-cc-major]').forEach((cb) => {
+        cb.onchange = () => {
+          const ch = node.choix[cb.dataset.ccMajor];
+          ch.majeur = cb.checked;
+          if (ch.majeur && !ch.notificationConsequence) ch.notificationConsequence = 'Cette action aura des conséquences…';
+          markDirty(d); renderEditor();
+        };
+      });
+      main.querySelectorAll('[data-cc-txt]').forEach((i) => { i.oninput = () => { node.choix[i.dataset.ccTxt].texte = i.value; markDirty(d); }; });
+      main.querySelectorAll('[data-cc-notif]').forEach((i) => { i.oninput = () => { node.choix[i.dataset.ccNotif].notificationConsequence = i.value; markDirty(d); }; });
+      main.querySelectorAll('[data-cc-flag]').forEach((i) => { i.oninput = () => { node.choix[i.dataset.ccFlag].souvenir = i.value.trim(); markDirty(d); }; });
+      main.querySelectorAll('[data-cc-req]').forEach((i) => { i.oninput = () => { node.choix[i.dataset.ccReq].siSouvenir = i.value.trim(); markDirty(d); }; });
+      main.querySelectorAll('[data-cc-next]').forEach((s) => { s.onchange = () => { node.choix[s.dataset.ccNext].suivant = s.value; markDirty(d); renderEditor(); }; });
+      main.querySelectorAll('[data-cc-create]').forEach((b) => {
         b.onclick = () => {
-          const node = d.etapes[b.dataset.addCchoice];
-          node.choix = node.choix || [];
-          node.choix.push({ texte: '', suivant: 'raccrocher' });
-          renderEditor();
+          const ci = parseInt(b.dataset.ccCreate, 10);
+          const raw = prompt("Nom de la réplique suivante à créer :");
+          if (!raw) return;
+          const key = slugify(raw);
+          if (!d.etapes[key]) d.etapes[key] = { texte: '', audio: '', dureeSecondes: 3.4, tempsReponse: 5, choix: [], siTempsEcoule: 'raccrocher' };
+          node.choix[ci].suivant = key;
+          selectedCallScene[idx] = key;
+          markDirty(d); renderEditor();
         };
       });
-      main.querySelectorAll('[data-del-cchoice]').forEach((b) => {
-        b.onclick = () => {
-          const [sn, ci] = b.dataset.delCchoice.split(':');
-          d.etapes[sn].choix.splice(parseInt(ci, 10), 1);
-          renderEditor();
-        };
-      });
-      main.querySelectorAll('[data-cc-txt]').forEach((i) => {
-        i.oninput = () => {
-          const [sn, ci] = i.dataset.ccTxt.split(':');
-          d.etapes[sn].choix[ci].texte = i.value;
-        };
-      });
-      main.querySelectorAll('[data-cc-next]').forEach((s) => {
-        s.onchange = () => {
-          const [sn, ci] = s.dataset.ccNext.split(':');
-          d.etapes[sn].choix[ci].suivant = s.value;
-        };
-      });
+      main.querySelectorAll('[data-jump-cscene]').forEach((b) => { b.onclick = () => { selectedCallScene[idx] = b.dataset.jumpCscene; renderEditor(); }; });
     }
 
-    /* ==================== CONFIG EDITOR ==================== */
-    function renderConfigEditor(main) {
-      const c = currentDraft;
-      c.proprietaire = c.proprietaire || {};
+    /* ==================== 3. SOUVENIRS & CONSÉQUENCES OVERVIEW ==================== */
+    function renderConsequencesTab(main) {
+      const flags = collectAllSouvenirs();
       main.innerHTML = `
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Codes secrets du téléphone</h2>
-              <p class="card-sub">Change les codes PIN et les identifiants NéoBanque du jeu.</p>
+              <h2 class="card-title">Mémoire du Jeu — Souvenirs & Conséquences (${flags.size})</h2>
+              <p class="card-sub">Comme dans Life is Strange et Telltale Games : un souvenir déclenché dans Messages peut débloquer ou changer des choix plus tard dans un Appel (et inversement).</p>
             </div>
           </div>
+          ${flags.size === 0 ? `<div style="color:var(--muted);padding:20px;text-align:center;">Aucun souvenir défini pour le moment. Remplis le champ <strong>« Souvenir enregistré »</strong> sur un choix dans Messages ou Appels !</div>` : ''}
+          ${Array.from(flags.entries()).map(([flag, info]) => `
+            <div class="lis-choice" style="padding:13px 15px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="tag-major" style="font-size:11.5px;padding:4px 10px;">Souvenir : ${esc(flag)}</span>
+                <span style="font-size:11.5px;color:var(--muted);">${info.triggers.length} déclencheur(s) • ${info.uses.length} condition(s)</span>
+              </div>
+              <div style="font-size:12.5px;margin-bottom:6px;">
+                <strong style="color:#7dd3fc;">Déclenché par :</strong>
+                ${info.triggers.length ? info.triggers.map((t) => `<div style="margin:3px 0 0 10px;">• <strong>${esc(t.where)}</strong> — « ${esc(t.text)} » ${t.notif ? `<em style="color:#e9d5ff;">(${esc(t.notif)})</em>` : ''}</div>`).join('') : '<span style="color:var(--muted);">Aucun</span>'}
+              </div>
+              <div style="font-size:12.5px;">
+                <strong style="color:#86efac;">Utilisé comme condition dans :</strong>
+                ${info.uses.length ? info.uses.map((u) => `<div style="margin:3px 0 0 10px;">• ${esc(u)}</div>`).join('') : '<span style="color:var(--muted);">Pas encore utilisé comme condition (tu peux le saisir dans « Condition : visible seulement si souvenir » d’un autre choix !)</span>'}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* ==================== 4. CONFIG EDITOR ==================== */
+    function renderConfigEditor(main) {
+      const c = appData.config || (appData.config = {});
+      c.proprietaire = c.proprietaire || {};
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Codes secrets du téléphone</h2></div>
           <div class="grid-3">
-            <div class="field"><label>Code déverrouillage téléphone</label><input id="cfg-tel" maxlength="4" value="${esc(c.codeTelephone || '1805')}" /></div>
-            <div class="field"><label>Code application Photos</label><input id="cfg-pho" maxlength="4" value="${esc(c.codePhotos || '1234')}" /></div>
-            <div class="field"><label>Code application Notes</label><input id="cfg-not" maxlength="4" value="${esc(c.codeNotes || '1234')}" /></div>
+            <div class="field"><label>Code téléphone</label><input id="cfg-tel" maxlength="4" value="${esc(c.codeTelephone || '1805')}" /></div>
+            <div class="field"><label>Code Photos</label><input id="cfg-pho" maxlength="4" value="${esc(c.codePhotos || '1234')}" /></div>
+            <div class="field"><label>Code Notes</label><input id="cfg-not" maxlength="4" value="${esc(c.codeNotes || '1234')}" /></div>
           </div>
           <div class="grid-2">
             <div class="field"><label>Identifiant NéoBanque</label><input id="cfg-bid" value="${esc(c.banqueIdentifiant || '48291037')}" /></div>
             <div class="field"><label>Mot de passe NéoBanque</label><input id="cfg-bpw" value="${esc(c.banqueMotDePasse || '739104')}" /></div>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header"><h2 class="card-title">Profil du propriétaire</h2></div>
           <div class="grid-2">
@@ -1026,75 +1506,161 @@
             <div class="field"><label>Email pCloud</label><input id="cfg-em" value="${esc(c.proprietaire.email || 'l.morel99@pcloud.fr')}" /></div>
             <div class="field"><label>Téléphone</label><input id="cfg-ph" value="${esc(c.proprietaire.phone || '06 78 14 52 90')}" /></div>
           </div>
-          <label class="checkbox-row">
+          <label class="toggle-row" style="margin-top:8px;">
             <input type="checkbox" id="cfg-replace" ${c.remplacerDiscussionsParDefaut ? 'checked' : ''} />
-            <span>Masquer les discussions de démo par défaut (afficher uniquement mes discussions créées ici)</span>
+            <span>Masquer les discussions de démo par défaut (afficher uniquement mes discussions)</span>
           </label>
         </div>
       `;
-
-      main.querySelector('#cfg-tel').oninput = (e) => { c.codeTelephone = e.target.value; };
-      main.querySelector('#cfg-pho').oninput = (e) => { c.codePhotos = e.target.value; };
-      main.querySelector('#cfg-not').oninput = (e) => { c.codeNotes = e.target.value; };
-      main.querySelector('#cfg-bid').oninput = (e) => { c.banqueIdentifiant = e.target.value; };
-      main.querySelector('#cfg-bpw').oninput = (e) => { c.banqueMotDePasse = e.target.value; };
-      main.querySelector('#cfg-fn').oninput = (e) => { c.proprietaire.firstName = e.target.value; };
-      main.querySelector('#cfg-ln').oninput = (e) => { c.proprietaire.lastName = e.target.value; };
-      main.querySelector('#cfg-em').oninput = (e) => { c.proprietaire.email = e.target.value; };
-      main.querySelector('#cfg-ph').oninput = (e) => { c.proprietaire.phone = e.target.value; };
-      main.querySelector('#cfg-replace').onchange = (e) => { c.remplacerDiscussionsParDefaut = e.target.checked; };
+      main.querySelector('#cfg-tel').oninput = (e) => { c.codeTelephone = e.target.value; markDirty(); };
+      main.querySelector('#cfg-pho').oninput = (e) => { c.codePhotos = e.target.value; markDirty(); };
+      main.querySelector('#cfg-not').oninput = (e) => { c.codeNotes = e.target.value; markDirty(); };
+      main.querySelector('#cfg-bid').oninput = (e) => { c.banqueIdentifiant = e.target.value; markDirty(); };
+      main.querySelector('#cfg-bpw').oninput = (e) => { c.banqueMotDePasse = e.target.value; markDirty(); };
+      main.querySelector('#cfg-fn').oninput = (e) => { c.proprietaire.firstName = e.target.value; markDirty(); };
+      main.querySelector('#cfg-ln').oninput = (e) => { c.proprietaire.lastName = e.target.value; markDirty(); };
+      main.querySelector('#cfg-em').oninput = (e) => { c.proprietaire.email = e.target.value; markDirty(); };
+      main.querySelector('#cfg-ph').oninput = (e) => { c.proprietaire.phone = e.target.value; markDirty(); };
+      main.querySelector('#cfg-replace').onchange = (e) => { c.remplacerDiscussionsParDefaut = e.target.checked; markDirty(); };
     }
 
-    /* ==================== SAVE, DELETE & PUBLISH ==================== */
-    async function saveCurrent() {
-      if (!currentDraft) return;
-      const btn = document.getElementById('btn-save');
+    /* ==================== LIVE DISCUSSION SIMULATOR ==================== */
+    let simConv = null;
+    let simMsgs = [];
+    let simStage = null;
+    let simFlags = new Set();
+    let simConseqTimer = null;
+
+    function openSimulator(conv) {
+      simConv = conv;
+      simMsgs = (conv.messagesInitiaux || []).map((m) => ({ ...m }));
+      simStage = conv.etapeDepart || null;
+      simFlags = new Set();
+      document.getElementById('sim-name').textContent = conv.nom || 'Contact';
+      document.getElementById('sim-modal').classList.add('open');
+      renderSim();
+    }
+    function renderSim() {
+      const chat = document.getElementById('sim-chat');
+      const dock = document.getElementById('sim-dock');
+      chat.innerHTML = simMsgs.map((m) => {
+        if (m.qui === 'date') return `<div class="sim-date">${esc(m.texte)}</div>`;
+        return `<div class="sim-bub ${m.qui === 'moi' ? `me ${simConv.estSms ? 'sms' : ''}` : 'them'}">${esc(m.texte)}</div>`;
+      }).join('');
+      chat.scrollTop = chat.scrollHeight;
+
+      const choices = simStage && simConv.etapes && simConv.etapes[simStage]
+        ? simConv.etapes[simStage].filter((ch) => !ch.siSouvenir || simFlags.has(ch.siSouvenir))
+        : [];
+      if (!choices.length) {
+        dock.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:6px;">Fin de la discussion.</div>`;
+        return;
+      }
+      if (choices.some((c) => c.majeur)) playPreviewMajorSound();
+      dock.innerHTML = choices.map((ch, i) => `
+        <button type="button" class="sim-ch ${ch.majeur ? 'major' : ''}" data-sim-ch="${i}">${esc(ch.texte || '…')}</button>
+      `).join('');
+      dock.querySelectorAll('[data-sim-ch]').forEach((btn) => {
+        btn.onclick = () => {
+          const ch = choices[parseInt(btn.dataset.simCh, 10)];
+          simMsgs.push({ qui: 'moi', texte: ch.texte });
+          if (ch.souvenir) simFlags.add(ch.souvenir);
+          if (ch.notificationConsequence || ch.majeur) {
+            playPreviewConseqSound();
+            const box = document.getElementById('sim-conseq');
+            document.getElementById('sim-conseq-txt').textContent = ch.notificationConsequence || 'Cette action aura des conséquences…';
+            box.classList.add('show');
+            clearTimeout(simConseqTimer);
+            simConseqTimer = setTimeout(() => box.classList.remove('show'), 3600);
+          }
+          simStage = null;
+          renderSim();
+          const reps = ch.reponses || [];
+          let delay = 700;
+          reps.forEach((r) => {
+            setTimeout(() => {
+              simMsgs.push({ qui: 'autre', texte: r.texte });
+              renderSim();
+            }, delay);
+            delay += 950;
+          });
+          setTimeout(() => {
+            simStage = ch.suivant || null;
+            renderSim();
+          }, delay + 150);
+        };
+      });
+    }
+    document.getElementById('sim-close').onclick = () => document.getElementById('sim-modal').classList.remove('open');
+    document.getElementById('sim-restart').onclick = () => { if (simConv) openSimulator(simConv); };
+
+    /* ==================== SAVE ALL, DELETE & PUBLISH ==================== */
+    async function saveAll() {
+      const btn = document.getElementById('btn-save-all');
       btn.disabled = true;
       try {
-        const endpoint =
-          activeTab === 'messages' ? '/api/save-message' :
-          activeTab === 'appels' ? '/api/save-call' : '/api/save-config';
-        const res = await fetch(endpoint, {
+        const res = await fetch('/api/save-all', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(currentDraft),
+          body: JSON.stringify({
+            messages: appData.messages,
+            appels: appData.appels,
+            config: appData.config,
+          }),
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || data.buildOutput || 'Erreur lors de la sauvegarde');
-        showToast('Enregistré et jeu reconstruit !');
-        await loadData(false);
-        if (data.filename && activeTab !== 'config') {
-          const list = activeTab === 'messages' ? appData.messages : appData.appels;
-          const idx = list.findIndex((x) => x._filename === data.filename);
-          if (idx >= 0) selectTab(activeTab, idx);
+        if (res.status === 404) {
+          for (const m of appData.messages) {
+            await fetch('/api/save-message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
+          }
+          for (const c of appData.appels) {
+            await fetch('/api/save-call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) });
+          }
+          await fetch('/api/save-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData.config || {}) });
+        } else {
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || data.buildOutput || 'Erreur de sauvegarde');
         }
+        clearDraftStorage();
+        // Refresh filenames cleanly while keeping current tab & selection!
+        const fresh = await (await fetch('/api/data')).json();
+        appData = fresh;
+        (appData.messages || []).forEach((m) => { m._oldFilename = m._filename || null; });
+        (appData.appels || []).forEach((c) => { c._oldFilename = c._filename || null; });
+        renderSidebar();
+        renderEditor();
+        showToast('Tout est enregistré et le jeu est reconstruit !');
+        return true;
       } catch (err) {
         showToast(err.message, true);
+        return false;
       } finally {
         btn.disabled = false;
       }
     }
 
-    async function deleteCurrentItem() {
-      if (!currentDraft || !currentDraft._oldFilename) return;
-      if (!confirm(`Supprimer "${currentDraft.nom || currentDraft._oldFilename}" ?`)) return;
-      const endpoint = activeTab === 'messages' ? '/api/delete-message' : '/api/delete-call';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ filename: currentDraft._oldFilename }),
-      });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('Supprimé !');
-        await loadData(false);
-      } else {
-        showToast('Erreur de suppression', true);
+    async function deleteItem(type, idx) {
+      const list = type === 'messages' ? appData.messages : appData.appels;
+      const item = list[idx];
+      if (!item || !confirm(`Supprimer "${item.nom || item.id || item.contactId}" ?`)) return;
+      if (item._oldFilename) {
+        await fetch(type === 'messages' ? '/api/delete-message' : '/api/delete-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: item._oldFilename }),
+        });
       }
+      list.splice(idx, 1);
+      if (type === 'messages') selectedMsgIdx = Math.max(0, idx - 1);
+      else selectedCallIdx = Math.max(0, idx - 1);
+      markDirty();
+      renderSidebar();
+      renderEditor();
+      showToast('Supprimé !');
     }
 
     async function publishToSamsung() {
-      if (currentDraft) await saveCurrent();
+      const ok = await saveAll();
+      if (!ok) return;
       const btn = document.getElementById('btn-publish');
       btn.disabled = true;
       showToast('Envoi sur GitHub en cours…');
@@ -1110,14 +1676,12 @@
       }
     }
 
-    document.querySelectorAll('.tab-btn').forEach((b) => {
-      b.addEventListener('click', () => selectTab(b.dataset.tab, 0));
-    });
-    document.getElementById('btn-new-item').addEventListener('click', createNewItem);
-    document.getElementById('btn-save').addEventListener('click', saveCurrent);
-    document.getElementById('btn-publish').addEventListener('click', publishToSamsung);
+    document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+    document.getElementById('btn-new-item').onclick = createNewItem;
+    document.getElementById('btn-save-all').onclick = saveAll;
+    document.getElementById('btn-publish').onclick = publishToSamsung;
 
-    loadData();
+    loadInitialData();
   </script>
 </body>
 </html>

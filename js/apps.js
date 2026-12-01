@@ -147,9 +147,12 @@ function renderMessagesApp(container, ctx) {
   const isWaitingReply = ctx.state.waitingConvId === conv.id;
   const bubblesHtml = conv.messages
     .map((m, idx) => {
+      if (m.from === 'date') {
+        return `<div class="chat-date-divider">${esc(m.text)}</div>`;
+      }
       const prev = idx > 0 ? conv.messages[idx - 1] : null;
       const next = idx < conv.messages.length - 1 ? conv.messages[idx + 1] : null;
-      const showTime = shouldShowTimestamp(prev, m);
+      const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);
       const sameNext = next && next.from === m.from && !shouldShowTimestamp(m, next);
       const isLast = idx === conv.messages.length - 1;
       const receiptHtml =
@@ -157,26 +160,44 @@ function renderMessagesApp(container, ctx) {
           ? `<div class="chat-receipt">${esc(m.receipt)}</div>`
           : '';
       return `
-        ${showTime ? `<div class="chat-timestamp">${esc(m.time)}</div>` : ''}
+        ${showTime && m.time ? `<div class="chat-timestamp">${esc(m.time)}</div>` : ''}
         <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''}">${esc(m.text)}</div>
         ${receiptHtml}
       `;
     })
     .join('');
 
-  const choices = conv.choiceStage ? DIALOGUE_CHOICES[conv.choiceStage] : null;
+  const rawChoices = conv.choiceStage ? DIALOGUE_CHOICES[conv.choiceStage] : null;
+  const flags = ctx.state.storyFlags || new Set();
+  const choices = Array.isArray(rawChoices)
+    ? rawChoices.filter((ch) => {
+        if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
+        if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
+        return true;
+      })
+    : null;
+  const hasMajorChoice = Boolean(choices && choices.some((ch) => ch.major));
+
   let bottomBarHtml = '';
   if (isTyping) {
     bottomBarHtml = `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
   } else if (isWaitingReply) {
     bottomBarHtml = `<div class="chat-readonly-bar">Message envoyé…</div>`;
   } else if (choices && choices.length > 0) {
+    if (hasMajorChoice && conv.choiceStage && !ctx.state.playedMajorStages.has(conv.choiceStage)) {
+      ctx.state.playedMajorStages.add(conv.choiceStage);
+      sound.playMajorChoiceAppear();
+    }
     bottomBarHtml = `
       <div class="choices-dock">
-        <div class="choices-label">Choisissez votre réponse</div>
+        ${
+          hasMajorChoice
+            ? `<div class="choice-major-header">Choix important • Conséquences</div>`
+            : `<div class="choices-label">Choisissez votre réponse</div>`
+        }
         ${choices
           .map(
-            (ch) => `<button class="choice-btn" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
+            (ch) => `<button class="choice-btn ${ch.major ? 'choice-major' : ''}" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
           )
           .join('')}
       </div>

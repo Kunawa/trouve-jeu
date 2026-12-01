@@ -174,6 +174,53 @@ class EditorHandler(http.server.BaseHTTPRequestHandler):
             self._send_json({"ok": ok, "buildOutput": msg})
             return
 
+        if self.path == "/api/save-all":
+            msg_folder = ROOT / "scenario" / "messages"
+            call_folder = ROOT / "scenario" / "appels"
+            msg_folder.mkdir(parents=True, exist_ok=True)
+            call_folder.mkdir(parents=True, exist_ok=True)
+
+            saved_msgs = []
+            for item in body.get("messages") or []:
+                m = dict(item)
+                old_file = m.pop("_oldFilename", None)
+                m.pop("_filename", None)
+                m.pop("_dirty", None)
+                slug = safe_slug(m.get("id") or m.get("nom"), "discussion")
+                m["id"] = slug
+                target = msg_folder / f"{slug}.json"
+                if old_file and old_file != target.name and not old_file.startswith("_"):
+                    old_p = msg_folder / Path(old_file).name
+                    if old_p.exists():
+                        old_p.unlink()
+                target.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                saved_msgs.append(target.name)
+
+            saved_calls = []
+            for item in body.get("appels") or []:
+                c = dict(item)
+                old_file = c.pop("_oldFilename", None)
+                c.pop("_filename", None)
+                c.pop("_dirty", None)
+                slug = safe_slug(c.get("contactId") or c.get("nom"), "appel")
+                c["contactId"] = slug
+                target = call_folder / f"{slug}.json"
+                if old_file and old_file != target.name and not old_file.startswith("_"):
+                    old_p = call_folder / Path(old_file).name
+                    if old_p.exists():
+                        old_p.unlink()
+                target.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                saved_calls.append(target.name)
+
+            if isinstance(body.get("config"), dict):
+                cfg_path = ROOT / "config" / "codes.json"
+                cfg_path.parent.mkdir(parents=True, exist_ok=True)
+                cfg_path.write_text(json.dumps(body["config"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+            ok, msg = run_build()
+            self._send_json({"ok": ok, "savedMessages": saved_msgs, "savedCalls": saved_calls, "buildOutput": msg})
+            return
+
         if self.path == "/api/publish":
             ok, build_msg = run_build()
             if not ok:

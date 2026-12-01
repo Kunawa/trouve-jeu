@@ -39,17 +39,27 @@ export const USER_MEDIA = {
             "audio": "",
             "dureeSecondes": 3.8,
             "tempsReponse": 5,
+            "choixMajeur": true,
             "choix": [
               {
                 "texte": "Je ne suis pas Lucas… j'ai trouvé son téléphone par terre !",
+                "majeur": true,
+                "souvenir": "leo_honnete_appel",
+                "notificationConsequence": "Léo sait que tu es honnête — Cette action aura des conséquences…",
                 "suivant": "honnete"
               },
               {
                 "texte": "Écoute-moi vite : où as-tu vu Lucas pour la dernière fois ?",
+                "majeur": true,
+                "souvenir": "leo_enquete_appel",
+                "notificationConsequence": "Léo doute de tes intentions — Cette action aura des conséquences…",
                 "suivant": "enquete"
               },
               {
                 "texte": "Tais-toi et dis-moi qui est K.",
+                "majeur": true,
+                "souvenir": "leo_menace_appel",
+                "notificationConsequence": "Léo te prend pour un suspect — Cette action aura des conséquences…",
                 "suivant": "menace"
               }
             ],

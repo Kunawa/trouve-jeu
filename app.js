@@ -115,17 +115,27 @@ const USER_MEDIA = {
             "audio": "",
             "dureeSecondes": 3.8,
             "tempsReponse": 5,
+            "choixMajeur": true,
             "choix": [
               {
                 "texte": "Je ne suis pas Lucas… j'ai trouvé son téléphone par terre !",
+                "majeur": true,
+                "souvenir": "leo_honnete_appel",
+                "notificationConsequence": "Léo sait que tu es honnête — Cette action aura des conséquences…",
                 "suivant": "honnete"
               },
               {
                 "texte": "Écoute-moi vite : où as-tu vu Lucas pour la dernière fois ?",
+                "majeur": true,
+                "souvenir": "leo_enquete_appel",
+                "notificationConsequence": "Léo doute de tes intentions — Cette action aura des conséquences…",
                 "suivant": "enquete"
               },
               {
                 "texte": "Tais-toi et dis-moi qui est K.",
+                "majeur": true,
+                "souvenir": "leo_menace_appel",
+                "notificationConsequence": "Léo te prend pour un suspect — Cette action aura des conséquences…",
                 "suivant": "menace"
               }
             ],
@@ -885,6 +895,104 @@ class SoundEngine {
       osc.stop(t + 0.19);
     });
   }
+
+  // Atmospheric, slightly tense shimmer when a Life-is-Strange style Major Choice appears
+  playMajorChoiceAppear() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.18 * (this.volume || 0.8), now + 0.22);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    master.connect(ctx.destination);
+
+    // Subtle tense low sub-pulse
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(73.42, now); // D2
+    sub.frequency.exponentialRampToValueAtTime(65.41, now + 1.8);
+    subGain.gain.setValueAtTime(0.42, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+    sub.connect(subGain);
+    subGain.connect(master);
+    sub.start(now);
+    sub.stop(now + 2.0);
+
+    // Ethereal slightly detuned minor-9th shimmer (D4, F4, A4, E5)
+    const freqs = [293.66, 349.23, 440.0, 659.25];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(f + (idx - 1.5) * 0.9, now + idx * 0.06);
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(420, now);
+      lpf.frequency.exponentialRampToValueAtTime(1900, now + 0.65);
+      lpf.frequency.exponentialRampToValueAtTime(520, now + 2.1);
+      g.gain.setValueAtTime(0.0001, now + idx * 0.06);
+      g.gain.linearRampToValueAtTime(0.16, now + idx * 0.06 + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.15);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(master);
+      osc.start(now + idx * 0.06);
+      osc.stop(now + 2.2);
+    });
+  }
+
+  // Resonant haunting swell when a choice triggers a "This action will have consequences" banner
+  playConsequenceSwell() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.8;
+
+    // 1) Reverse-like soft air swell into a dramatic bell chord
+    const bufLen = Math.floor(ctx.sampleRate * 0.55);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(i / bufLen, 2.2) * 0.35;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(480, now);
+    bp.frequency.exponentialRampToValueAtTime(1650, now + 0.52);
+    bp.Q.value = 2.6;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.14 * vol, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
+
+    // 2) Haunting resonant acoustic/glass chord (A3 + E4 + C5 + B4)
+    const tones = [220, 329.63, 523.25, 493.88];
+    tones.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + 0.16 + i * 0.085;
+      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((i === 0 ? 0.12 : 0.075) * vol, t + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 2.35);
+    });
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate([22, 65, 34]); } catch (_) {}
+    }
+  }
 }
 
 const sound = new SoundEngine();
@@ -1153,6 +1261,9 @@ const DIALOGUE_CHOICES = {
     {
       id: 'leo_honest',
       text: "Salut Léo… Je ne suis pas Lucas. J'ai trouvé son téléphone par terre près du Hangar.",
+      major: true,
+      memoryFlag: 'leo_honnete',
+      consequenceNotif: "Léo s'en souviendra — Cette action aura des conséquences…",
       readDelay: 2800,
       replies: [
         { typingMs: 2100, text: "Quoi ?! Attends c'est une blague ?? Où exactement tu l'as trouvé ?" },
@@ -1165,6 +1276,9 @@ const DIALOGUE_CHOICES = {
     {
       id: 'leo_direct',
       text: "J'ai ramassé ce téléphone devant la salle. C'est qui l'homme avec qui tu l'as vu partir ?",
+      major: true,
+      memoryFlag: 'leo_mefiant',
+      consequenceNotif: "Léo se méfie de vous — Cette action aura des conséquences…",
       readDelay: 2600,
       replies: [
         { typingMs: 1900, text: "T'es qui toi ?! Rends-lui son tel tout de suite !" },
@@ -1985,6 +2099,11 @@ const CLUE_CATALOG = {
         DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
           id: ch.id || `${stagePrefix}${stageName}_${ci}`,
           text: ch.texte || ch.text || '...',
+          major: Boolean(ch.majeur || ch.major),
+          consequenceNotif: ch.notificationConsequence || ch.consequenceNotif || '',
+          memoryFlag: ch.souvenir || ch.memoryFlag || '',
+          requiresFlag: ch.siSouvenir || ch.requiresFlag || '',
+          forbidsFlag: ch.siPasSouvenir || ch.forbidsFlag || '',
           readDelay: Number(ch.delaiLecture) > 0 ? Number(ch.delaiLecture) : 2400,
           replies: (ch.reponses || ch.replies || []).map((r) => ({
             pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
@@ -1993,7 +2112,7 @@ const CLUE_CATALOG = {
           })),
           nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
           clueId: ch.indice || null,
-          choiceTag: ch.tagChoix || null,
+          choiceTag: ch.tagChoix || ch.souvenir || null,
         }));
       });
     }
@@ -2009,7 +2128,7 @@ const CLUE_CATALOG = {
       isSms: Boolean(sc.estSms),
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
-        from: m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
+        from: m.qui === 'date' || m.from === 'date' ? 'date' : m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
         text: m.texte || m.text || '',
         time: m.heure || m.time || '',
       })),
@@ -4081,9 +4200,12 @@ function renderMessagesApp(container, ctx) {
   const isWaitingReply = ctx.state.waitingConvId === conv.id;
   const bubblesHtml = conv.messages
     .map((m, idx) => {
+      if (m.from === 'date') {
+        return `<div class="chat-date-divider">${esc(m.text)}</div>`;
+      }
       const prev = idx > 0 ? conv.messages[idx - 1] : null;
       const next = idx < conv.messages.length - 1 ? conv.messages[idx + 1] : null;
-      const showTime = shouldShowTimestamp(prev, m);
+      const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);
       const sameNext = next && next.from === m.from && !shouldShowTimestamp(m, next);
       const isLast = idx === conv.messages.length - 1;
       const receiptHtml =
@@ -4091,26 +4213,44 @@ function renderMessagesApp(container, ctx) {
           ? `<div class="chat-receipt">${esc(m.receipt)}</div>`
           : '';
       return `
-        ${showTime ? `<div class="chat-timestamp">${esc(m.time)}</div>` : ''}
+        ${showTime && m.time ? `<div class="chat-timestamp">${esc(m.time)}</div>` : ''}
         <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''}">${esc(m.text)}</div>
         ${receiptHtml}
       `;
     })
     .join('');
 
-  const choices = conv.choiceStage ? DIALOGUE_CHOICES[conv.choiceStage] : null;
+  const rawChoices = conv.choiceStage ? DIALOGUE_CHOICES[conv.choiceStage] : null;
+  const flags = ctx.state.storyFlags || new Set();
+  const choices = Array.isArray(rawChoices)
+    ? rawChoices.filter((ch) => {
+        if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
+        if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
+        return true;
+      })
+    : null;
+  const hasMajorChoice = Boolean(choices && choices.some((ch) => ch.major));
+
   let bottomBarHtml = '';
   if (isTyping) {
     bottomBarHtml = `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
   } else if (isWaitingReply) {
     bottomBarHtml = `<div class="chat-readonly-bar">Message envoyé…</div>`;
   } else if (choices && choices.length > 0) {
+    if (hasMajorChoice && conv.choiceStage && !ctx.state.playedMajorStages.has(conv.choiceStage)) {
+      ctx.state.playedMajorStages.add(conv.choiceStage);
+      sound.playMajorChoiceAppear();
+    }
     bottomBarHtml = `
       <div class="choices-dock">
-        <div class="choices-label">Choisissez votre réponse</div>
+        ${
+          hasMajorChoice
+            ? `<div class="choice-major-header">Choix important • Conséquences</div>`
+            : `<div class="choices-label">Choisissez votre réponse</div>`
+        }
         ${choices
           .map(
-            (ch) => `<button class="choice-btn" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
+            (ch) => `<button class="choice-btn ${ch.major ? 'choice-major' : ''}" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
           )
           .join('')}
       </div>
@@ -7032,6 +7172,8 @@ function createInitialState() {
     callRecents: clone(INITIAL_CALL_RECENTS),
     openedVoicemails: new Set(),
     clues: new Set(),
+    storyFlags: new Set(),
+    playedMajorStages: new Set(),
     choicesMade: [],
     climaxTriggered: false,
     endingShown: false,
@@ -7044,6 +7186,7 @@ let activeCallContact = null;
 let callTimeout = null;
 let bannerTimer = null;
 let toastTimer = null;
+let conseqTimer = null;
 let lockoutInterval = null;
 let activeAppCleanup = null;
 let hwTorchStream = null;
@@ -7144,6 +7287,8 @@ const els = {
   ccVolFill: $('cc-vol-fill'),
   introOverlay: $('intro-overlay'),
   introStartBtn: $('intro-start-btn'),
+  consequenceBanner: $('consequence-banner'),
+  conseqText: $('conseq-text'),
   lockScreen: $('lock-screen'),
   lockDate: $('lock-date'),
   lockClock: $('lock-clock'),
@@ -7435,6 +7580,19 @@ function showToast(html, isError = false, duration = 2000) {
   els.systemToast.classList.remove('hidden');
   toastTimer = setTimeout(() => {
     hideAnimated(els.systemToast, 200, () => els.systemToast.classList.remove('error'));
+  }, duration);
+}
+
+// Life is Strange / Telltale Consequence Notification ("Cette action aura des conséquences...")
+function showConsequenceBanner(text = 'Cette action aura des conséquences…', duration = 4300) {
+  if (!els.consequenceBanner) return;
+  clearTimeout(conseqTimer);
+  sound.playConsequenceSwell();
+  els.conseqText.textContent = text || 'Cette action aura des conséquences…';
+  els.consequenceBanner.classList.remove('is-closing');
+  els.consequenceBanner.classList.remove('hidden');
+  conseqTimer = setTimeout(() => {
+    hideAnimated(els.consequenceBanner, 340);
   }, duration);
 }
 
@@ -8297,7 +8455,12 @@ function runInteractiveCall(contact, scenario, token) {
 
   const showChoices = (node) => {
     if (token !== activeCallToken) return;
-    const choices = Array.isArray(node.choix) ? node.choix : [];
+    const rawChoices = Array.isArray(node.choix) ? node.choix : [];
+    const choices = rawChoices.filter((ch) => {
+      if (ch.siSouvenir && !state.storyFlags.has(ch.siSouvenir)) return false;
+      if (ch.siPasSouvenir && state.storyFlags.has(ch.siPasSouvenir)) return false;
+      return true;
+    });
     if (!choices.length) {
       if (node.suivant && node.suivant !== 'raccrocher') {
         callNodeTimeout = setTimeout(() => playNode(node.suivant), 550);
@@ -8307,8 +8470,11 @@ function runInteractiveCall(contact, scenario, token) {
       return;
     }
 
+    const hasMajor = Boolean(node.choixMajeur || choices.some((ch) => ch.majeur));
+    if (hasMajor) sound.playMajorChoiceAppear();
+
     els.callWave.classList.remove('speaking');
-    els.callSpeechSpeaker.textContent = `${speakerLabel} ATTEND TA RÉPONSE…`;
+    els.callSpeechSpeaker.textContent = hasMajor ? 'CHOIX IMPORTANT — RÉPONDS VITE' : `${speakerLabel} ATTEND TA RÉPONSE…`;
 
     const totalSec = Number(node.tempsReponse) > 0 ? Number(node.tempsReponse) : 5;
     const totalMs = totalSec * 1000;
@@ -8316,10 +8482,10 @@ function runInteractiveCall(contact, scenario, token) {
     let lastWholeSec = Math.ceil(totalSec);
 
     els.callChoicesList.innerHTML = choices
-      .map(
-        (ch, i) =>
-          `<button type="button" class="call-choice-btn" data-call-choice="${i}">${ch.texte || ch.text || '...'}</button>`
-      )
+      .map((ch, i) => {
+        const isMaj = Boolean(node.choixMajeur || ch.majeur);
+        return `<button type="button" class="call-choice-btn ${isMaj ? 'choice-major' : ''}" data-call-choice="${i}">${ch.texte || ch.text || '...'}</button>`;
+      })
       .join('');
 
     els.callTimerSec.textContent = `${totalSec.toFixed(1)} s`;
@@ -8354,7 +8520,14 @@ function runInteractiveCall(contact, scenario, token) {
 
       sound.playTap(1.1);
       if (choice.indice) discoverClue(choice.indice);
-      if (choice.tagChoix) recordChoice(choice.tagChoix);
+      if (choice.souvenir) state.storyFlags.add(choice.souvenir);
+      if (choice.tagChoix || choice.souvenir) {
+        state.choicesMade.push(choice.tagChoix || choice.souvenir);
+        updateCompanionPanel();
+      }
+      if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
+        showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
+      }
 
       els.callSpeechCard.classList.add('player-turn');
       els.callSpeechSpeaker.textContent = 'TOI';
@@ -9429,8 +9602,12 @@ function selectDialogueChoice(convId, choiceId) {
   conv.timeLabel = 'maint.';
   conv.choiceStage = null;
 
+  if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
   if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
   if (choice.clueId) discoverClue(choice.clueId);
+  if (choice.consequenceNotif || choice.major) {
+    showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
+  }
 
   state.waitingConvId = convId;
   state.typingConvId = null;
