@@ -203,17 +203,16 @@
         <!-- Intro Narrative Overlay -->
         <div class="intro-overlay" id="intro-overlay">
           <div class="intro-card liquid-glass">
-            <div class="intro-badge">DÉMO INTERACTIVE • HISTOIRE À CHOIX</div>
-            <h1>00h19 — Sortie du Hangar</h1>
+            <div class="intro-badge">CHAPITRE 1 • UN TÉLÉPHONE PERDU</div>
+            <h1>Dimanche — Campus désert</h1>
             <p>
-              Le concert de <strong>NEON PULSE</strong> vient de se terminer sous une pluie fine.
-              En coupant par la ruelle près du parking, une lueur bleutée attire votre regard sur le bitume mouillé.
+              La fac est vide : vous êtes venu seul à la BU sans réaliser qu’elle était fermée.
+              Par terre, près de l’entrée, un téléphone abîmé. Impossible de le laisser là : vous le gardez pour le rendre demain matin.
             </p>
             <p class="intro-sub">
-              Un pPhone verrouillé, l’écran encore allumé. Quelqu’un l’a sûrement fait tomber en partant…
-              Essayez de découvrir à qui il appartient.
+              Une heure plus tard, l’appareil s’affole. Les appels et les notifications s’enchaînent sur l’écran verrouillé, mais les messages restent masqués… Ses proches semblent morts d’inquiétude.
             </p>
-            <button type="button" class="intro-start-btn" id="intro-start-btn">Ramasser le téléphone</button>
+            <button type="button" class="intro-start-btn" id="intro-start-btn">Regarder le téléphone</button>
           </div>
         </div>
 
@@ -240,8 +239,8 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.3 3 11.4c0 2.3 1.2 4.3 3.1 5.7-.2 1.3-.8 2.4-1.6 3.1 1.6.1 3.2-.4 4.4-1.2 1 .3 2 .5 3.1.5 5.1 0 9-3.3 9-7.4S17.1 4 12 4z"/></svg>
                 </div>
                 <div class="ln-content">
-                  <div class="ln-row"><strong>Messages</strong><span>il y a 21 min</span></div>
-                  <div class="ln-preview">3 nouveaux messages (verrouillé)</div>
+                  <div class="ln-row"><strong>Lyza</strong><span>il y a 11 min</span></div>
+                  <div class="ln-preview">3 nouveaux messages (contenu masqué)</div>
                 </div>
               </div>
               <div class="lock-notif liquid-glass" data-open-passcode="true">
@@ -249,8 +248,8 @@
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 3.8c.4-.4 1-.5 1.5-.2l2.6 1.8c.5.3.7 1 .4 1.5l-1 2a10 10 0 004.8 4.8l2-1c.5-.3 1.2-.1 1.5.4l1.8 2.6c.3.5.2 1.1-.2 1.5l-1.3 1.3c-1.2 1.2-3 1.5-4.5.8-4.4-2.1-8-5.7-10.1-10.1-.7-1.5-.4-3.3.8-4.5l1.7-1.1z"/></svg>
                 </div>
                 <div class="ln-content">
-                  <div class="ln-row"><strong>Maman ❤️</strong><span>il y a 7 min</span></div>
-                  <div class="ln-preview">2 appels manqués</div>
+                  <div class="ln-row"><strong>Maman ❤️</strong><span>il y a 4 min</span></div>
+                  <div class="ln-preview">3 appels manqués</div>
                 </div>
               </div>
             </div>
@@ -350,24 +349,34 @@
           </div>
 
           <div class="home-content" id="home-content">
+            <!-- pOS Recovery Status Widget (damaged phone after interrupted wipe!) -->
+            <div class="recovery-widget liquid-glass" id="recovery-widget" role="button" tabindex="0">
+              <div class="rw-top">
+                <span class="rw-tag"><span class="rw-dot"></span> pOS Recovery • Suppression interrompue</span>
+                <span class="rw-pct" id="rw-pct">18%</span>
+              </div>
+              <div class="rw-bar"><div class="rw-fill" id="rw-fill" style="width:18%;"></div></div>
+              <div class="rw-sub" id="rw-sub">Système endommagé — Fichiers récupérés au compte-gouttes…</div>
+            </div>
+
             <div class="widgets-row">
               <div class="ios-widget widget-weather liquid-glass" data-open-app="weather">
-                <div class="w-city">Le Hangar</div>
-                <div class="w-temp">11°</div>
+                <div class="w-city">Campus Nord</div>
+                <div class="w-temp">12°</div>
                 <div class="w-cond">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15a4 4 0 01-.5-7.9A5.5 5.5 0 0116.3 6a4 4 0 011.2 7.8"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>
-                  Pluie fine
+                  Couvert
                 </div>
                 <div class="w-hl">Max. 15° Min. 9°</div>
               </div>
               <div class="ios-widget widget-calendar liquid-glass" data-open-app="calendar">
-                <div class="w-cal-day">SAMEDI</div>
-                <div class="w-cal-num">23</div>
+                <div class="w-cal-day">DIMANCHE</div>
+                <div class="w-cal-num">18</div>
                 <div class="w-cal-evt">
                   <span class="w-cal-bar"></span>
                   <div>
-                    <strong>NEON PULSE</strong>
-                    <small>21:00 – Le Hangar</small>
+                    <strong>BU — Fermée</strong>
+                    <small>Rendu fac demain</small>
                   </div>
                 </div>
               </div>
@@ -505,6 +514,15 @@
         </div>
 
         <div class="torch-overlay hidden" id="torch-overlay"></div>
+
+        <!-- Dramatic Damaged-Phone Glitch Layer (slices, RGB tear, signal static) -->
+        <div class="glitch-fx-layer" id="glitch-fx-layer" aria-hidden="true">
+          <div class="gl-slice gl-s1"></div>
+          <div class="gl-slice gl-s2"></div>
+          <div class="gl-slice gl-s3"></div>
+          <div class="gl-chroma"></div>
+          <div class="gl-noise"></div>
+        </div>
       </div>
     </div>
 
@@ -512,8 +530,8 @@
     <aside class="companion-panel liquid-glass" id="companion-panel">
       <div class="cp-header">
         <div>
-          <div class="cp-eyebrow">PROTOTYPE JOUABLE</div>
-          <h2 class="cp-title">Trouvé — Démo</h2>
+          <div class="cp-eyebrow">CHAPITRE 1</div>
+          <h2 class="cp-title">Un téléphone perdu</h2>
         </div>
         <button type="button" class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son" aria-label="Son">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
@@ -521,7 +539,7 @@
       </div>
 
       <p class="cp-desc">
-        Explorez le pPhone retrouvé après le concert pour découvrir l’identité du propriétaire… et ce qui lui est vraiment arrivé.
+        Le téléphone de <strong>Rose</strong>, retrouvé sur le campus un dimanche. Système endommagé après une tentative d’effacement…
       </p>
 
       <div class="cp-section">

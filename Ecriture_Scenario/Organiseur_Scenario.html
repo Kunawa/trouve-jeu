@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organiseur de Scénario — Chapitre 1</title>
+  <style>
+    :root {
+      --bg: #080b14;
+      --side: #0e1322;
+      --card: rgba(22, 28, 46, 0.85);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #8b98b2;
+      --accent: #38bdf8;
+      --purple: #c084fc;
+      --green: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 84%, rgba(192, 132, 252, 0.13), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 246px 1fr;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--side);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      min-height: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+    .brand-ico {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .chap-box { display: flex; flex-direction: column; gap: 6px; }
+    .chap-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted);
+    }
+    .chap-list { display: flex; flex-direction: column; gap: 4px; max-height: 130px; overflow-y: auto; }
+    .chap-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: 9px; border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04); color: #cbd5e1;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .chap-btn.active {
+      background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.45); color: #fff;
+    }
+
+    .sec-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; }
+    .sec-btn {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 11px; border-radius: 10px; border: none;
+      background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .sec-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .sec-btn.active { background: rgba(129, 140, 248, 0.22); color: #fff; }
+    .sec-cnt {
+      margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09); color: #cbd5e1;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); border-radius: 99px; transition: width 0.25s; }
+
+    .side-foot { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .foot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); border: none; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+    /* Main content */
+    .main {
+      padding: 24px 30px 64px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .page-head h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .save-status { font-size: 11.5px; color: #86efac; font-weight: 600; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 18px; margin-bottom: 14px;
+    }
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 800; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 11px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: rgba(8, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 9px;
+      padding: 8px 10px; color: #fff; font-size: 13px; font-family: inherit; outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+    .field textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+
+    /* Character cards */
+    .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .char-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .char-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .char-av {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+
+    /* Timeline */
+    .tl-row {
+      display: grid; grid-template-columns: 145px 1fr 150px auto; gap: 8px;
+      align-items: start; padding: 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+    .tl-row input, .tl-row select {
+      background: rgba(8, 11, 20, 0.75); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px; padding: 7px 9px; color: #fff; font-size: 12.5px; outline: none; width: 100%;
+    }
+
+    /* Apps checklist */
+    .app-row {
+      display: grid; grid-template-columns: 24px 155px 1fr; gap: 10px;
+      align-items: center; padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+    .app-row.done { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06); }
+    .app-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .app-row-name { font-size: 13px; font-weight: 700; }
+    .app-row textarea {
+      background: rgba(8, 11, 20, 0.65); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 7px 9px; color: #fff; font-size: 12.5px;
+      min-height: 40px; resize: vertical; font-family: inherit; outline: none; width: 100%;
+    }
+
+    /* Choice cards */
+    .choice-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px 17px; margin-bottom: 14px;
+    }
+    .choice-card.major {
+      border-color: rgba(244, 200, 255, 0.55);
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.16);
+    }
+    .opt-box {
+      background: rgba(8, 11, 20, 0.62); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .pill-maj {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border); cursor: pointer;
+    }
+    .pill-maj.on {
+      background: linear-gradient(120deg, rgba(125,211,252,0.28), rgba(192,132,252,0.32), rgba(244,114,182,0.28));
+      border-color: rgba(244, 200, 255, 0.65);
+    }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 200;
+      padding: 10px 15px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #fff; font-size: 12.5px; font-weight: 700;
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: 0.18s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      body { grid-template-columns: 1fr; height: auto; overflow: auto; }
+      .grid-2, .grid-3, .char-grid, .tl-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-ico">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      </div>
+      <span>Bible Scénario</span>
+    </div>
+
+    <div class="chap-box">
+      <div class="chap-head">
+        <span>Chapitres</span>
+        <button type="button" class="btn btn-sm btn-blue" id="btn-add-chap">+</button>
+      </div>
+      <div class="chap-list" id="chap-list"></div>
+    </div>
+
+    <nav class="sec-nav" id="sec-nav">
+      <button type="button" class="sec-btn active" data-sec="fil">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Fil rouge
+      </button>
+      <button type="button" class="sec-btn" data-sec="persos">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Personnages <span class="sec-cnt" id="cnt-persos">0</span>
+      </button>
+      <button type="button" class="sec-btn" data-sec="chrono">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Chronologie <span class="sec-cnt" id="cnt-chrono">0</span>
+      </button>
+      <button type="button" class="sec-btn" data-sec="applis">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Applis & Indices <span class="sec-cnt" id="cnt-applis">0/11</span>
+      </button>
+      <button type="button" class="sec-btn" data-sec="choix">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+        Choix & Conséquences <span class="sec-cnt" id="cnt-choix">0</span>
+      </button>
+      <button type="button" class="sec-btn" data-sec="fins">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        Fins <span class="sec-cnt" id="cnt-fins">0</span>
+      </button>
+    </nav>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="prog-label">Chapitre 1</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="side-foot">
+      <button type="button" class="btn btn-green" id="btn-export-md">Exporter en .md</button>
+      <div class="foot-row">
+        <button type="button" class="btn btn-sm" id="btn-export-json">Sauvegarde</button>
+        <button type="button" class="btn btn-sm" id="btn-import-json">Charger</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none;" />
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap" id="content"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'trouve_bible_scenario_v2';
+    const APPS_LIST = [
+      'Écran verrouillé', 'Messages', 'Téléphone & Boîte vocale', 'Photos & Vidéos',
+      'Notes', 'Dictaphone', 'Kefa', 'Surfari (Googol)', 'NéoBanque', 'Amazoof', 'Plans & Calendrier'
+    ];
+    const COLORS = ['#0ea5e9', '#22c55e', '#f43f5e', '#f97316', '#a855f7', '#eab308', '#64748b'];
+
+    function createChapter(num) {
+      if (num === 1) {
+        return {
+          id: 'chap_1_rose',
+          titre: 'Chapitre 1',
+          sousTitre: 'Un téléphone perdu',
+          pitch: "Un dimanche sur un campus désert (BU fermée), je trouve le téléphone de Rose. Avant de le jeter, elle a tenté de tout effacer, mais une erreur interne a interrompu la suppression. Entre bugs, Recovery au compte-gouttes et proches inquiets, je découvre qu'elle subissait un harcèlement grave. Objectif : comprendre qui se cache derrière, percer le silence de l'entourage et de la fac, et retrouver Rose avant qu'il ne soit trop tard.",
+          debut: "Dimanche devant la BU fermée : je ramasse le téléphone. Une heure plus tard, appels et notifications s'enchaînent (contenu masqué). Maman ne décroche pas en urgence. Je tente de le déverrouiller.",
+          milieu: "Le pOS Recovery restaure des fragments au fil de mes choix et appels : escalade du harcèlement anonyme, amies nuancées (Lyza, Laura, Clémence, Pauline), rupture avec Alejandro, signalement ignoré par la fac.",
+          climax: "Le harceleur comprend que quelqu'un d'autre a rallumé le téléphone de Rose. Les derniers fragments et le poids de l'imposture mènent à une décision cruciale pour localiser Rose.",
+          codes: [
+            { nom: 'Code téléphone', valeur: '1805', indice: "Date sur l'écran verrouillé / indice proche" },
+            { nom: 'Code Photos', valeur: '1234', indice: 'Fragment de note' },
+            { nom: 'Code Notes', valeur: '1234', indice: 'Récupération partielle' },
+            { nom: 'NéoBanque', valeur: '48291037 / 739104', indice: 'Notes verrouillées' },
+          ],
+          personnages: [
+            { nom: 'Rose', role: 'Propriétaire du téléphone', secret: "A subi un harcèlement croissant, n'a pas été aidée à temps par la fac, a tenté d'effacer son tel avant de le jeter.", style: 'Retenue, épuisée, phrases courtes', couleur: '#f43f5e' },
+            { nom: 'Maman', role: "Mère de Rose (Contact d'urgence)", secret: "Ne décroche pas au tout début ; morte d'inquiétude ensuite.", style: 'Douce, inquiète, émotive', couleur: '#ec4899' },
+            { nom: 'Lyza', role: 'Amie proche', secret: "N'a pas pris le temps d'écouter Rose jeudi et culpabilise énormément.", style: 'Spontanée, paniquée', couleur: '#0ea5e9' },
+            { nom: 'Laura', role: 'Amie de promo', secret: "Avait vu un premier message étrange il y a 2 semaines mais a cru à une blague.", style: 'Directe, pleine de regrets', couleur: '#f97316' },
+            { nom: 'Clémence', role: 'Amie de promo', secret: "Sait que Rose a fait un signalement à la vie étudiante resté sans suite (délai 15 jours).", style: 'Posée, révoltée par la fac', couleur: '#a855f7' },
+            { nom: 'Pauline', role: 'Amie de promo', secret: 'A repéré les faux comptes sur Kefa et soupçonne quelqu’un de la fac ou Alejandro.', style: 'Observatrice', couleur: '#22c55e' },
+            { nom: 'Alejandro', role: 'Ex-copain', secret: 'Rupture tendue récemment ; suspect au départ mais connaît les endroits où Rose s’isole.', style: 'Défensif puis inquiet', couleur: '#64748b' },
+            { nom: 'Inconnu', role: 'Harceleur (07 80 04 19 72)', secret: "Connaît l'emploi du temps de Rose sur le campus ; surveille si le tel se rallume.", style: 'Froid, intrusif, menaçant', couleur: '#ef4444' },
+          ],
+          chronoAvant: [
+            { quand: 'Il y a 2 semaines', quoi: "Premier message anonyme étrange montré à Laura (pris pour une blague).", appli: 'Messages' },
+            { quand: 'Il y a 1 semaine', quoi: 'Dispute avec Alejandro ; escalade des messages et faux comptes Kefa.', appli: 'Kefa' },
+            { quand: 'Jeudi 15h', quoi: 'Rose essaie de parler à Lyza après le TD mais Lyza file à son job.', appli: 'Messages' },
+            { quand: 'Vendredi 17h', quoi: 'Signalement à la vie étudiante avec Clémence → réponse auto (15 jours).', appli: 'Notes' },
+            { quand: 'Dimanche 14h', quoi: "Nouvelle menace ; Rose lance l'effacement et jette son tel près de la BU.", appli: 'Téléphone & Boîte vocale' },
+          ],
+          chronoPendant: [
+            { quand: 'Dimanche 15h30', quoi: 'Je trouve le téléphone devant la BU fermée et le garde.', appli: 'Écran verrouillé' },
+            { quand: 'Dimanche 16h30', quoi: "Appels et notifs s'affolent ; Maman ne décroche pas → déverrouillage.", appli: 'Écran verrouillé' },
+            { quand: 'En cours', quoi: 'Le pOS Recovery restaure des fragments à chaque choix et appel clé.', appli: 'Messages' },
+          ],
+          applis: APPS_LIST.map((nom) => ({ nom, pret: false, contenu: '' })),
+          choix: [
+            {
+              ou: 'Messages / Appel 5s avec Lyza',
+              situation: "Avouer qu'on n'est pas Rose ou se faire passer pour elle ?",
+              majeur: true,
+              options: [
+                { texte: "Dire la vérité : j'ai trouvé le téléphone de Rose devant la BU.", memoire: 'lyza_verite', consequence: "Lyza aide activement mais panique et prévient les autres." },
+                { texte: "Se faire passer pour Rose pour gagner du temps.", memoire: 'imposture_lyza', consequence: "Lyza doute (ce n'est pas le style de Rose) et se méfie." },
+              ],
+            },
+            {
+              ou: 'Messages avec Alejandro',
+              situation: "Accuser l'ex-copain ou lui demander calmement de l'aide ?",
+              majeur: true,
+              options: [
+                { texte: "L'accuser d'être derrière le harcèlement.", memoire: 'alejandro_accuse', consequence: 'Alejandro se braque et coupe court.' },
+                { texte: "Lui demander où Rose va quand elle ne va pas bien.", memoire: 'alejandro_allie', consequence: "Alejandro révèle les lieux où Rose s'isole sur le campus." },
+              ],
+            },
+          ],
+          fins: [
+            { titre: 'Fin A — Tous unis sur le campus', condition: 'lyza_verite + alejandro_allie + maman_verite', deroulement: 'Les proches convergent ensemble vers la piste laissée par les fragments restaurés.', cliffhanger: 'Un dernier fichier Recovery atteint 100%…' },
+            { titre: 'Fin B — Seul face au harceleur', condition: 'imposture_lyza OU alejandro_accuse', deroulement: "Le joueur avance seul pendant que le harceleur comprend l'imposture.", cliffhanger: 'Un appel entrant inconnu s’affiche sur l’écran qui glitch…' },
+          ],
+        };
+      }
+      return {
+        id: `chap_${num}_${Date.now()}`,
+        titre: `Chapitre ${num}`,
+        sousTitre: '',
+        pitch: '',
+        debut: '',
+        milieu: '',
+        climax: '',
+        codes: [
+          { nom: 'Code téléphone', valeur: '', indice: '' },
+        ],
+        personnages: [],
+        chronoAvant: [{ quand: '', quoi: '', appli: 'Messages' }],
+        chronoPendant: [{ quand: '', quoi: '', appli: 'Messages' }],
+        applis: APPS_LIST.map((nom) => ({ nom, pret: false, contenu: '' })),
+        choix: [],
+        fins: [{ titre: 'Fin A', condition: '', deroulement: '', cliffhanger: '' }],
+      };
+    }
+
+    let state = { activeChap: 0, activeSec: 'fil', chapitres: [createChapter(1)] };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.chapitres) && parsed.chapitres.length) {
+          state = parsed;
+        }
+      }
+    } catch (_) {}
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      updateSidebarMeta();
+    }
+
+    function curChap() {
+      return state.chapitres[state.activeChap] || state.chapitres[0];
+    }
+
+    function updateSidebarMeta() {
+      const ch = curChap();
+      document.getElementById('cnt-persos').textContent = String(ch.personnages.filter((p) => p.nom.trim()).length);
+      document.getElementById('cnt-chrono').textContent = String(ch.chronoAvant.length + ch.chronoPendant.length);
+      const doneApps = ch.applis.filter((a) => a.pret).length;
+      document.getElementById('cnt-applis').textContent = `${doneApps}/${ch.applis.length}`;
+      document.getElementById('cnt-choix').textContent = String(ch.choix.length);
+      document.getElementById('cnt-fins').textContent = String(ch.fins.length);
+
+      const pct = Math.round((doneApps / Math.max(1, ch.applis.length)) * 100);
+      document.getElementById('prog-label').textContent = ch.titre;
+      document.getElementById('prog-pct').textContent = `${pct}%`;
+      document.getElementById('prog-fill').style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('chap-list');
+      list.innerHTML = state.chapitres.map((c, i) => `
+        <button type="button" class="chap-btn ${i === state.activeChap ? 'active' : ''}" data-chap="${i}">
+          <span>${esc(c.titre)}</span>
+        </button>
+      `).join('');
+      list.querySelectorAll('[data-chap]').forEach((b) => {
+        b.onclick = () => { state.activeChap = parseInt(b.dataset.chap, 10); save(); renderAll(); };
+      });
+      document.querySelectorAll('.sec-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.sec === state.activeSec);
+      });
+      updateSidebarMeta();
+    }
+
+    function renderAll() {
+      renderSidebar();
+      const ch = curChap();
+      const el = document.getElementById('content');
+      const sec = state.activeSec;
+
+      if (sec === 'fil') renderFilRouge(el, ch);
+      else if (sec === 'persos') renderPersos(el, ch);
+      else if (sec === 'chrono') renderChrono(el, ch);
+      else if (sec === 'applis') renderApplis(el, ch);
+      else if (sec === 'choix') renderChoix(el, ch);
+      else if (sec === 'fins') renderFins(el, ch);
+    }
+
+    /* 1. FIL ROUGE */
+    function renderFilRouge(el, ch) {
+      el.innerHTML = `
+        <div class="page-head">
+          <h1>${esc(ch.titre)} — Fil rouge</h1>
+          <span class="save-status">Sauvegarde automatique active</span>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div class="field"><label>Nom du chapitre</label><input id="f-titre" value="${esc(ch.titre)}" /></div>
+            <div class="field"><label>Sous-titre</label><input id="f-sous" value="${esc(ch.sousTitre)}" placeholder="Ex : Nuit blanche" /></div>
+          </div>
+          <div class="field"><label>Pitch / Mystère principal</label><textarea id="f-pitch" placeholder="En 2-3 phrases : qui est le propriétaire, que s'est-il passé, que doit découvrir le joueur ?">${esc(ch.pitch)}</textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top"><h2 class="card-title">Structure en 3 temps</h2></div>
+          <div class="field"><label>1. Début (Découverte)</label><textarea id="f-deb" placeholder="Où le joueur trouve le téléphone et premier indice…">${esc(ch.debut)}</textarea></div>
+          <div class="field"><label>2. Milieu (Rebondissement / Twist)</label><textarea id="f-mil" placeholder="Ce qui fait monter la tension…">${esc(ch.milieu)}</textarea></div>
+          <div class="field"><label>3. Climax (Décision finale du chapitre)</label><textarea id="f-cli" placeholder="Le moment décisif de fin de Chapitre 1…">${esc(ch.climax)}</textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h2 class="card-title">Codes secrets du chapitre</h2>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-code">+ Code</button>
+          </div>
+          ${ch.codes.map((c, i) => `
+            <div class="tl-row" style="grid-template-columns:170px 140px 1fr auto;">
+              <input data-cn="${i}" value="${esc(c.nom)}" placeholder="Application / Verrou" />
+              <input data-cv="${i}" value="${esc(c.valeur)}" placeholder="Code (ex: 1805)" />
+              <input data-ci="${i}" value="${esc(c.indice)}" placeholder="Où le joueur trouve cet indice ?" />
+              <button type="button" class="btn btn-sm btn-danger" data-cd="${i}">×</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      el.querySelector('#f-titre').oninput = (e) => { ch.titre = e.target.value; save(); renderSidebar(); };
+      el.querySelector('#f-sous').oninput = (e) => { ch.sousTitre = e.target.value; save(); };
+      el.querySelector('#f-pitch').oninput = (e) => { ch.pitch = e.target.value; save(); };
+      el.querySelector('#f-deb').oninput = (e) => { ch.debut = e.target.value; save(); };
+      el.querySelector('#f-mil').oninput = (e) => { ch.milieu = e.target.value; save(); };
+      el.querySelector('#f-cli').oninput = (e) => { ch.climax = e.target.value; save(); };
+      el.querySelector('#btn-add-code').onclick = () => { ch.codes.push({ nom: '', valeur: '', indice: '' }); save(); renderAll(); };
+      el.querySelectorAll('[data-cn]').forEach((i) => { i.oninput = () => { ch.codes[i.dataset.cn].nom = i.value; save(); }; });
+      el.querySelectorAll('[data-cv]').forEach((i) => { i.oninput = () => { ch.codes[i.dataset.cv].valeur = i.value; save(); }; });
+      el.querySelectorAll('[data-ci]').forEach((i) => { i.oninput = () => { ch.codes[i.dataset.ci].indice = i.value; save(); }; });
+      el.querySelectorAll('[data-cd]').forEach((b) => { b.onclick = () => { ch.codes.splice(parseInt(b.dataset.cd, 10), 1); save(); renderAll(); }; });
+    }
+
+    /* 2. PERSONNAGES */
+    function renderPersos(el, ch) {
+      el.innerHTML = `
+        <div class="page-head">
+          <h1>${esc(ch.titre)} — Personnages</h1>
+          <button type="button" class="btn btn-blue" id="btn-add-p">+ Personnage</button>
+        </div>
+        <div class="char-grid">
+          ${ch.personnages.map((p, i) => `
+            <div class="char-card">
+              <div class="char-head">
+                <div class="char-av" style="background:${esc(p.couleur || COLORS[i % COLORS.length])}">${esc((p.nom || '?').charAt(0).toUpperCase())}</div>
+                <input data-pn="${i}" value="${esc(p.nom)}" placeholder="Prénom / Nom" style="flex:1;background:transparent;border:none;border-bottom:1px solid var(--border);color:#fff;font-size:15px;font-weight:800;padding:4px 0;outline:none;" />
+                <button type="button" class="btn btn-sm btn-danger" data-pd="${i}">×</button>
+              </div>
+              <div class="field"><label>Rôle / Lien</label><input data-pr="${i}" value="${esc(p.role)}" placeholder="Ex : Meilleur ami, Suspect…" /></div>
+              <div class="field"><label>Ce qu'il sait / Ce qu'il cache</label><textarea data-ps="${i}" placeholder="Son secret, ses mensonges…">${esc(p.secret)}</textarea></div>
+              <div class="field"><label>Façon de parler (SMS / Appels)</label><input data-pt="${i}" value="${esc(p.style)}" placeholder="Ex : messages courts, stressé, poli…" /></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      el.querySelector('#btn-add-p').onclick = () => {
+        ch.personnages.push({ nom: '', role: '', secret: '', style: '', couleur: COLORS[ch.personnages.length % COLORS.length] });
+        save(); renderAll();
+      };
+      el.querySelectorAll('[data-pn]').forEach((i) => { i.oninput = () => { ch.personnages[i.dataset.pn].nom = i.value; save(); }; });
+      el.querySelectorAll('[data-pr]').forEach((i) => { i.oninput = () => { ch.personnages[i.dataset.pr].role = i.value; save(); }; });
+      el.querySelectorAll('[data-ps]').forEach((t) => { t.oninput = () => { ch.personnages[t.dataset.ps].secret = t.value; save(); }; });
+      el.querySelectorAll('[data-pt]').forEach((i) => { i.oninput = () => { ch.personnages[i.dataset.pt].style = i.value; save(); }; });
+      el.querySelectorAll('[data-pd]').forEach((b) => { b.onclick = () => { ch.personnages.splice(parseInt(b.dataset.pd, 10), 1); save(); renderAll(); }; });
+    }
+
+    /* 3. CHRONOLOGIE */
+    function renderChrono(el, ch) {
+      const renderList = (arr, key) => arr.map((ev, i) => `
+        <div class="tl-row">
+          <input data-tq="${key}:${i}" value="${esc(ev.quand)}" placeholder="Date / Heure" />
+          <input data-te="${key}:${i}" value="${esc(ev.quoi)}" placeholder="Ce qui s'est passé…" />
+          <select data-ta="${key}:${i}">
+            ${APPS_LIST.map((a) => `<option value="${esc(a)}" ${ev.appli === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm btn-danger" data-td="${key}:${i}">×</button>
+        </div>
+      `).join('');
+
+      el.innerHTML = `
+        <div class="page-head"><h1>${esc(ch.titre)} — Chronologie</h1></div>
+        <div class="card">
+          <div class="card-top">
+            <h2 class="card-title">Avant de trouver le téléphone (Passé)</h2>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-av">+ Événement</button>
+          </div>
+          ${renderList(ch.chronoAvant, 'av')}
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <h2 class="card-title">Pendant le ${esc(ch.titre)} (En jeu)</h2>
+            <button type="button" class="btn btn-sm btn-blue" id="btn-add-pd">+ Événement</button>
+          </div>
+          ${renderList(ch.chronoPendant, 'pd')}
+        </div>
+      `;
+      const getArr = (k) => (k === 'av' ? ch.chronoAvant : ch.chronoPendant);
+      el.querySelector('#btn-add-av').onclick = () => { ch.chronoAvant.push({ quand: '', quoi: '', appli: 'Messages' }); save(); renderAll(); };
+      el.querySelector('#btn-add-pd').onclick = () => { ch.chronoPendant.push({ quand: '', quoi: '', appli: 'Messages' }); save(); renderAll(); };
+      el.querySelectorAll('[data-tq]').forEach((i) => { i.oninput = () => { const [k, idx] = i.dataset.tq.split(':'); getArr(k)[idx].quand = i.value; save(); }; });
+      el.querySelectorAll('[data-te]').forEach((i) => { i.oninput = () => { const [k, idx] = i.dataset.te.split(':'); getArr(k)[idx].quoi = i.value; save(); }; });
+      el.querySelectorAll('[data-ta]').forEach((s) => { s.onchange = () => { const [k, idx] = s.dataset.ta.split(':'); getArr(k)[idx].appli = s.value; save(); }; });
+      el.querySelectorAll('[data-td]').forEach((b) => { b.onclick = () => { const [k, idx] = b.dataset.td.split(':'); getArr(k).splice(parseInt(idx, 10), 1); save(); renderAll(); }; });
+    }
+
+    /* 4. APPLIS & INDICES */
+    function renderApplis(el, ch) {
+      el.innerHTML = `
+        <div class="page-head">
+          <h1>${esc(ch.titre)} — Contenu par Application</h1>
+          <span class="save-status">Coche quand l'appli est écrite</span>
+        </div>
+        <div class="card">
+          ${ch.applis.map((a, i) => `
+            <div class="app-row ${a.pret ? 'done' : ''}">
+              <input type="checkbox" data-ap-ok="${i}" ${a.pret ? 'checked' : ''} />
+              <span class="app-row-name">${esc(a.nom)}</span>
+              <textarea data-ap-txt="${i}" placeholder="Indices, messages, photos ou audios à mettre ici…">${esc(a.contenu)}</textarea>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      el.querySelectorAll('[data-ap-ok]').forEach((c) => { c.onchange = () => { ch.applis[c.dataset.apOk].pret = c.checked; save(); renderAll(); }; });
+      el.querySelectorAll('[data-ap-txt]').forEach((t) => { t.oninput = () => { ch.applis[t.dataset.apTxt].contenu = t.value; save(); }; });
+    }
+
+    /* 5. CHOIX & CONSÉQUENCES */
+    function renderChoix(el, ch) {
+      el.innerHTML = `
+        <div class="page-head">
+          <h1>${esc(ch.titre)} — Choix & Conséquences</h1>
+          <button type="button" class="btn btn-blue" id="btn-add-ch">+ Nouveau choix</button>
+        </div>
+        ${ch.choix.map((c, i) => `
+          <div class="choice-card ${c.majeur ? 'major' : ''}">
+            <div class="card-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>Choix #${i + 1}</strong>
+                <button type="button" class="pill-maj ${c.majeur ? 'on' : ''}" data-cmaj="${i}">
+                  ${c.majeur ? 'Choix Majeur (brillant)' : 'Choix simple'}
+                </button>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" data-cdel="${i}">Supprimer</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Où ça se passe</label><input data-cou="${i}" value="${esc(c.ou)}" placeholder="Ex : Messages avec Léo / Appel 5s" /></div>
+              <div class="field"><label>Situation</label><input data-csit="${i}" value="${esc(c.situation)}" placeholder="Le dilemme du joueur…" /></div>
+            </div>
+            ${c.options.map((o, oi) => `
+              <div class="opt-box">
+                <div class="grid-3">
+                  <div class="field"><label>Option ${String.fromCharCode(65 + oi)}</label><input data-ot="${i}:${oi}" value="${esc(o.texte)}" placeholder="Ce que le joueur répond…" /></div>
+                  <div class="field"><label>Mémoire enregistrée</label><input data-om="${i}:${oi}" value="${esc(o.memoire)}" placeholder="Ex : menti_a_leo" /></div>
+                  <div class="field"><label>Conséquence</label><input data-oc="${i}:${oi}" value="${esc(o.consequence)}" placeholder="Ce que ça change ensuite…" /></div>
+                </div>
+              </div>
+            `).join('')}
+            <button type="button" class="btn btn-sm" data-add-opt="${i}">+ Ajouter une option</button>
+          </div>
+        `).join('')}
+      `;
+      el.querySelector('#btn-add-ch').onclick = () => {
+        ch.choix.push({ ou: 'Messages', situation: '', majeur: true, options: [{ texte: '', memoire: '', consequence: '' }, { texte: '', memoire: '', consequence: '' }] });
+        save(); renderAll();
+      };
+      el.querySelectorAll('[data-cmaj]').forEach((b) => { b.onclick = () => { ch.choix[b.dataset.cmaj].majeur = !ch.choix[b.dataset.cmaj].majeur; save(); renderAll(); }; });
+      el.querySelectorAll('[data-cdel]').forEach((b) => { b.onclick = () => { ch.choix.splice(parseInt(b.dataset.cdel, 10), 1); save(); renderAll(); }; });
+      el.querySelectorAll('[data-cou]').forEach((i) => { i.oninput = () => { ch.choix[i.dataset.cou].ou = i.value; save(); }; });
+      el.querySelectorAll('[data-csit]').forEach((i) => { i.oninput = () => { ch.choix[i.dataset.csit].situation = i.value; save(); }; });
+      el.querySelectorAll('[data-add-opt]').forEach((b) => { b.onclick = () => { ch.choix[b.dataset.addOpt].options.push({ texte: '', memoire: '', consequence: '' }); save(); renderAll(); }; });
+      el.querySelectorAll('[data-ot]').forEach((i) => { i.oninput = () => { const [ci, oi] = i.dataset.ot.split(':'); ch.choix[ci].options[oi].texte = i.value; save(); }; });
+      el.querySelectorAll('[data-om]').forEach((i) => { i.oninput = () => { const [ci, oi] = i.dataset.om.split(':'); ch.choix[ci].options[oi].memoire = i.value; save(); }; });
+      el.querySelectorAll('[data-oc]').forEach((i) => { i.oninput = () => { const [ci, oi] = i.dataset.oc.split(':'); ch.choix[ci].options[oi].consequence = i.value; save(); }; });
+    }
+
+    /* 6. FINS */
+    function renderFins(el, ch) {
+      el.innerHTML = `
+        <div class="page-head">
+          <h1>${esc(ch.titre)} — Fins possibles</h1>
+          <button type="button" class="btn btn-blue" id="btn-add-fin">+ Nouvelle fin</button>
+        </div>
+        ${ch.fins.map((f, i) => `
+          <div class="card">
+            <div class="card-top">
+              <input data-ft="${i}" value="${esc(f.titre)}" style="background:transparent;border:none;border-bottom:1px solid var(--border);color:#fff;font-size:15px;font-weight:800;outline:none;" />
+              <button type="button" class="btn btn-sm btn-danger" data-fd="${i}">×</button>
+            </div>
+            <div class="field"><label>Conditions (Mémoires nécessaires)</label><input data-fc="${i}" value="${esc(f.condition)}" placeholder="Ex : si confiance_leo ET indice_parking" /></div>
+            <div class="field"><label>Déroulement de la fin</label><textarea data-fr="${i}" placeholder="Dernier appel / dernier message…">${esc(f.deroulement)}</textarea></div>
+            <div class="field"><label>Cliffhanger vers le chapitre suivant</label><input data-fk="${i}" value="${esc(f.cliffhanger)}" placeholder="Dernière phrase choc…" /></div>
+          </div>
+        `).join('')}
+      `;
+      el.querySelector('#btn-add-fin').onclick = () => {
+        ch.fins.push({ titre: `Fin ${String.fromCharCode(65 + ch.fins.length)}`, condition: '', deroulement: '', cliffhanger: '' });
+        save(); renderAll();
+      };
+      el.querySelectorAll('[data-ft]').forEach((i) => { i.oninput = () => { ch.fins[i.dataset.ft].titre = i.value; save(); }; });
+      el.querySelectorAll('[data-fc]').forEach((i) => { i.oninput = () => { ch.fins[i.dataset.fc].condition = i.value; save(); }; });
+      el.querySelectorAll('[data-fr]').forEach((t) => { t.oninput = () => { ch.fins[t.dataset.fr].deroulement = t.value; save(); }; });
+      el.querySelectorAll('[data-fk]').forEach((i) => { i.oninput = () => { ch.fins[i.dataset.fk].cliffhanger = i.value; save(); }; });
+      el.querySelectorAll('[data-fd]').forEach((b) => { b.onclick = () => { ch.fins.splice(parseInt(b.dataset.fd, 10), 1); save(); renderAll(); }; });
+    }
+
+    /* EXPORT & BACKUP */
+    function downloadText(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('btn-export-md').onclick = () => {
+      const ch = curChap();
+      let md = `# ${ch.titre}${ch.sousTitre ? ' — ' + ch.sousTitre : ''}\n\n`;
+      md += `## Fil rouge\n${ch.pitch || '_À compléter_'}\n\n`;
+      md += `- **Début** : ${ch.debut || '-'}\n- **Milieu** : ${ch.milieu || '-'}\n- **Climax** : ${ch.climax || '-'}\n\n`;
+      md += `### Codes secrets\n` + ch.codes.map((c) => `- **${c.nom}** : \`${c.valeur}\` (${c.indice})`).join('\n') + '\n\n';
+      md += `## Personnages\n` + ch.personnages.map((p) => `- **${p.nom || '?'}** (${p.role}) — Secret : ${p.secret || '-'} | Style : ${p.style || '-'}`).join('\n') + '\n\n';
+      md += `## Chronologie\n### Avant\n` + ch.chronoAvant.map((e) => `- **${e.quand}** [${e.appli}] : ${e.quoi}`).join('\n') + '\n\n';
+      md += `### Pendant\n` + ch.chronoPendant.map((e) => `- **${e.quand}** [${e.appli}] : ${e.quoi}`).join('\n') + '\n\n';
+      md += `## Contenu par Application\n` + ch.applis.map((a) => `- [${a.pret ? 'x' : ' '}] **${a.nom}** : ${a.contenu || '-'}`).join('\n') + '\n\n';
+      md += `## Choix & Conséquences\n` + ch.choix.map((c, i) => `### Choix #${i + 1} (${c.majeur ? 'MAJEUR' : 'Simple'} — ${c.ou})\n${c.situation}\n` + c.options.map((o, j) => `- **${String.fromCharCode(65 + j)}** : ${o.texte} | Mémoire : \`${o.memoire}\` | Conséquence : ${o.consequence}`).join('\n')).join('\n\n') + '\n\n';
+      md += `## Fins\n` + ch.fins.map((f) => `### ${f.titre}\n- Conditions : ${f.condition}\n- Déroulement : ${f.deroulement}\n- Cliffhanger : ${f.cliffhanger}`).join('\n\n') + '\n';
+      downloadText(`${ch.titre.replace(/\s+/g, '_')}.md`, md, 'text/markdown;charset=utf-8');
+      showToast('Chapitre exporté en .md !');
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      downloadText('Sauvegarde_Bible_Scenario.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('Sauvegarde téléchargée !');
+    };
+    document.getElementById('btn-import-json').onclick = () => document.getElementById('import-file').click();
+    document.getElementById('import-file').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.chapitres)) {
+            state = parsed;
+            save(); renderAll();
+            showToast('Sauvegarde chargée !');
+          }
+        } catch (_) { showToast('Fichier invalide'); }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btn-add-chap').onclick = () => {
+      state.chapitres.push(createChapter(state.chapitres.length + 1));
+      state.activeChap = state.chapitres.length - 1;
+      save(); renderAll();
+    };
+    document.querySelectorAll('.sec-btn').forEach((b) => {
+      b.onclick = () => { state.activeSec = b.dataset.sec; save(); renderAll(); };
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

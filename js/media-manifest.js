@@ -15,137 +15,133 @@ export const USER_MEDIA = {
     "banqueIdentifiant": "48291037",
     "banqueMotDePasse": "739104",
     "proprietaire": {
-      "firstName": "Lucas",
-      "lastName": "Morel",
+      "firstName": "Rose",
+      "lastName": "Moreau",
       "birthday": "18 mai",
-      "email": "l.morel99@pcloud.fr",
+      "email": "rose.moreau@pcloud.fr",
       "phone": "06 78 14 52 90",
-      "venue": "Le Hangar",
-      "concert": "NEON PULSE — Live Tour"
+      "venue": "Campus Nord — BU",
+      "concert": "Université — Licence 2"
     }
   },
   "scenarios": {
     "messages": [],
     "appels": [
       {
-        "contactId": "leo",
-        "nom": "Léo",
+        "contactId": "lyza",
+        "nom": "Lyza",
         "numero": "06 91 33 47 18",
+        "relation": "Amie proche (Fac)",
+        "avatarLettre": "L",
+        "avatarCouleur": "linear-gradient(135deg, #38bdf8, #2563eb)",
         "sonneriesMs": 2600,
         "etapeDepart": "debut",
         "etapes": {
           "debut": {
-            "texte": "Allô ?! Lucas ?! Putain enfin tu décroches ! T'es passé où mec, le concert est fini depuis 20 minutes !",
+            "texte": "Rose ?! Putain enfin tu décroches ! Ta mère m'a appelée en pleurant, tu es où ?!",
             "audio": "",
-            "dureeSecondes": 3.8,
+            "dureeSecondes": 3.6,
             "tempsReponse": 5,
             "choixMajeur": true,
             "choix": [
               {
-                "texte": "Je ne suis pas Lucas… j'ai trouvé son téléphone par terre !",
+                "texte": "Ce n'est pas Rose… j'ai trouvé son téléphone par terre devant la BU.",
                 "majeur": true,
-                "souvenir": "leo_honnete_appel",
-                "notificationConsequence": "Léo sait que tu es honnête — Cette action aura des conséquences…",
+                "souvenir": "lyza_verite_appel",
+                "notificationConsequence": "Lyza sait que Rose a jeté son téléphone — Cette action aura des conséquences…",
                 "suivant": "honnete"
               },
               {
-                "texte": "Écoute-moi vite : où as-tu vu Lucas pour la dernière fois ?",
+                "texte": "Ne raccroche pas : qui harcelait Rose sur le campus ?",
                 "majeur": true,
-                "souvenir": "leo_enquete_appel",
-                "notificationConsequence": "Léo doute de tes intentions — Cette action aura des conséquences…",
+                "souvenir": "lyza_enquete_appel",
+                "notificationConsequence": "Lyza se méfie de vous — Cette action aura des conséquences…",
                 "suivant": "enquete"
-              },
-              {
-                "texte": "Tais-toi et dis-moi qui est K.",
-                "majeur": true,
-                "souvenir": "leo_menace_appel",
-                "notificationConsequence": "Léo te prend pour un suspect — Cette action aura des conséquences…",
-                "suivant": "menace"
               }
             ],
             "siTempsEcoule": "silence_1"
           },
           "honnete": {
-            "texte": "Attends… QUOI ?! C'est une blague ?? Lucas ne lâche JAMAIS son tel ! Tu l'as trouvé où exactement ?!",
+            "texte": "Attends… quoi ?! Devant la BU ?! Elle a essayé d'effacer ses données ? Non… Je l'ai même pas écoutée jeudi quand elle voulait me parler…",
             "audio": "",
-            "dureeSecondes": 3.6,
+            "dureeSecondes": 4.2,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Près de la ruelle du parking, à la sortie du Hangar.",
-                "suivant": "parking_ok"
+                "texte": "La récupération du téléphone tourne. Dis-moi où elle pourrait être allée.",
+                "suivant": "piste"
               },
               {
-                "texte": "Je peux pas le dire au téléphone, retrouve-moi devant la porte Nord.",
-                "suivant": "rdv_nord"
+                "texte": "Préviens Laura, Clémence et Pauline, il faut la retrouver vite.",
+                "suivant": "groupe"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
           "enquete": {
-            "texte": "T'es qui toi ?! … Attends, je l'ai vu partir vers le couloir de service Nord avec un mec de la sécu ! Il avait l'air hyper tendu. T'as son téléphone ?!",
+            "texte": "T'es qui toi ?! Pourquoi t'as le téléphone de Rose ?! … Attends. Des messages de harcèlement ? Laura en a vu un il y a deux semaines mais on a cru à une blague !",
             "audio": "",
             "dureeSecondes": 4.2,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Oui, je l'ai ramassé devant le parking. J'essaie de le retrouver.",
-                "suivant": "parking_ok"
+                "texte": "Je veux juste l'aider. Où va-t-elle quand elle ne va pas bien ?",
+                "suivant": "piste"
               },
               {
-                "texte": "Ne préviens personne, je gère.",
-                "suivant": "menace"
+                "texte": "Parle-moi d'Alejandro, son ex.",
+                "suivant": "alejandro"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
-          "menace": {
-            "texte": "Quoi ?! T'es un des mecs qui l'ont suivi ?! Si tu touches à un seul cheveu de Lucas je préviens les flics direct !",
+          "piste": {
+            "texte": "Elle avait déposé un dossier à la vie étudiante avec Clémence… Et quand elle veut être seule, elle va derrière le campus Nord. J'y cours tout de suite, laisse la récupération avancer !",
             "audio": "",
-            "dureeSecondes": 3.8,
+            "dureeSecondes": 4.5,
             "fin": true,
-            "messageFin": "Léo a raccroché brusquement"
+            "messageFin": "Appel terminé — Lyza part sur le campus"
           },
-          "parking_ok": {
-            "texte": "Merde… Le parking Est ?! J'y cours tout de suite ! Fouille ses Photos et son Dictaphone en attendant, il cachait un truc depuis mardi !",
+          "groupe": {
+            "texte": "J'envoie un message à Laura, Clémence et Pauline tout de suite. Fouille ses Notes et ses messages restaurés, dis-moi dès que tu trouves quelque chose !",
+            "audio": "",
+            "dureeSecondes": 4,
+            "fin": true,
+            "messageFin": "Appel terminé"
+          },
+          "alejandro": {
+            "texte": "Ils se sont disputés fort la semaine dernière, oui… mais Alejandro n'est pas le seul à connaître son emploi du temps. Parle-lui directement en Messages, tu verras sa réaction.",
             "audio": "",
             "dureeSecondes": 4.2,
-            "fin": true,
-            "messageFin": "Appel terminé — Léo arrive"
-          },
-          "rdv_nord": {
-            "texte": "Ok bouge pas ! Je fonce à la porte Nord, garde le téléphone allumé !",
-            "audio": "",
-            "dureeSecondes": 3,
             "fin": true,
             "messageFin": "Appel terminé"
           },
           "silence_1": {
-            "texte": "Allô ?! Lucas, tu m'entends ?! Pourquoi tu parles pas ? Réponds bordel !",
+            "texte": "Allô ?! Rose, tu m'entends ?! Pourquoi tu ne dis rien ?!",
             "audio": "",
             "dureeSecondes": 3,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Désolé… ce n'est pas Lucas, j'ai trouvé son téléphone.",
+                "texte": "Désolé… je ne suis pas Rose, j'ai trouvé son téléphone.",
                 "suivant": "honnete"
               },
               {
-                "texte": "Ne raccroche pas, il est peut-être en danger.",
-                "suivant": "parking_ok"
+                "texte": "Il faut la retrouver vite, elle a essayé d'effacer tout son tel.",
+                "suivant": "piste"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
           "silence_fin": {
-            "texte": "Putain j'entends rien, ça coupe… Rappelle-moi ou envoie un message !",
+            "texte": "Ça coupe… Si tu m'entends, écris-moi en Messages tout de suite !",
             "audio": "",
             "dureeSecondes": 2.8,
             "fin": true,
-            "messageFin": "Léo a raccroché (aucune réponse)"
+            "messageFin": "Lyza a raccroché"
           }
         },
-        "_fileKey": "leo"
+        "_fileKey": "lyza"
       }
     ]
   }

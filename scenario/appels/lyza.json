@@ -1,0 +1,115 @@
+{
+  "contactId": "lyza",
+  "nom": "Lyza",
+  "numero": "06 91 33 47 18",
+  "relation": "Amie proche (Fac)",
+  "avatarLettre": "L",
+  "avatarCouleur": "linear-gradient(135deg, #38bdf8, #2563eb)",
+  "sonneriesMs": 2600,
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": {
+      "texte": "Rose ?! Putain enfin tu décroches ! Ta mère m'a appelée en pleurant, tu es où ?!",
+      "audio": "",
+      "dureeSecondes": 3.6,
+      "tempsReponse": 5,
+      "choixMajeur": true,
+      "choix": [
+        {
+          "texte": "Ce n'est pas Rose… j'ai trouvé son téléphone par terre devant la BU.",
+          "majeur": true,
+          "souvenir": "lyza_verite_appel",
+          "notificationConsequence": "Lyza sait que Rose a jeté son téléphone — Cette action aura des conséquences…",
+          "suivant": "honnete"
+        },
+        {
+          "texte": "Ne raccroche pas : qui harcelait Rose sur le campus ?",
+          "majeur": true,
+          "souvenir": "lyza_enquete_appel",
+          "notificationConsequence": "Lyza se méfie de vous — Cette action aura des conséquences…",
+          "suivant": "enquete"
+        }
+      ],
+      "siTempsEcoule": "silence_1"
+    },
+    "honnete": {
+      "texte": "Attends… quoi ?! Devant la BU ?! Elle a essayé d'effacer ses données ? Non… Je l'ai même pas écoutée jeudi quand elle voulait me parler…",
+      "audio": "",
+      "dureeSecondes": 4.2,
+      "tempsReponse": 5,
+      "choix": [
+        {
+          "texte": "La récupération du téléphone tourne. Dis-moi où elle pourrait être allée.",
+          "suivant": "piste"
+        },
+        {
+          "texte": "Préviens Laura, Clémence et Pauline, il faut la retrouver vite.",
+          "suivant": "groupe"
+        }
+      ],
+      "siTempsEcoule": "silence_fin"
+    },
+    "enquete": {
+      "texte": "T'es qui toi ?! Pourquoi t'as le téléphone de Rose ?! … Attends. Des messages de harcèlement ? Laura en a vu un il y a deux semaines mais on a cru à une blague !",
+      "audio": "",
+      "dureeSecondes": 4.2,
+      "tempsReponse": 5,
+      "choix": [
+        {
+          "texte": "Je veux juste l'aider. Où va-t-elle quand elle ne va pas bien ?",
+          "suivant": "piste"
+        },
+        {
+          "texte": "Parle-moi d'Alejandro, son ex.",
+          "suivant": "alejandro"
+        }
+      ],
+      "siTempsEcoule": "silence_fin"
+    },
+    "piste": {
+      "texte": "Elle avait déposé un dossier à la vie étudiante avec Clémence… Et quand elle veut être seule, elle va derrière le campus Nord. J'y cours tout de suite, laisse la récupération avancer !",
+      "audio": "",
+      "dureeSecondes": 4.5,
+      "fin": true,
+      "messageFin": "Appel terminé — Lyza part sur le campus"
+    },
+    "groupe": {
+      "texte": "J'envoie un message à Laura, Clémence et Pauline tout de suite. Fouille ses Notes et ses messages restaurés, dis-moi dès que tu trouves quelque chose !",
+      "audio": "",
+      "dureeSecondes": 4.0,
+      "fin": true,
+      "messageFin": "Appel terminé"
+    },
+    "alejandro": {
+      "texte": "Ils se sont disputés fort la semaine dernière, oui… mais Alejandro n'est pas le seul à connaître son emploi du temps. Parle-lui directement en Messages, tu verras sa réaction.",
+      "audio": "",
+      "dureeSecondes": 4.2,
+      "fin": true,
+      "messageFin": "Appel terminé"
+    },
+    "silence_1": {
+      "texte": "Allô ?! Rose, tu m'entends ?! Pourquoi tu ne dis rien ?!",
+      "audio": "",
+      "dureeSecondes": 3.0,
+      "tempsReponse": 5,
+      "choix": [
+        {
+          "texte": "Désolé… je ne suis pas Rose, j'ai trouvé son téléphone.",
+          "suivant": "honnete"
+        },
+        {
+          "texte": "Il faut la retrouver vite, elle a essayé d'effacer tout son tel.",
+          "suivant": "piste"
+        }
+      ],
+      "siTempsEcoule": "silence_fin"
+    },
+    "silence_fin": {
+      "texte": "Ça coupe… Si tu m'entends, écris-moi en Messages tout de suite !",
+      "audio": "",
+      "dureeSecondes": 2.8,
+      "fin": true,
+      "messageFin": "Lyza a raccroché"
+    }
+  }
+}

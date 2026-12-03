@@ -715,7 +715,7 @@ class SoundEngine {
     });
   }
 
-  // Continuous tense atmospheric melody while the player is facing a Major Choice
+  // Continuous muffled, tense atmospheric melody while the player is facing a Major Choice
   startMajorChoiceLoop() {
     if (this._majorLoopTimer) return;
     this.playMajorChoiceAppear();
@@ -728,34 +728,76 @@ class SoundEngine {
       233.08, 349.23, 440.0, 587.33,
       523.25, 440.0, 329.63, 277.18,
     ];
-    const bass = [73.42, 73.42, 87.31, 87.31, 58.27, 58.27, 55.0, 55.0];
+    const bass = [55.0, 55.0, 65.41, 65.41, 46.25, 46.25, 49.0, 49.0];
+
+    const triggerMuffledThump = (ctx, t, vol, pitch = 58, gainAmt = 0.24) => {
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch * 1.45, t);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.62, t + 0.22);
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(135, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainAmt * vol, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    };
 
     const tick = () => {
       if (!this._majorLoopTimer) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const vol = this.volume || 0.8;
+      const vol = this.volume || 0.85;
       const step = this._majorLoopStep;
       this._majorLoopStep += 1;
 
-      // 1) Delicate echoing pluck note
+      // 1) Muffled, ominous low-end double heartbeat thump (deep & stressful!)
+      if (step % 2 === 0) {
+        const bFreq = bass[Math.floor(step / 2) % bass.length];
+        triggerMuffledThump(ctx, now, vol, bFreq, 0.26);
+        triggerMuffledThump(ctx, now + 0.19, vol, bFreq * 0.92, 0.16);
+
+        // Dark muffled sub-drone bed underneath
+        const dr = ctx.createOscillator();
+        const drLpf = ctx.createBiquadFilter();
+        const drG = ctx.createGain();
+        dr.type = 'triangle';
+        dr.frequency.setValueAtTime(bFreq, now);
+        drLpf.type = 'lowpass';
+        drLpf.frequency.setValueAtTime(115, now);
+        drG.gain.setValueAtTime(0.0001, now);
+        drG.gain.linearRampToValueAtTime(0.14 * vol, now + 0.09);
+        drG.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        dr.connect(drLpf);
+        drLpf.connect(drG);
+        drG.connect(ctx.destination);
+        dr.start(now);
+        dr.stop(now + 0.88);
+      }
+
+      // 2) Delicate muffled echoing pluck note
       const noteFreq = melody[step % melody.length];
       const osc = ctx.createOscillator();
       const lpf = ctx.createBiquadFilter();
       const g = ctx.createGain();
       osc.type = step % 4 === 0 ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(noteFreq, now);
-      // Occasional subtle detuned micro-glitch bend
-      if (step % 7 === 5) {
-        osc.frequency.linearRampToValueAtTime(noteFreq * 0.985, now + 0.09);
-        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.18);
+      if (step % 5 === 3) {
+        osc.frequency.linearRampToValueAtTime(noteFreq * 0.978, now + 0.08);
+        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.19);
       }
       lpf.type = 'lowpass';
-      lpf.frequency.setValueAtTime(1450, now);
-      lpf.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+      lpf.frequency.setValueAtTime(980, now);
+      lpf.frequency.exponentialRampToValueAtTime(290, now + 0.56);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.055 * vol, now + 0.025);
+      g.gain.linearRampToValueAtTime(0.052 * vol, now + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
       osc.connect(lpf);
       lpf.connect(g);
@@ -763,25 +805,9 @@ class SoundEngine {
       osc.start(now);
       osc.stop(now + 0.65);
 
-      // 2) Subtle tense low heartbeat pulse every 2 steps
-      if (step % 2 === 0) {
-        const bFreq = bass[Math.floor(step / 2) % bass.length];
-        const bOsc = ctx.createOscillator();
-        const bG = ctx.createGain();
-        bOsc.type = 'sine';
-        bOsc.frequency.setValueAtTime(bFreq, now);
-        bG.gain.setValueAtTime(0.0001, now);
-        bG.gain.linearRampToValueAtTime(0.085 * vol, now + 0.04);
-        bG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-        bOsc.connect(bG);
-        bG.connect(ctx.destination);
-        bOsc.start(now);
-        bOsc.stop(now + 0.75);
-      }
-
-      // 3) Occasional tiny static glitch sparkle
-      if (step % 6 === 4) {
-        const len = Math.floor(ctx.sampleRate * 0.045);
+      // 3) Subtle muffled glitch static crackle
+      if (step % 4 === 2) {
+        const len = Math.floor(ctx.sampleRate * 0.06);
         const buf = ctx.createBuffer(1, len, ctx.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
@@ -789,11 +815,11 @@ class SoundEngine {
         ns.buffer = buf;
         const bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 2800 + Math.random() * 1400;
-        bp.Q.value = 4;
+        bp.frequency.value = 1400 + Math.random() * 900;
+        bp.Q.value = 3.2;
         const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.03 * vol, now);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        ng.gain.setValueAtTime(0.042 * vol, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
         ns.connect(bp);
         bp.connect(ng);
         ng.connect(ctx.destination);
@@ -801,8 +827,52 @@ class SoundEngine {
       }
     };
 
-    this._majorLoopTimer = setInterval(tick, 440);
-    setTimeout(tick, 320);
+    this._majorLoopTimer = setInterval(tick, 410);
+    setTimeout(tick, 240);
+  }
+
+  // Short crisp digital glitch burst sound (when damaged phone bugs out or restores a fragment)
+  playGlitchBurst(heavy = false) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    const dur = heavy ? 0.24 : 0.11;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const gate = Math.sin(i * 0.09) > -0.2 ? 1 : 0.1;
+      data[i] = (Math.random() * 2 - 1) * gate * (1 - i / len);
+    }
+    const ns = ctx.createBufferSource();
+    ns.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(heavy ? 1100 : 1850, now);
+    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
+    bp.Q.value = 2.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime((heavy ? 0.13 : 0.065) * vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    ns.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    ns.start(now);
+
+    if (heavy) {
+      const sub = ctx.createOscillator();
+      const sg = ctx.createGain();
+      sub.type = 'sawtooth';
+      sub.frequency.setValueAtTime(92, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+      sg.gain.setValueAtTime(0.08 * vol, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      sub.connect(sg);
+      sg.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.21);
+    }
   }
 
   stopMajorChoiceLoop() {

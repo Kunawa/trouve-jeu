@@ -91,137 +91,133 @@ const USER_MEDIA = {
     "banqueIdentifiant": "48291037",
     "banqueMotDePasse": "739104",
     "proprietaire": {
-      "firstName": "Lucas",
-      "lastName": "Morel",
+      "firstName": "Rose",
+      "lastName": "Moreau",
       "birthday": "18 mai",
-      "email": "l.morel99@pcloud.fr",
+      "email": "rose.moreau@pcloud.fr",
       "phone": "06 78 14 52 90",
-      "venue": "Le Hangar",
-      "concert": "NEON PULSE — Live Tour"
+      "venue": "Campus Nord — BU",
+      "concert": "Université — Licence 2"
     }
   },
   "scenarios": {
     "messages": [],
     "appels": [
       {
-        "contactId": "leo",
-        "nom": "Léo",
+        "contactId": "lyza",
+        "nom": "Lyza",
         "numero": "06 91 33 47 18",
+        "relation": "Amie proche (Fac)",
+        "avatarLettre": "L",
+        "avatarCouleur": "linear-gradient(135deg, #38bdf8, #2563eb)",
         "sonneriesMs": 2600,
         "etapeDepart": "debut",
         "etapes": {
           "debut": {
-            "texte": "Allô ?! Lucas ?! Putain enfin tu décroches ! T'es passé où mec, le concert est fini depuis 20 minutes !",
+            "texte": "Rose ?! Putain enfin tu décroches ! Ta mère m'a appelée en pleurant, tu es où ?!",
             "audio": "",
-            "dureeSecondes": 3.8,
+            "dureeSecondes": 3.6,
             "tempsReponse": 5,
             "choixMajeur": true,
             "choix": [
               {
-                "texte": "Je ne suis pas Lucas… j'ai trouvé son téléphone par terre !",
+                "texte": "Ce n'est pas Rose… j'ai trouvé son téléphone par terre devant la BU.",
                 "majeur": true,
-                "souvenir": "leo_honnete_appel",
-                "notificationConsequence": "Léo sait que tu es honnête — Cette action aura des conséquences…",
+                "souvenir": "lyza_verite_appel",
+                "notificationConsequence": "Lyza sait que Rose a jeté son téléphone — Cette action aura des conséquences…",
                 "suivant": "honnete"
               },
               {
-                "texte": "Écoute-moi vite : où as-tu vu Lucas pour la dernière fois ?",
+                "texte": "Ne raccroche pas : qui harcelait Rose sur le campus ?",
                 "majeur": true,
-                "souvenir": "leo_enquete_appel",
-                "notificationConsequence": "Léo doute de tes intentions — Cette action aura des conséquences…",
+                "souvenir": "lyza_enquete_appel",
+                "notificationConsequence": "Lyza se méfie de vous — Cette action aura des conséquences…",
                 "suivant": "enquete"
-              },
-              {
-                "texte": "Tais-toi et dis-moi qui est K.",
-                "majeur": true,
-                "souvenir": "leo_menace_appel",
-                "notificationConsequence": "Léo te prend pour un suspect — Cette action aura des conséquences…",
-                "suivant": "menace"
               }
             ],
             "siTempsEcoule": "silence_1"
           },
           "honnete": {
-            "texte": "Attends… QUOI ?! C'est une blague ?? Lucas ne lâche JAMAIS son tel ! Tu l'as trouvé où exactement ?!",
+            "texte": "Attends… quoi ?! Devant la BU ?! Elle a essayé d'effacer ses données ? Non… Je l'ai même pas écoutée jeudi quand elle voulait me parler…",
             "audio": "",
-            "dureeSecondes": 3.6,
+            "dureeSecondes": 4.2,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Près de la ruelle du parking, à la sortie du Hangar.",
-                "suivant": "parking_ok"
+                "texte": "La récupération du téléphone tourne. Dis-moi où elle pourrait être allée.",
+                "suivant": "piste"
               },
               {
-                "texte": "Je peux pas le dire au téléphone, retrouve-moi devant la porte Nord.",
-                "suivant": "rdv_nord"
+                "texte": "Préviens Laura, Clémence et Pauline, il faut la retrouver vite.",
+                "suivant": "groupe"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
           "enquete": {
-            "texte": "T'es qui toi ?! … Attends, je l'ai vu partir vers le couloir de service Nord avec un mec de la sécu ! Il avait l'air hyper tendu. T'as son téléphone ?!",
+            "texte": "T'es qui toi ?! Pourquoi t'as le téléphone de Rose ?! … Attends. Des messages de harcèlement ? Laura en a vu un il y a deux semaines mais on a cru à une blague !",
             "audio": "",
             "dureeSecondes": 4.2,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Oui, je l'ai ramassé devant le parking. J'essaie de le retrouver.",
-                "suivant": "parking_ok"
+                "texte": "Je veux juste l'aider. Où va-t-elle quand elle ne va pas bien ?",
+                "suivant": "piste"
               },
               {
-                "texte": "Ne préviens personne, je gère.",
-                "suivant": "menace"
+                "texte": "Parle-moi d'Alejandro, son ex.",
+                "suivant": "alejandro"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
-          "menace": {
-            "texte": "Quoi ?! T'es un des mecs qui l'ont suivi ?! Si tu touches à un seul cheveu de Lucas je préviens les flics direct !",
+          "piste": {
+            "texte": "Elle avait déposé un dossier à la vie étudiante avec Clémence… Et quand elle veut être seule, elle va derrière le campus Nord. J'y cours tout de suite, laisse la récupération avancer !",
             "audio": "",
-            "dureeSecondes": 3.8,
+            "dureeSecondes": 4.5,
             "fin": true,
-            "messageFin": "Léo a raccroché brusquement"
+            "messageFin": "Appel terminé — Lyza part sur le campus"
           },
-          "parking_ok": {
-            "texte": "Merde… Le parking Est ?! J'y cours tout de suite ! Fouille ses Photos et son Dictaphone en attendant, il cachait un truc depuis mardi !",
+          "groupe": {
+            "texte": "J'envoie un message à Laura, Clémence et Pauline tout de suite. Fouille ses Notes et ses messages restaurés, dis-moi dès que tu trouves quelque chose !",
+            "audio": "",
+            "dureeSecondes": 4,
+            "fin": true,
+            "messageFin": "Appel terminé"
+          },
+          "alejandro": {
+            "texte": "Ils se sont disputés fort la semaine dernière, oui… mais Alejandro n'est pas le seul à connaître son emploi du temps. Parle-lui directement en Messages, tu verras sa réaction.",
             "audio": "",
             "dureeSecondes": 4.2,
-            "fin": true,
-            "messageFin": "Appel terminé — Léo arrive"
-          },
-          "rdv_nord": {
-            "texte": "Ok bouge pas ! Je fonce à la porte Nord, garde le téléphone allumé !",
-            "audio": "",
-            "dureeSecondes": 3,
             "fin": true,
             "messageFin": "Appel terminé"
           },
           "silence_1": {
-            "texte": "Allô ?! Lucas, tu m'entends ?! Pourquoi tu parles pas ? Réponds bordel !",
+            "texte": "Allô ?! Rose, tu m'entends ?! Pourquoi tu ne dis rien ?!",
             "audio": "",
             "dureeSecondes": 3,
             "tempsReponse": 5,
             "choix": [
               {
-                "texte": "Désolé… ce n'est pas Lucas, j'ai trouvé son téléphone.",
+                "texte": "Désolé… je ne suis pas Rose, j'ai trouvé son téléphone.",
                 "suivant": "honnete"
               },
               {
-                "texte": "Ne raccroche pas, il est peut-être en danger.",
-                "suivant": "parking_ok"
+                "texte": "Il faut la retrouver vite, elle a essayé d'effacer tout son tel.",
+                "suivant": "piste"
               }
             ],
             "siTempsEcoule": "silence_fin"
           },
           "silence_fin": {
-            "texte": "Putain j'entends rien, ça coupe… Rappelle-moi ou envoie un message !",
+            "texte": "Ça coupe… Si tu m'entends, écris-moi en Messages tout de suite !",
             "audio": "",
             "dureeSecondes": 2.8,
             "fin": true,
-            "messageFin": "Léo a raccroché (aucune réponse)"
+            "messageFin": "Lyza a raccroché"
           }
         },
-        "_fileKey": "leo"
+        "_fileKey": "lyza"
       }
     ]
   }
@@ -946,7 +942,7 @@ class SoundEngine {
     });
   }
 
-  // Continuous tense atmospheric melody while the player is facing a Major Choice
+  // Continuous muffled, tense atmospheric melody while the player is facing a Major Choice
   startMajorChoiceLoop() {
     if (this._majorLoopTimer) return;
     this.playMajorChoiceAppear();
@@ -959,34 +955,76 @@ class SoundEngine {
       233.08, 349.23, 440.0, 587.33,
       523.25, 440.0, 329.63, 277.18,
     ];
-    const bass = [73.42, 73.42, 87.31, 87.31, 58.27, 58.27, 55.0, 55.0];
+    const bass = [55.0, 55.0, 65.41, 65.41, 46.25, 46.25, 49.0, 49.0];
+
+    const triggerMuffledThump = (ctx, t, vol, pitch = 58, gainAmt = 0.24) => {
+      const osc = ctx.createOscillator();
+      const lpf = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch * 1.45, t);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.62, t + 0.22);
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(135, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainAmt * vol, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(lpf);
+      lpf.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    };
 
     const tick = () => {
       if (!this._majorLoopTimer) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const vol = this.volume || 0.8;
+      const vol = this.volume || 0.85;
       const step = this._majorLoopStep;
       this._majorLoopStep += 1;
 
-      // 1) Delicate echoing pluck note
+      // 1) Muffled, ominous low-end double heartbeat thump (deep & stressful!)
+      if (step % 2 === 0) {
+        const bFreq = bass[Math.floor(step / 2) % bass.length];
+        triggerMuffledThump(ctx, now, vol, bFreq, 0.26);
+        triggerMuffledThump(ctx, now + 0.19, vol, bFreq * 0.92, 0.16);
+
+        // Dark muffled sub-drone bed underneath
+        const dr = ctx.createOscillator();
+        const drLpf = ctx.createBiquadFilter();
+        const drG = ctx.createGain();
+        dr.type = 'triangle';
+        dr.frequency.setValueAtTime(bFreq, now);
+        drLpf.type = 'lowpass';
+        drLpf.frequency.setValueAtTime(115, now);
+        drG.gain.setValueAtTime(0.0001, now);
+        drG.gain.linearRampToValueAtTime(0.14 * vol, now + 0.09);
+        drG.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        dr.connect(drLpf);
+        drLpf.connect(drG);
+        drG.connect(ctx.destination);
+        dr.start(now);
+        dr.stop(now + 0.88);
+      }
+
+      // 2) Delicate muffled echoing pluck note
       const noteFreq = melody[step % melody.length];
       const osc = ctx.createOscillator();
       const lpf = ctx.createBiquadFilter();
       const g = ctx.createGain();
       osc.type = step % 4 === 0 ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(noteFreq, now);
-      // Occasional subtle detuned micro-glitch bend
-      if (step % 7 === 5) {
-        osc.frequency.linearRampToValueAtTime(noteFreq * 0.985, now + 0.09);
-        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.18);
+      if (step % 5 === 3) {
+        osc.frequency.linearRampToValueAtTime(noteFreq * 0.978, now + 0.08);
+        osc.frequency.linearRampToValueAtTime(noteFreq, now + 0.19);
       }
       lpf.type = 'lowpass';
-      lpf.frequency.setValueAtTime(1450, now);
-      lpf.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+      lpf.frequency.setValueAtTime(980, now);
+      lpf.frequency.exponentialRampToValueAtTime(290, now + 0.56);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.055 * vol, now + 0.025);
+      g.gain.linearRampToValueAtTime(0.052 * vol, now + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
       osc.connect(lpf);
       lpf.connect(g);
@@ -994,25 +1032,9 @@ class SoundEngine {
       osc.start(now);
       osc.stop(now + 0.65);
 
-      // 2) Subtle tense low heartbeat pulse every 2 steps
-      if (step % 2 === 0) {
-        const bFreq = bass[Math.floor(step / 2) % bass.length];
-        const bOsc = ctx.createOscillator();
-        const bG = ctx.createGain();
-        bOsc.type = 'sine';
-        bOsc.frequency.setValueAtTime(bFreq, now);
-        bG.gain.setValueAtTime(0.0001, now);
-        bG.gain.linearRampToValueAtTime(0.085 * vol, now + 0.04);
-        bG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-        bOsc.connect(bG);
-        bG.connect(ctx.destination);
-        bOsc.start(now);
-        bOsc.stop(now + 0.75);
-      }
-
-      // 3) Occasional tiny static glitch sparkle
-      if (step % 6 === 4) {
-        const len = Math.floor(ctx.sampleRate * 0.045);
+      // 3) Subtle muffled glitch static crackle
+      if (step % 4 === 2) {
+        const len = Math.floor(ctx.sampleRate * 0.06);
         const buf = ctx.createBuffer(1, len, ctx.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
@@ -1020,11 +1042,11 @@ class SoundEngine {
         ns.buffer = buf;
         const bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 2800 + Math.random() * 1400;
-        bp.Q.value = 4;
+        bp.frequency.value = 1400 + Math.random() * 900;
+        bp.Q.value = 3.2;
         const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.03 * vol, now);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        ng.gain.setValueAtTime(0.042 * vol, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
         ns.connect(bp);
         bp.connect(ng);
         ng.connect(ctx.destination);
@@ -1032,8 +1054,52 @@ class SoundEngine {
       }
     };
 
-    this._majorLoopTimer = setInterval(tick, 440);
-    setTimeout(tick, 320);
+    this._majorLoopTimer = setInterval(tick, 410);
+    setTimeout(tick, 240);
+  }
+
+  // Short crisp digital glitch burst sound (when damaged phone bugs out or restores a fragment)
+  playGlitchBurst(heavy = false) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    const dur = heavy ? 0.24 : 0.11;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const gate = Math.sin(i * 0.09) > -0.2 ? 1 : 0.1;
+      data[i] = (Math.random() * 2 - 1) * gate * (1 - i / len);
+    }
+    const ns = ctx.createBufferSource();
+    ns.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(heavy ? 1100 : 1850, now);
+    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
+    bp.Q.value = 2.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime((heavy ? 0.13 : 0.065) * vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    ns.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    ns.start(now);
+
+    if (heavy) {
+      const sub = ctx.createOscillator();
+      const sg = ctx.createGain();
+      sub.type = 'sawtooth';
+      sub.frequency.setValueAtTime(92, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+      sg.gain.setValueAtTime(0.08 * vol, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      sub.connect(sg);
+      sg.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.21);
+    }
   }
 
   stopMajorChoiceLoop() {
@@ -1172,13 +1238,13 @@ const BANK_CREDENTIALS = {
 
 const OWNER_PROFILE = Object.assign(
   {
-    firstName: 'Lucas',
-    lastName: 'Morel',
+    firstName: 'Rose',
+    lastName: 'Moreau',
     birthday: '18 mai',
-    email: 'l.morel99@pcloud.fr',
+    email: 'rose.moreau@pcloud.fr',
     phone: '06 78 14 52 90',
-    venue: 'Le Hangar',
-    concert: 'NEON PULSE — Live Tour',
+    venue: 'Campus Nord — BU',
+    concert: 'Université — Licence 2',
   },
   _cfg.proprietaire || {}
 );
@@ -1192,7 +1258,7 @@ const EMERGENCY_CONTACTS = [
     avatarText: 'M',
     avatarColor: 'linear-gradient(135deg, #ff6b8b, #e84393)',
     voicemailTranscript:
-      "« Bonjour, vous êtes bien sur le répondeur de Claire Morel. Je ne peux pas répondre pour le moment, surtout s'il est tard ! Laissez-moi un message et je vous rappelle demain matin. »",
+      "« Bonjour, vous êtes sur la messagerie de Claire Moreau. Je ne peux pas répondre pour l'instant, laissez-moi un message. Rose, si c'est toi, rappelle-moi dès que tu peux… »",
   },
 ];
 
@@ -1202,290 +1268,445 @@ const CONTACTS = [
     name: 'Maman ❤️',
     relation: 'Mère • Contact d’urgence',
     phone: '06 42 88 19 04',
-    email: 'claire.morel@orange.fr',
-    note: 'Ne pas oublier de passer dimanche pour le déjeuner avec Inès.',
+    email: 'claire.moreau@orange.fr',
+    note: 'Appeler ce week-end.',
     avatarText: 'M',
     avatarColor: 'linear-gradient(135deg, #ff6b8b, #e84393)',
     favorite: true,
     emergency: true,
     answerBehavior: 'no-answer',
     voicemailTranscript:
-      "« Bonjour, vous êtes bien sur le répondeur de Claire Morel. Je ne peux pas répondre pour le moment, laissez un message... »",
+      "« Bonjour, vous êtes sur la messagerie de Claire Moreau. Je ne peux pas répondre pour le moment, laissez un message… »",
   },
   {
-    id: 'leo',
-    name: 'Léo',
-    relation: 'Meilleur pote',
+    id: 'lyza',
+    name: 'Lyza',
+    relation: 'Amie proche (Fac)',
     phone: '06 91 33 47 18',
-    email: 'leo.v@gmail.com',
-    note: 'Billets concert Le Hangar envoyés le 12.',
+    email: 'lyza.b@pcloud.fr',
+    note: 'Groupe TD mardi et jeudi.',
     avatarText: 'L',
-    avatarColor: 'linear-gradient(135deg, #4facfe, #007aff)',
+    avatarColor: 'linear-gradient(135deg, #38bdf8, #2563eb)',
     favorite: true,
     emergency: false,
     answerBehavior: 'voicemail',
     voicemailTranscript:
-      "« C'est Léo ! Si t'es au concert, j'entends rien, envoie un message plutôt ! »",
+      "« C'est Lyza, laisse un message si je décroche pas. »",
   },
   {
-    id: 'clara',
-    name: 'Clara',
-    relation: 'Collectif Photo',
+    id: 'laura',
+    name: 'Laura',
+    relation: 'Amie (Promo)',
     phone: '06 55 20 84 61',
-    email: 'clara.delacroix@studio-nord.fr',
-    note: 'Accréditation presse Le Hangar.',
-    avatarText: 'C',
-    avatarColor: 'linear-gradient(135deg, #a18cd1, #6c5ce7)',
+    email: 'laura.d@pcloud.fr',
+    note: 'Notes de cours amphi B.',
+    avatarText: 'La',
+    avatarColor: 'linear-gradient(135deg, #f97316, #ea580c)',
     favorite: true,
     emergency: false,
     answerBehavior: 'voicemail',
     voicemailTranscript:
-      "« Salut, c'est Clara. Je suis en shoot ou je dors, laisse un texto ! »",
+      "« Salut, c'est Laura. Je suis pas dispo là, envoie plutôt un message ! »",
   },
   {
-    id: 'k',
-    name: 'Numéro inconnu (K.)',
+    id: 'clemence',
+    name: 'Clémence',
+    relation: 'Amie (Promo)',
+    phone: '06 64 12 90 33',
+    email: 'clemence.v@pcloud.fr',
+    note: 'A accompagné Rose à la vie étudiante.',
+    avatarText: 'C',
+    avatarColor: 'linear-gradient(135deg, #a855f7, #6366f1)',
+    favorite: false,
+    emergency: false,
+    answerBehavior: 'voicemail',
+    voicemailTranscript:
+      "« Bonjour, c'est Clémence. Laissez-moi un message et je vous rappelle. »",
+  },
+  {
+    id: 'pauline',
+    name: 'Pauline',
+    relation: 'Amie (Promo)',
+    phone: '06 19 48 77 02',
+    email: 'pauline.r@pcloud.fr',
+    note: '',
+    avatarText: 'P',
+    avatarColor: 'linear-gradient(135deg, #10b981, #059669)',
+    favorite: false,
+    emergency: false,
+    answerBehavior: 'voicemail',
+    voicemailTranscript:
+      "« Coucou c'est Pauline, je peux pas répondre, laisse un texto ! »",
+  },
+  {
+    id: 'alejandro',
+    name: 'Alejandro',
+    relation: 'Ex-copain',
+    phone: '06 83 71 24 55',
+    email: 'alejandro.m@pcloud.fr',
+    note: '',
+    avatarText: 'A',
+    avatarColor: 'linear-gradient(135deg, #64748b, #334155)',
+    favorite: false,
+    emergency: false,
+    answerBehavior: 'voicemail',
+    voicemailTranscript:
+      "« Messagerie d'Alejandro. Laissez un message après le bip. »",
+  },
+  {
+    id: 'inconnu',
+    name: 'Numéro masqué',
     relation: 'Non enregistré',
     phone: '07 80 04 19 72',
     email: '',
     note: '',
     avatarText: '?',
-    avatarColor: 'linear-gradient(135deg, #434343, #1c1c1e)',
+    avatarColor: 'linear-gradient(135deg, #3f3f46, #18181b)',
     favorite: false,
     emergency: false,
     answerBehavior: 'busy-eerie',
     voicemailTranscript:
-      "« Le correspondant que vous essayez de joindre a raccroché. »",
+      "« Le correspondant a raccroché. »",
   },
 ];
 
 const INITIAL_CALL_RECENTS = [
-  { id: 'c1', contactId: 'maman', name: 'Maman ❤️', sub: 'Mobile', time: '00:12', type: 'missed', count: 2 },
-  { id: 'c2', contactId: 'leo', name: 'Léo', sub: 'Mobile', time: '23:54', type: 'missed', count: 3 },
-  { id: 'c3', contactId: 'k', name: '07 80 04 19 72', sub: 'Appel sortant • 11 s', time: '23:41', type: 'outgoing', count: 1 },
-  { id: 'c4', contactId: 'leo', name: 'Léo', sub: 'Mobile • 2 min', time: '20:48', type: 'incoming', count: 1 },
-  { id: 'c5', contactId: 'clara', name: 'Clara', sub: 'Mobile • 6 min', time: 'Hier', type: 'incoming', count: 1 },
+  { id: 'c1', contactId: 'maman', name: 'Maman ❤️', sub: 'Mobile', time: '16:48', type: 'missed', count: 3 },
+  { id: 'c2', contactId: 'lyza', name: 'Lyza', sub: 'Mobile', time: '16:31', type: 'missed', count: 2 },
+  { id: 'c3', contactId: 'inconnu', name: '07 80 04 19 72', sub: 'Appel entrant • 19 s', time: '14:12', type: 'incoming', count: 1 },
+  { id: 'c4', contactId: 'alejandro', name: 'Alejandro', sub: 'Mobile • 1 min', time: 'Hier', type: 'outgoing', count: 1 },
+  { id: 'c5', contactId: 'clemence', name: 'Clémence', sub: 'Mobile • 5 min', time: 'Vendredi', type: 'incoming', count: 1 },
 ];
 
 const VOICEMAILS = [
   {
     id: 'vm1',
-    from: 'Léo',
-    contactId: 'leo',
-    time: '23:56',
-    duration: '0:14',
+    from: 'Lyza',
+    contactId: 'lyza',
+    time: '16:32',
+    duration: '0:16',
     transcript:
-      "« Lucas, réponds sérieux ! Le concert est fini, tout le monde sort du Hangar et t'es introuvable. J'ai vu le mec de la sécurité te parler près du bar… Rappelle-moi direct quand t'as ça. »",
+      "« Rose… s'il te plaît rappelle-moi. Ta mère m'a appelée paniquée, tu réponds plus à personne depuis ce midi. Je suis désolée si j'ai pas pris le temps de t'écouter jeudi… rappelle-moi, même juste deux secondes. »",
     clueId: 'clue-leo-vm',
   },
   {
     id: 'vm2',
     from: 'Maman ❤️',
     contactId: 'maman',
-    time: '00:13',
-    duration: '0:11',
+    time: '16:49',
+    duration: '0:14',
     transcript:
-      "« Coucou mon grand, je voulais juste vérifier que tu étais bien rentré du concert avec Léo. Tu dois sûrement dormir ou ne plus avoir de batterie. Bisous, appelle-moi demain. »",
+      "« Ma puce, tu n'es pas rentrée déjeuner et tu ne décroches pas… Dis-moi juste où tu es, je suis morte d'inquiétude. Rappelle maman tout de suite. »",
     clueId: null,
   },
 ];
 
-// Branching conversations in Messages
+// Branching conversations in Messages (Rose — Chapitre 1 : Un téléphone perdu)
 const INITIAL_CONVERSATIONS = [
   {
-    id: 'leo',
-    name: 'Léo',
+    id: 'lyza',
+    name: 'Lyza',
     avatarText: 'L',
-    avatarColor: 'linear-gradient(135deg, #4facfe, #007aff)',
-    unread: 2,
-    timeLabel: '23:58',
+    avatarColor: 'linear-gradient(135deg, #38bdf8, #2563eb)',
+    unread: 3,
+    timeLabel: '16:41',
     messages: [
-      { id: 'l1', from: 'them', text: "J'suis devant l'entrée du Hangar, ramène-toi ça va commencer !", time: '20:52' },
-      { id: 'l2', from: 'me', text: "J'arrive dans 3 min, garde les places près de la régie", time: '20:54' },
-      { id: 'l3', from: 'them', text: "Attends t'es passé où mec ?? Le rappel va commencer", time: '23:31' },
-      { id: 'l4', from: 'them', text: "Je t'ai vu partir vers le couloir de service, tout va bien ?", time: '23:44' },
-      { id: 'l5', from: 'them', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58' },
+      { id: 'ly0', from: 'date', text: 'Jeudi', time: '' },
+      { id: 'ly1', from: 'me', text: "Lyza t'as 5 min après le TD ? Je crois que j'ai besoin de parler", time: '15:12' },
+      { id: 'ly2', from: 'them', text: "J'suis vraiment désolée j'enchaîne avec mon job à 16h ! C'est à cause d'Alejandro ? On se cale samedi promis", time: '15:18' },
+      { id: 'ly3', from: 'me', text: "Non laisse tomber c'est rien", time: '15:21' },
+      { id: 'ly4', from: 'date', text: 'Aujourd’hui', time: '' },
+      { id: 'ly5', from: 'them', text: "Rose tu réponds pas depuis ce midi…", time: '16:28' },
+      { id: 'ly6', from: 'them', text: "Ta mère vient de m'appeler, elle sait pas où tu es.", time: '16:35' },
+      { id: 'ly7', from: 'them', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41' },
     ],
-    choiceStage: 'leo_intro',
+    choiceStage: 'lyza_intro',
   },
   {
     id: 'maman',
     name: 'Maman ❤️',
     avatarText: 'M',
     avatarColor: 'linear-gradient(135deg, #ff6b8b, #e84393)',
-    unread: 1,
-    timeLabel: '00:14',
+    unread: 2,
+    timeLabel: '16:47',
     messages: [
-      { id: 'm1', from: 'them', text: "Inès était trop fière de voir que tu as mis son dessin d'anniversaire en fond d'écran 🥰", time: 'Hier 18:10' },
-      { id: 'm2', from: 'me', text: "Il est magnifique son dessin, je le garde toute l'année ! Fais-lui un gros bisou", time: 'Hier 18:16' },
-      { id: 'm3', from: 'them', text: "Profite bien de ton concert avec Léo ! Envoie-moi un petit message quand tu rentres.", time: '20:30' },
-      { id: 'm4', from: 'them', text: "Tout va bien mon chéri ? Tu n'as pas répondu à mon appel.", time: '00:14' },
+      { id: 'm0', from: 'date', text: 'Hier', time: '' },
+      { id: 'm1', from: 'them', text: "Tu rentres demain midi ma chérie ? J'ai fait tes pâtes préférées.", time: '19:15' },
+      { id: 'm2', from: 'me', text: "Oui maman t'inquiète", time: '19:40' },
+      { id: 'm3', from: 'date', text: 'Aujourd’hui', time: '' },
+      { id: 'm4', from: 'them', text: "Rose ? Tu es partie où ? Tu ne réponds plus au téléphone…", time: '16:12' },
+      { id: 'm5', from: 'them', text: "Fais-moi un signe s'il te plaît, j'ai appelé Lyza elle ne sait pas non plus.", time: '16:47' },
     ],
     choiceStage: 'maman_intro',
   },
   {
-    id: 'k',
-    name: '07 80 04 19 72',
-    avatarText: '?',
-    avatarColor: 'linear-gradient(135deg, #48484a, #1c1c1e)',
+    id: 'laura',
+    name: 'Laura',
+    avatarText: 'La',
+    avatarColor: 'linear-gradient(135deg, #f97316, #ea580c)',
     unread: 1,
-    timeLabel: '23:37',
-    isSms: true,
+    timeLabel: '15:52',
     messages: [
-      { id: 'k1', from: 'them', text: "Je sais que c'est toi qui as pris les photos derrière le Hangar mardi soir.", time: '23:12' },
-      { id: 'k2', from: 'me', text: "Qui êtes-vous ? J'ai rien gardé, j'ai tout supprimé je vous jure", time: '23:19' },
-      { id: 'k3', from: 'them', text: "Menteur. On t'a vu dans la fosse ce soir.", time: '23:28' },
-      { id: 'k4', from: 'them', text: "Sors par la porte de service Nord. Maintenant. Tout seul. Pas ton pote.", time: '23:37' },
+      { id: 'la0', from: 'date', text: 'Il y a 2 semaines', time: '' },
+      { id: 'la1', from: 'me', text: "Regarde ce que je viens de recevoir d'un numéro inconnu, ça fait flipper non ?", time: '22:08' },
+      { id: 'la2', from: 'them', text: "Mdr c'est sûrement un pote qui fait une blague nulle, bloque-le et te prends pas la tête", time: '22:14' },
+      { id: 'la3', from: 'date', text: 'Aujourd’hui', time: '' },
+      { id: 'la4', from: 'them', text: "Rose, Lyza m'a dit que t'étais injoignable. C'était toujours les messages de l'inconnu ? Réponds stp…", time: '15:52' },
     ],
-    choiceStage: null, // Unlocks dramatic live threat choice after discovering clues!
+    choiceStage: 'laura_intro',
   },
   {
-    id: 'clara',
-    name: 'Clara',
+    id: 'clemence',
+    name: 'Clémence',
     avatarText: 'C',
-    avatarColor: 'linear-gradient(135deg, #a18cd1, #6c5ce7)',
+    avatarColor: 'linear-gradient(135deg, #a855f7, #6366f1)',
+    unread: 1,
+    timeLabel: 'Hier',
+    messages: [
+      { id: 'cl0', from: 'date', text: 'Vendredi', time: '' },
+      { id: 'cl1', from: 'them', text: "La vie étudiante t'a répondu pour ton signalement ?", time: '17:04' },
+      { id: 'cl2', from: 'me', text: "Juste un mail automatique… 'Votre demande a bien été transmise, un rendez-vous vous sera proposé sous 15 jours.'", time: '17:11' },
+      { id: 'cl3', from: 'them', text: "15 jours ?? C'est n'importe quoi. Si ça continue lundi j'y retourne avec toi.", time: '17:15' },
+      { id: 'cl4', from: 'them', text: "Rose ? Tu vas bien aujourd'hui ?", time: 'Hier 21:40' },
+    ],
+    choiceStage: 'clemence_intro',
+  },
+  {
+    id: 'pauline',
+    name: 'Pauline',
+    avatarText: 'P',
+    avatarColor: 'linear-gradient(135deg, #10b981, #059669)',
     unread: 0,
     timeLabel: 'Hier',
     messages: [
-      { id: 'cl1', from: 'them', text: "Merci encore pour les clichés des balances mardi au Hangar !", time: 'Mer. 14:20' },
-      { id: 'cl2', from: 'me', text: "De rien ! Par contre j'ai croisé des mecs hyper louches près du quai de déchargement, j'ai pris 2 photos par réflexe…", time: 'Mer. 14:26' },
-      { id: 'cl3', from: 'them', text: "Attends quoi ? Garde-les au chaud mais fais gaffe, la sécu du Hangar rigole pas.", time: 'Mer. 14:31' },
-      { id: 'cl4', from: 'me', text: "T'inquiète, j'ai verrouillé mon app Photos. On en reparle demain.", time: 'Mer. 14:33' },
+      { id: 'pa0', from: 'date', text: 'Hier', time: '' },
+      { id: 'pa1', from: 'them', text: "T'as vu le faux compte qui a commenté ta photo sur Kefa ? J'ai signalé direct mais le mec en a recréé un autre…", time: '18:32' },
+      { id: 'pa2', from: 'me', text: "J'en peux plus Pauline. Tout le monde voit ça à la fac.", time: '18:45' },
+      { id: 'pa3', from: 'them', text: "Dis pas ça… Tu crois que c'est Alejandro qui parle derrière ton dos ?", time: '18:49' },
     ],
-    choiceStage: 'clara_intro',
+    choiceStage: 'pauline_intro',
+  },
+  {
+    id: 'alejandro',
+    name: 'Alejandro',
+    avatarText: 'A',
+    avatarColor: 'linear-gradient(135deg, #64748b, #334155)',
+    unread: 0,
+    timeLabel: 'Hier',
+    messages: [
+      { id: 'al0', from: 'date', text: 'Il y a 1 semaine', time: '' },
+      { id: 'al1', from: 'me', text: "Dis-moi juste la vérité Alejandro. C'est toi qui as donné mon numéro ?", time: '20:14' },
+      { id: 'al2', from: 'them', text: "Mais tu délires complètement Rose. On s'est séparés, ok, mais je suis pas un psychopathe.", time: '20:22' },
+      { id: 'al3', from: 'date', text: 'Hier', time: '' },
+      { id: 'al4', from: 'them', text: "Tu m'as appelé puis raccroché. Si t'as un problème, dis-le clairement.", time: '22:09' },
+    ],
+    choiceStage: 'alejandro_intro',
+  },
+  {
+    id: 'inconnu',
+    name: '07 80 04 19 72',
+    avatarText: '?',
+    avatarColor: 'linear-gradient(135deg, #3f3f46, #18181b)',
+    unread: 1,
+    timeLabel: '14:15',
+    isSms: true,
+    messages: [
+      { id: 'in0', from: 'date', text: 'Fragment récupéré (partiel)', time: '' },
+      { id: 'in1', from: 'them', text: "Tu crois vraiment que personne remarque quand tu baisses les yeux dans le couloir ?", time: 'Il y a 10 j' },
+      { id: 'in2', from: 'them', text: "Bloquer mes numéros sert à rien Rose. ███████ [données corrompues]", time: 'Vendredi' },
+      { id: 'in3', from: 'me', text: "Laissez-moi tranquille s'il vous plaît, qu'est-ce que je vous ai fait ?", time: 'Vendredi' },
+      { id: 'in4', from: 'them', text: "Même tes amies te croient pas. Regarde autour de toi demain sur le campus.", time: '14:15' },
+    ],
+    choiceStage: null,
   },
 ];
 
 const DIALOGUE_CHOICES = {
-  leo_intro: [
+  lyza_intro: [
     {
-      id: 'leo_honest',
-      text: "Salut Léo… Je ne suis pas Lucas. J'ai trouvé son téléphone par terre près du Hangar.",
+      id: 'lyza_honest',
+      text: "Salut Lyza… Je ne suis pas Rose. J'ai trouvé son téléphone par terre devant la BU, l'écran est abîmé et elle a essayé de tout effacer.",
       major: true,
-      memoryFlag: 'leo_honnete',
-      consequenceNotif: "Léo s'en souviendra — Cette action aura des conséquences…",
-      readDelay: 2800,
+      memoryFlag: 'lyza_verite',
+      consequenceNotif: "Lyza sait que vous n'êtes pas Rose — Cette action aura des conséquences…",
+      readDelay: 2700,
       replies: [
-        { typingMs: 2100, text: "Quoi ?! Attends c'est une blague ?? Où exactement tu l'as trouvé ?" },
-        { pauseMs: 900, typingMs: 2500, text: "Lucas ne lâche JAMAIS son téléphone… Regarde ses derniers messages ou ses photos, il avait l'air hyper stressé ce soir !" },
+        { typingMs: 2100, text: "Attends… QUOI ?! Par terre devant la BU ?? Elle a essayé d'effacer son téléphone ?!" },
+        { pauseMs: 900, typingMs: 2600, text: "Non non non… Je savais qu'elle allait pas bien jeudi et j'ai même pas pris cinq minutes pour l'écouter. Regarde ses notes ou les fichiers en récupération, vite !" },
       ],
-      nextStage: 'leo_followup',
+      nextStage: 'lyza_followup',
       clueId: 'clue-leo-contacted',
-      choiceTag: 'Honnête avec Léo',
+      choiceTag: 'Dit la vérité à Lyza',
     },
     {
-      id: 'leo_direct',
-      text: "J'ai ramassé ce téléphone devant la salle. C'est qui l'homme avec qui tu l'as vu partir ?",
+      id: 'lyza_pretend',
+      text: "Désolée Lyza, j'ai juste eu besoin de couper un peu… Je vais bien, ne préviens personne.",
       major: true,
-      memoryFlag: 'leo_mefiant',
-      consequenceNotif: "Léo se méfie de vous — Cette action aura des conséquences…",
-      readDelay: 2600,
+      memoryFlag: 'imposture_lyza',
+      consequenceNotif: "Vous vous faites passer pour Rose — Cette action aura des conséquences…",
+      readDelay: 2900,
       replies: [
-        { typingMs: 1900, text: "T'es qui toi ?! Rends-lui son tel tout de suite !" },
-        { pauseMs: 1100, typingMs: 2700, text: "…Attends. Si t'as son téléphone c'est qu'il lui est arrivé un truc. Il est parti vers la porte de service Nord. Regarde dans ses Photos ou son Dictaphone, vite !" },
+        { typingMs: 2200, text: "…Attends. T'écris jamais comme ça Rose." },
+        { pauseMs: 1000, typingMs: 2400, text: "C'est vraiment toi ? Réponds à mon appel si c'est toi. J'ai un très mauvais pressentiment." },
       ],
-      nextStage: 'leo_followup',
+      nextStage: 'lyza_followup',
       clueId: 'clue-leo-contacted',
-      choiceTag: 'Direct avec Léo',
+      choiceTag: 'Fait semblant d’être Rose auprès de Lyza',
     },
   ],
-  leo_followup: [
+  lyza_followup: [
     {
-      id: 'leo_ask_parking',
-      text: "Il a reçu des menaces d'un numéro inconnu à 23h37. Tu peux vérifier vers le Parking Souterrain Est ?",
-      readDelay: 3100,
+      id: 'lyza_ask_harass',
+      text: "Elle recevait des messages anonymes menaçants. Tu as une idée de qui sur le campus pourrait lui vouloir du mal ?",
+      readDelay: 2900,
       replies: [
-        { typingMs: 2400, text: "Putain… Des menaces ?! J'y cours tout de suite, reste connecté sur son téléphone, je te tiens au courant !" },
+        { typingMs: 2500, text: "Des menaces ?! Laura m'a vaguement parlé d'un SMS bizarre il y a deux semaines mais on pensait à une blague… Parle à Clémence et Pauline, et méfie-toi d'Alejandro." },
       ],
       nextStage: null,
       clueId: 'clue-leo-parking',
-      choiceTag: 'Envoyé Léo au parking',
+      choiceTag: 'Interrogé Lyza sur le harceleur',
     },
     {
-      id: 'leo_warn_careful',
-      text: "N'y va pas seul Léo, ça a l'air dangereux. Appelle la police ou rejoins la sécurité de la rue principale.",
-      readDelay: 3000,
+      id: 'lyza_call_campus',
+      text: "Elle a jeté ce téléphone il n'y a pas longtemps. Tu peux vérifier autour du campus ou prévenir sa mère ?",
+      readDelay: 2800,
       replies: [
-        { typingMs: 2500, text: "T'as raison, j'ai un mauvais pressentiment. J'attends devant l'entrée principale et je rassemble des preuves. Fouille son téléphone, dis-moi tout ce que tu trouves !" },
+        { typingMs: 2400, text: "J'y vais tout de suite, j'habite à 10 minutes de la fac. Garde le téléphone allumé et laisse la récupération tourner !" },
       ],
       nextStage: null,
       clueId: 'clue-leo-cautious',
-      choiceTag: 'Prudent — protégé Léo',
+      choiceTag: 'Envoyé Lyza chercher Rose sur le campus',
     },
   ],
   maman_intro: [
     {
       id: 'maman_reassure',
-      text: "Bonjour Madame, j'ai trouvé le téléphone de votre fils après le concert. J'essaie de joindre son ami Léo pour le lui rendre.",
-      readDelay: 3800,
+      text: "Bonjour Madame, je suis un étudiant. J'ai retrouvé le téléphone de Rose devant la BU. J'essaie de comprendre où elle est partie.",
+      major: true,
+      memoryFlag: 'maman_verite',
+      consequenceNotif: "La mère de Rose sait la vérité — Cette action aura des conséquences…",
+      readDelay: 3400,
       replies: [
-        { typingMs: 2700, text: "Oh mon Dieu… Merci de me prévenir. Vous êtes sûr qu'il va bien ? Il ne répond jamais aussi tard d'habitude, je m'inquiète tellement…" },
+        { typingMs: 2600, text: "Oh mon Dieu… Son téléphone par terre ?! Elle ne s'en sépare jamais… S'il vous plaît, regardez si quelqu'un lui a écrit quelque chose, j'arrive vers le campus tout de suite !" },
       ],
       nextStage: null,
       clueId: 'clue-maman-told',
-      choiceTag: 'Prévenu la mère de Lucas',
+      choiceTag: 'Prévenu la mère de Rose',
     },
     {
       id: 'maman_wait',
-      text: "Tout va bien Maman, plus beaucoup de batterie, je t'appelle demain matin ❤️",
-      readDelay: 3600,
+      text: "Je suis désolée maman, mon téléphone buggait, je rentre un peu plus tard ne t'inquiète pas.",
+      major: true,
+      memoryFlag: 'imposture_maman',
+      consequenceNotif: "Vous avez rassuré sa mère à la place de Rose — Cette action aura des conséquences…",
+      readDelay: 3200,
       replies: [
-        { typingMs: 2000, text: "D'accord mon chéri, repose-toi bien. Bisous 😘" },
+        { typingMs: 2100, text: "Tu m'as fait une peur bleue ma chérie… Promets-moi que tu rentres vite. Je t'aime." },
       ],
       nextStage: null,
       clueId: 'clue-maman-lied',
-      choiceTag: 'Rassuré la mère (en se faisant passer pour Lucas)',
+      choiceTag: 'Fait passer pour Rose auprès de sa mère',
     },
   ],
-  clara_intro: [
+  laura_intro: [
     {
-      id: 'clara_ask',
-      text: "Bonjour Clara, j'ai retrouvé le téléphone de Lucas près du Hangar. De quelles photos parliez-vous mardi ?",
-      readDelay: 3200,
+      id: 'laura_ask',
+      text: "Je ne suis pas Rose, j'ai retrouvé son téléphone sur le campus. Elle m'a laissé un historique avec toi : tu te souviens du premier message qu'elle t'avait montré ?",
+      readDelay: 2800,
       replies: [
-        { typingMs: 2800, text: "Attends quoi ?! Il l'a perdu ? Il m'a dit qu'il avait surpris des mecs en train de charger des caisses suspectes dans une berline noire derrière le Hangar… Il avait tout mis dans son appli Photos !" },
+        { typingMs: 2700, text: "Quoi… non, j'y crois pas. J'ai minimisé le truc en disant que c'était une blague… Le message disait quelque chose sur son cours d'amphi et sa veste. Si j'avais pris ça au sérieux dès le début…" },
       ],
       nextStage: null,
       clueId: 'clue-clara-info',
-      choiceTag: 'Interrogé Clara sur mardi soir',
+      choiceTag: 'Parlé à Laura du premier message',
+    },
+  ],
+  clemence_intro: [
+    {
+      id: 'clemence_ask',
+      text: "Bonjour Clémence, j'ai retrouvé le téléphone de Rose. De quel signalement à la vie étudiante parliez-vous ?",
+      readDelay: 2700,
+      replies: [
+        { typingMs: 2600, text: "Elle avait fait un dossier complet avec des captures d'écran de menaces… La fac lui a juste répondu d'attendre 15 jours pour un rendez-vous. Elle avait gardé son brouillon dans Notes je crois." },
+      ],
+      nextStage: null,
+      clueId: 'clue-urgent-note',
+      choiceTag: 'Découvert le signalement ignoré par la fac',
+    },
+  ],
+  pauline_intro: [
+    {
+      id: 'pauline_ask',
+      text: "Salut Pauline, j'ai trouvé le téléphone de Rose. Tu penses vraiment que les faux comptes Kefa viennent d'Alejandro ?",
+      readDelay: 2600,
+      replies: [
+        { typingMs: 2500, text: "Honnêtement j'en sais rien… Ils se sont disputés fort la semaine dernière, mais quelqu'un qui connaît son emploi du temps à la minute près, c'est forcément quelqu'un de la fac." },
+      ],
+      nextStage: null,
+      clueId: 'clue-kefa-dm-k',
+      choiceTag: 'Questionné Pauline sur Kefa',
+    },
+  ],
+  alejandro_intro: [
+    {
+      id: 'alejandro_confront',
+      text: "Je ne suis pas Rose. J'ai trouvé son téléphone cassé à la fac. Elle se faisait harceler : dis-moi si tu y es pour quelque chose.",
+      major: true,
+      memoryFlag: 'alejandro_accuse',
+      consequenceNotif: "Alejandro se braque — Cette action aura des conséquences…",
+      readDelay: 2800,
+      replies: [
+        { typingMs: 2300, text: "Pardon ?! T'es qui toi pour m'accuser ? Si Rose a disparu, c'est grave — mais c'est PAS moi. Cherche plutôt qui traînait autour de son groupe de TD." },
+      ],
+      nextStage: null,
+      clueId: 'clue-owner-name',
+      choiceTag: 'Accusé Alejandro',
+    },
+    {
+      id: 'alejandro_calm',
+      text: "Salut Alejandro, j'ai retrouvé le téléphone de Rose par terre devant la BU. Elle semble en danger, tu sais où elle va quand elle veut être seule ?",
+      major: true,
+      memoryFlag: 'alejandro_allie',
+      consequenceNotif: "Alejandro accepte de vous aider — Cette action aura des conséquences…",
+      readDelay: 2800,
+      replies: [
+        { typingMs: 2500, text: "Attends, elle a jeté son tel ? Merde… Quand elle craquait, elle allait toujours sur la passerelle derrière le bâtiment C ou près de l'étang du campus. J'arrive là-bas tout de suite." },
+      ],
+      nextStage: null,
+      clueId: 'clue-map-parking',
+      choiceTag: 'Obtenu l’aide d’Alejandro',
     },
   ],
   k_climax: [
     {
       id: 'k_bluff',
-      text: "Trop tard. J'ai déjà tout transféré et envoyé la localisation à la police.",
+      text: "Trop tard. La récupération des données a restauré toutes tes menaces, j'envoie tout à la police.",
+      major: true,
+      memoryFlag: 'harceleur_bluff',
+      consequenceNotif: "Le harceleur panique — Cette action aura des conséquences…",
       readDelay: 2900,
       replies: [
-        { typingMs: 1400, text: "Tu bluffes." },
-        { pauseMs: 1000, typingMs: 2600, text: "Ne joue pas au héros. Si tu veux que Lucas rentre chez sa mère vivant, ne raccroche pas quand j'appelle." },
+        { typingMs: 1500, text: "Tu n'es pas Rose." },
+        { pauseMs: 1000, typingMs: 2500, text: "Pose ce téléphone et mêle-toi de tes affaires. Personne ne te croira, pas plus que la fac ne l'a crue." },
       ],
       nextStage: 'demo_end',
       clueId: 'clue-ending-bluff',
-      choiceTag: 'Fin Démo : Bluff face à K.',
+      choiceTag: 'Tenu tête au harceleur',
     },
     {
-      id: 'k_comply',
-      text: "Je ne sais rien, j'ai juste ramassé ce téléphone par terre. Laissez-le partir.",
-      readDelay: 2700,
+      id: 'k_empathy',
+      text: "Où est Rose ? Arrête tout ça maintenant avant que quelqu'un ne meure.",
+      major: true,
+      memoryFlag: 'harceleur_confronte',
+      consequenceNotif: "Cette action aura des conséquences…",
+      readDelay: 2900,
       replies: [
-        { typingMs: 1500, text: "Alors efface tout. Maintenant." },
-        { pauseMs: 1000, typingMs: 2500, text: "Et ne te retourne pas en sortant de la rue du Hangar. Je vois l'écran s'allumer." },
-      ],
-      nextStage: 'demo_end',
-      clueId: 'clue-ending-caution',
-      choiceTag: 'Fin Démo : Prudence face à K.',
-    },
-    {
-      id: 'k_confront',
-      text: "Où est Lucas ? J'ai entendu l'enregistrement audio, je sais que vous l'avez emmené.",
-      readDelay: 3000,
-      replies: [
-        { typingMs: 1400, text: "Quel enregistrement ?" },
-        { pauseMs: 1100, typingMs: 2200, text: "Mauvaise réponse. Reste exactement où tu es. On arrive." },
+        { typingMs: 1600, text: "C'était censé être juste pour la faire craquer un peu…" },
+        { pauseMs: 1100, typingMs: 2400, text: "Elle avait qu'à pas jeter son tel. Laisse-moi tranquille." },
       ],
       nextStage: 'demo_end',
       clueId: 'clue-ending-confront',
-      choiceTag: 'Fin Démo : Confrontation directe',
+      choiceTag: 'Confronté le harceleur sur Rose',
     },
   ],
 };
@@ -2161,22 +2382,22 @@ const MUSIC_TRACKS = [
 ];
 
 const CLUE_CATALOG = {
-  'clue-owner-name': "Propriétaire identifié : Lucas Morel (E-Billet Surfari)",
-  'clue-owner-face': "Visage de Lucas et Léo identifié (Photos)",
-  'clue-leo-contacted': "Contact établi avec Léo, le meilleur ami de Lucas",
-  'clue-leo-vm': "Message vocal de Léo : un homme suspect a abordé Lucas près du bar",
-  'clue-urgent-note': "Note d'urgence : Lucas a caché une mini balise GPS dans sa veste !",
+  'clue-owner-name': "Propriétaire identifiée : Rose Moreau (Campus Nord)",
+  'clue-owner-face': "Photos personnelles de Rose et ses amies retrouvées",
+  'clue-leo-contacted': "Contact établi avec Lyza, l'amie proche de Rose",
+  'clue-leo-vm': "Message vocal de Lyza : Rose voulait lui parler jeudi avant de disparaître",
+  'clue-urgent-note': "Clémence confirme : Rose avait déposé un signalement à la fac (délai de 15 jours)",
   'clue-bank-creds': "Identifiants NéoBanque découverts dans les Notes verrouillées",
-  'clue-bank-amazoof': "Relevé NéoBanque : achat Amazoof de 49,90 € confirmé le 21 mai",
-  'clue-amazoof-gps': "Commande Amazoof : identifiant de la balise GPS de Lucas (TT-884-LUCAS)",
+  'clue-bank-amazoof': "Relevé NéoBanque : commande récente confirmée",
+  'clue-amazoof-gps': "Commande Amazoof : piste retrouvée dans l'historique",
   'clue-photos-hint': "Code par défaut de Photos/Notes repéré dans Notes (1234)",
-  'clue-photo-corridor': "Photo floue du couloir de service Nord à 23h39",
-  'clue-photo-parking': "Photo du Parking Souterrain Est à 23h42 (voiture + pass au sol)",
-  'clue-voice-memo': "Mémo vocal 23h43 : Lucas ne s'est pas perdu, il a été enlevé !",
-  'clue-news-article': "Article Le Petit Courrier : livraisons suspectes derrière Le Hangar",
-  'clue-cameras-off': "Avis voirie : caméras du Parking Est volontairement coupées ce week-end",
-  'clue-kefa-dm-k': "DM Kefa de @k_ombre77 : il surveillait les posts de Lucas depuis mardi !",
-  'clue-map-parking': "Dernière position GPS confirmée au Parking Souterrain Est",
+  'clue-photo-corridor': "Photo abîmée retrouvée dans la galerie de Rose",
+  'clue-photo-parking': "Cliché retrouvé près du campus Nord",
+  'clue-voice-memo': "Mémo vocal restauré : la détresse de Rose avant de jeter son téléphone",
+  'clue-news-article': "Article sur le campus : silence administratif sur les signalements",
+  'clue-cameras-off': "Piste campus : zone sans caméras derrière le bâtiment C",
+  'clue-kefa-dm-k': "Pauline confirme les faux comptes qui harcelaient Rose sur Kefa",
+  'clue-map-parking': "Alejandro révèle les endroits où Rose s'isole sur le campus",
 };
 
 // ===== AUTO-LOADER POUR LE DOSSIER /scenario (Discussions Messages & Appels Interactifs) =====
@@ -7216,10 +7437,10 @@ function getAppDef(id) {
 
 function createInitialNotifications() {
   return [
-    { id: 'n-leo', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Léo', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58', targetApp: 'messages', convId: 'leo' },
-    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '2 appels manqués', time: '00:12', targetApp: 'phone' },
-    { id: 'n-kefa', iconKey: 'mail', iconBg: '#0ea5e9', app: 'Kefa', title: 'Nouveau DM de @k_ombre77', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05', targetApp: 'kefa', kefaDm: 'dm-k' },
-    { id: 'n-az', iconKey: 'box', iconBg: '#f59e0b', app: 'Amazoof', title: 'Colis livré', text: 'Votre commande #AZ-90421 (2 articles) a été livrée.', time: 'Hier', targetApp: 'amazoof' },
+    { id: 'n-lyza', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Lyza', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41', targetApp: 'messages', convId: 'lyza' },
+    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '3 appels manqués', time: '16:48', targetApp: 'phone' },
+    { id: 'n-laura', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Laura', text: "C'était toujours les messages de l'inconnu ? Réponds stp…", time: '15:52', targetApp: 'messages', convId: 'laura' },
+    { id: 'n-rec', iconKey: 'alert', iconBg: '#6366f1', app: 'pOS Recovery', title: 'Suppression interrompue', text: 'Erreur interne : récupération des fragments en cours (18%).', time: 'maint.', targetApp: 'notes' },
   ];
 }
 
@@ -7296,6 +7517,8 @@ function createInitialState() {
     clues: new Set(),
     storyFlags: new Set(),
     playedMajorStages: new Set(),
+    recoveryPercent: 18,
+    recoveredMilestones: new Set(),
     choicesMade: [],
     climaxTriggered: false,
     endingShown: false,
@@ -7433,8 +7656,13 @@ const els = {
   emCloseBtn: $('em-close-btn'),
   emContactsList: $('em-contacts-list'),
   homeScreen: $('home-screen'),
+  homeContent: $('home-content'),
   homeEditBar: $('home-edit-bar'),
   homeEditDone: $('home-edit-done'),
+  recoveryWidget: $('recovery-widget'),
+  rwPct: $('rw-pct'),
+  rwFill: $('rw-fill'),
+  rwSub: $('rw-sub'),
   appGrid: $('app-grid'),
   homeDock: $('home-dock'),
   folderModal: $('folder-modal'),
@@ -7703,6 +7931,116 @@ function showToast(html, isError = false, duration = 2000) {
   toastTimer = setTimeout(() => {
     hideAnimated(els.systemToast, 200, () => els.systemToast.classList.remove('error'));
   }, duration);
+}
+
+// Dramatic damaged-phone glitch animation (RGB slices, tear, static)
+let glitchBurstTimer = null;
+function triggerGlitchBurst(heavy = false) {
+  if (!els.iphoneScreen) return;
+  clearTimeout(glitchBurstTimer);
+  els.iphoneScreen.classList.remove('glitch-burst');
+  void els.iphoneScreen.offsetWidth;
+  els.iphoneScreen.classList.add('glitch-burst');
+  sound.playGlitchBurst(heavy);
+  glitchBurstTimer = setTimeout(() => {
+    els.iphoneScreen.classList.remove('glitch-burst');
+  }, heavy ? 390 : 280);
+}
+
+// Progressive pOS Recovery system tied to player choices, calls & exploration
+function updateRecoveryUi() {
+  if (!els.rwPct) return;
+  const pct = Math.min(100, Math.round(state.recoveryPercent || 18));
+  els.rwPct.textContent = `${pct}%`;
+  els.rwFill.style.width = `${pct}%`;
+  const count = state.recoveredMilestones ? state.recoveredMilestones.size : 0;
+  els.rwSub.textContent =
+    pct >= 100
+      ? 'Récupération terminée — Tous les fragments accessibles ont été restaurés.'
+      : `Système endommagé — ${count}/3 fragments critiques restaurés…`;
+}
+
+function advanceRecovery(delta = 14) {
+  if (!state.unlocked) return;
+  const prev = state.recoveryPercent || 18;
+  if (prev >= 100) return;
+  state.recoveryPercent = Math.min(100, prev + delta);
+  updateRecoveryUi();
+
+  // Milestone 1 (>= 34%): Restore a deleted harasser SMS fragment inside Messages
+  if (state.recoveryPercent >= 34 && !state.recoveredMilestones.has('m1')) {
+    state.recoveredMilestones.add('m1');
+    updateRecoveryUi();
+    setTimeout(() => {
+      if (!state.unlocked) return;
+      triggerGlitchBurst(true);
+      const inc = state.conversations.find((c) => c.id === 'inconnu');
+      if (inc) {
+        inc.messages.push({
+          id: 'rec-sms-1',
+          from: 'them',
+          text: "[RESTAURÉ] Personne ne te croira à la fac. ░▒█ Ils mettent 15 jours rien que pour lire un mail. On se revoit lundi.",
+          time: 'Vendredi',
+        });
+        inc.unread = (inc.unread || 0) + 1;
+        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
+        renderHomeGrid();
+      }
+      showBanner({
+        iconKey: 'alert',
+        iconBg: '#6366f1',
+        app: 'pOS Recovery • 34%',
+        title: 'Fragment SMS restauré',
+        text: 'Un message supprimé de 07 80 04 19 72 est réapparu dans Messages.',
+        targetApp: 'messages',
+        convId: 'inconnu',
+        onClick: () => {
+          state.activeConversationId = 'inconnu';
+          openApp('messages');
+        },
+      });
+    }, 1100);
+  }
+
+  // Milestone 2 (>= 58%): Restore another fragment & trigger subtle glitch
+  if (state.recoveryPercent >= 58 && !state.recoveredMilestones.has('m2')) {
+    state.recoveredMilestones.add('m2');
+    updateRecoveryUi();
+    setTimeout(() => {
+      if (!state.unlocked) return;
+      triggerGlitchBurst(true);
+      const inc = state.conversations.find((c) => c.id === 'inconnu');
+      if (inc) {
+        inc.messages.push({
+          id: 'rec-sms-2',
+          from: 'me',
+          text: "[RESTAURÉ] J'en peux plus… je vais effacer ce téléphone et disparaître ░▒█",
+          time: '14:17',
+        });
+        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
+      }
+      showBanner({
+        iconKey: 'alert',
+        iconBg: '#a855f7',
+        app: 'pOS Recovery • 58%',
+        title: 'Dernier message de Rose restauré',
+        text: 'Un fragment écrit juste avant la chute du téléphone vient de réapparaître.',
+        targetApp: 'messages',
+        convId: 'inconnu',
+        onClick: () => {
+          state.activeConversationId = 'inconnu';
+          openApp('messages');
+        },
+      });
+    }, 1200);
+  }
+
+  // Milestone 3 (>= 78%): Harasser realizes someone turned Rose's phone back on!
+  if (state.recoveryPercent >= 78 && !state.recoveredMilestones.has('m3')) {
+    state.recoveredMilestones.add('m3');
+    updateRecoveryUi();
+    triggerHarasserClimax();
+  }
 }
 
 // Whole-phone iridescent soap-bubble glow + subtle glitch + continuous tense melody during Major Choices
@@ -8378,8 +8716,10 @@ function unlockPhone() {
   els.homeScreen.classList.remove('hidden');
   els.homePillHitbox.classList.remove('hidden');
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
+  updateRecoveryUi();
   renderHomeGrid();
   updateCompanionPanel();
+  setTimeout(() => triggerGlitchBurst(true), 420);
 
   if (!state.clues.has('unlock-ping')) {
     state.clues.add('unlock-ping');
@@ -8389,16 +8729,16 @@ function unlockPhone() {
         iconKey: 'message',
         iconBg: '#22c55e',
         app: 'Messages',
-        title: 'Léo',
-        text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…",
+        title: 'Lyza',
+        text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.",
         targetApp: 'messages',
-        convId: 'leo',
+        convId: 'lyza',
         onClick: () => {
-          state.activeConversationId = 'leo';
+          state.activeConversationId = 'lyza';
           openApp('messages');
         },
       });
-    }, 2400);
+    }, 2000);
   }
 }
 
@@ -8664,6 +9004,7 @@ function runInteractiveCall(contact, scenario, token) {
       if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
         showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
       }
+      advanceRecovery(12);
 
       els.callSpeechCard.classList.add('player-turn');
       els.callSpeechSpeaker.textContent = 'TOI';
@@ -9674,8 +10015,46 @@ function renderVirtualKeyboard() {
 function discoverClue(clueId) {
   if (!clueId || state.clues.has(clueId)) return;
   state.clues.add(clueId);
+  advanceRecovery(14);
   updateCompanionPanel();
   checkClimaxTrigger();
+}
+
+function triggerHarasserClimax() {
+  if (state.climaxTriggered) return;
+  state.climaxTriggered = true;
+  setTimeout(() => {
+    if (!state.unlocked) return;
+    triggerGlitchBurst(true);
+    const kConv = state.conversations.find((c) => c.id === 'inconnu' || c.id === 'k');
+    if (!kConv) return;
+    const now = new Date();
+    const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    kConv.messages.push(
+      { id: `k-live-1`, from: 'them', text: "Tu n'es pas Rose.", time: t },
+      { id: `k-live-2`, from: 'them', text: "Je vois le téléphone rallumé. Pose-le où tu l'as trouvé et mêle-toi de tes affaires.", time: t }
+    );
+    kConv.unread += 2;
+    kConv.timeLabel = 'maint.';
+    kConv.choiceStage = 'k_climax';
+    renderHomeGrid();
+    if (state.activeApp === 'messages') {
+      renderApp('messages', els.appContainer, appContext);
+    }
+    showBanner({
+      iconKey: 'alert',
+      iconBg: '#ef4444',
+      app: 'Messages • Inconnu',
+      title: '07 80 04 19 72',
+      text: "Tu n'es pas Rose. Pose ce téléphone où tu l'as trouvé.",
+      targetApp: 'messages',
+      convId: kConv.id,
+      onClick: () => {
+        state.activeConversationId = kConv.id;
+        openApp('messages');
+      },
+    });
+  }, 2200);
 }
 
 function checkClimaxTrigger() {
@@ -9689,39 +10068,8 @@ function checkClimaxTrigger() {
     'clue-amazoof-gps',
   ];
   const foundMajor = majorClues.filter((id) => state.clues.has(id)).length;
-  if (foundMajor >= 2 || state.clues.has('clue-voice-memo')) {
-    state.climaxTriggered = true;
-    setTimeout(() => {
-      if (!state.unlocked) return;
-      const kConv = state.conversations.find((c) => c.id === 'k');
-      if (!kConv) return;
-      const now = new Date();
-      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      kConv.messages.push(
-        { id: `k-live-1`, from: 'them', text: "Tu n'es pas Lucas.", time: t },
-        { id: `k-live-2`, from: 'them', text: "Je vois le téléphone actif. Pose-le où tu l'as trouvé et pars. Tout de suite.", time: t }
-      );
-      kConv.unread += 2;
-      kConv.timeLabel = 'maint.';
-      kConv.choiceStage = 'k_climax';
-      renderHomeGrid();
-      if (state.activeApp === 'messages') {
-        renderApp('messages', els.appContainer, appContext);
-      }
-      showBanner({
-        iconKey: 'alert',
-        iconBg: '#ef4444',
-        app: 'Messages • Inconnu',
-        title: '07 80 04 19 72',
-        text: "Tu n'es pas Lucas. Pose ce téléphone où tu l'as trouvé. Tout de suite.",
-        targetApp: 'messages',
-        convId: 'k',
-        onClick: () => {
-          state.activeConversationId = 'k';
-          openApp('messages');
-        },
-      });
-    }, 2600);
+  if (foundMajor >= 3) {
+    triggerHarasserClimax();
   }
 }
 
@@ -9747,6 +10095,7 @@ function selectDialogueChoice(convId, choiceId) {
   if (choice.consequenceNotif || choice.major) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
+  advanceRecovery(12);
 
   state.waitingConvId = convId;
   state.typingConvId = null;
@@ -9975,6 +10324,14 @@ els.lockCamBtn.addEventListener('click', () => {
 });
 
 els.homeEditDone.addEventListener('click', () => { sound.playTap(); exitEditMode(); });
+els.recoveryWidget?.addEventListener('click', () => {
+  triggerGlitchBurst(false);
+  showToast(
+    `<span style="color:#7dd3fc">${svgIcon('alert', 14)}</span><span>pOS Recovery : ${Math.round(state.recoveryPercent)}% — Vos choix et appels restaurent les fragments supprimés.</span>`,
+    false,
+    2900
+  );
+});
 
 els.folderModal.addEventListener('click', (e) => {
   if (e.target === els.folderModal) {

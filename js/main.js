@@ -59,10 +59,10 @@ function getAppDef(id) {
 
 function createInitialNotifications() {
   return [
-    { id: 'n-leo', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Léo', text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…", time: '23:58', targetApp: 'messages', convId: 'leo' },
-    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '2 appels manqués', time: '00:12', targetApp: 'phone' },
-    { id: 'n-kefa', iconKey: 'mail', iconBg: '#0ea5e9', app: 'Kefa', title: 'Nouveau DM de @k_ombre77', text: "Tu ne vas rien poster du tout. Vérifie tes SMS.", time: '23:05', targetApp: 'kefa', kefaDm: 'dm-k' },
-    { id: 'n-az', iconKey: 'box', iconBg: '#f59e0b', app: 'Amazoof', title: 'Colis livré', text: 'Votre commande #AZ-90421 (2 articles) a été livrée.', time: 'Hier', targetApp: 'amazoof' },
+    { id: 'n-lyza', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Lyza', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41', targetApp: 'messages', convId: 'lyza' },
+    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '3 appels manqués', time: '16:48', targetApp: 'phone' },
+    { id: 'n-laura', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Laura', text: "C'était toujours les messages de l'inconnu ? Réponds stp…", time: '15:52', targetApp: 'messages', convId: 'laura' },
+    { id: 'n-rec', iconKey: 'alert', iconBg: '#6366f1', app: 'pOS Recovery', title: 'Suppression interrompue', text: 'Erreur interne : récupération des fragments en cours (18%).', time: 'maint.', targetApp: 'notes' },
   ];
 }
 
@@ -139,6 +139,8 @@ function createInitialState() {
     clues: new Set(),
     storyFlags: new Set(),
     playedMajorStages: new Set(),
+    recoveryPercent: 18,
+    recoveredMilestones: new Set(),
     choicesMade: [],
     climaxTriggered: false,
     endingShown: false,
@@ -276,8 +278,13 @@ const els = {
   emCloseBtn: $('em-close-btn'),
   emContactsList: $('em-contacts-list'),
   homeScreen: $('home-screen'),
+  homeContent: $('home-content'),
   homeEditBar: $('home-edit-bar'),
   homeEditDone: $('home-edit-done'),
+  recoveryWidget: $('recovery-widget'),
+  rwPct: $('rw-pct'),
+  rwFill: $('rw-fill'),
+  rwSub: $('rw-sub'),
   appGrid: $('app-grid'),
   homeDock: $('home-dock'),
   folderModal: $('folder-modal'),
@@ -546,6 +553,116 @@ function showToast(html, isError = false, duration = 2000) {
   toastTimer = setTimeout(() => {
     hideAnimated(els.systemToast, 200, () => els.systemToast.classList.remove('error'));
   }, duration);
+}
+
+// Dramatic damaged-phone glitch animation (RGB slices, tear, static)
+let glitchBurstTimer = null;
+function triggerGlitchBurst(heavy = false) {
+  if (!els.iphoneScreen) return;
+  clearTimeout(glitchBurstTimer);
+  els.iphoneScreen.classList.remove('glitch-burst');
+  void els.iphoneScreen.offsetWidth;
+  els.iphoneScreen.classList.add('glitch-burst');
+  sound.playGlitchBurst(heavy);
+  glitchBurstTimer = setTimeout(() => {
+    els.iphoneScreen.classList.remove('glitch-burst');
+  }, heavy ? 390 : 280);
+}
+
+// Progressive pOS Recovery system tied to player choices, calls & exploration
+function updateRecoveryUi() {
+  if (!els.rwPct) return;
+  const pct = Math.min(100, Math.round(state.recoveryPercent || 18));
+  els.rwPct.textContent = `${pct}%`;
+  els.rwFill.style.width = `${pct}%`;
+  const count = state.recoveredMilestones ? state.recoveredMilestones.size : 0;
+  els.rwSub.textContent =
+    pct >= 100
+      ? 'Récupération terminée — Tous les fragments accessibles ont été restaurés.'
+      : `Système endommagé — ${count}/3 fragments critiques restaurés…`;
+}
+
+function advanceRecovery(delta = 14) {
+  if (!state.unlocked) return;
+  const prev = state.recoveryPercent || 18;
+  if (prev >= 100) return;
+  state.recoveryPercent = Math.min(100, prev + delta);
+  updateRecoveryUi();
+
+  // Milestone 1 (>= 34%): Restore a deleted harasser SMS fragment inside Messages
+  if (state.recoveryPercent >= 34 && !state.recoveredMilestones.has('m1')) {
+    state.recoveredMilestones.add('m1');
+    updateRecoveryUi();
+    setTimeout(() => {
+      if (!state.unlocked) return;
+      triggerGlitchBurst(true);
+      const inc = state.conversations.find((c) => c.id === 'inconnu');
+      if (inc) {
+        inc.messages.push({
+          id: 'rec-sms-1',
+          from: 'them',
+          text: "[RESTAURÉ] Personne ne te croira à la fac. ░▒█ Ils mettent 15 jours rien que pour lire un mail. On se revoit lundi.",
+          time: 'Vendredi',
+        });
+        inc.unread = (inc.unread || 0) + 1;
+        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
+        renderHomeGrid();
+      }
+      showBanner({
+        iconKey: 'alert',
+        iconBg: '#6366f1',
+        app: 'pOS Recovery • 34%',
+        title: 'Fragment SMS restauré',
+        text: 'Un message supprimé de 07 80 04 19 72 est réapparu dans Messages.',
+        targetApp: 'messages',
+        convId: 'inconnu',
+        onClick: () => {
+          state.activeConversationId = 'inconnu';
+          openApp('messages');
+        },
+      });
+    }, 1100);
+  }
+
+  // Milestone 2 (>= 58%): Restore another fragment & trigger subtle glitch
+  if (state.recoveryPercent >= 58 && !state.recoveredMilestones.has('m2')) {
+    state.recoveredMilestones.add('m2');
+    updateRecoveryUi();
+    setTimeout(() => {
+      if (!state.unlocked) return;
+      triggerGlitchBurst(true);
+      const inc = state.conversations.find((c) => c.id === 'inconnu');
+      if (inc) {
+        inc.messages.push({
+          id: 'rec-sms-2',
+          from: 'me',
+          text: "[RESTAURÉ] J'en peux plus… je vais effacer ce téléphone et disparaître ░▒█",
+          time: '14:17',
+        });
+        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
+      }
+      showBanner({
+        iconKey: 'alert',
+        iconBg: '#a855f7',
+        app: 'pOS Recovery • 58%',
+        title: 'Dernier message de Rose restauré',
+        text: 'Un fragment écrit juste avant la chute du téléphone vient de réapparaître.',
+        targetApp: 'messages',
+        convId: 'inconnu',
+        onClick: () => {
+          state.activeConversationId = 'inconnu';
+          openApp('messages');
+        },
+      });
+    }, 1200);
+  }
+
+  // Milestone 3 (>= 78%): Harasser realizes someone turned Rose's phone back on!
+  if (state.recoveryPercent >= 78 && !state.recoveredMilestones.has('m3')) {
+    state.recoveredMilestones.add('m3');
+    updateRecoveryUi();
+    triggerHarasserClimax();
+  }
 }
 
 // Whole-phone iridescent soap-bubble glow + subtle glitch + continuous tense melody during Major Choices
@@ -1221,8 +1338,10 @@ function unlockPhone() {
   els.homeScreen.classList.remove('hidden');
   els.homePillHitbox.classList.remove('hidden');
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
+  updateRecoveryUi();
   renderHomeGrid();
   updateCompanionPanel();
+  setTimeout(() => triggerGlitchBurst(true), 420);
 
   if (!state.clues.has('unlock-ping')) {
     state.clues.add('unlock-ping');
@@ -1232,16 +1351,16 @@ function unlockPhone() {
         iconKey: 'message',
         iconBg: '#22c55e',
         app: 'Messages',
-        title: 'Léo',
-        text: "Lucas réponds bordel, je tourne autour de la salle depuis 15 min…",
+        title: 'Lyza',
+        text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.",
         targetApp: 'messages',
-        convId: 'leo',
+        convId: 'lyza',
         onClick: () => {
-          state.activeConversationId = 'leo';
+          state.activeConversationId = 'lyza';
           openApp('messages');
         },
       });
-    }, 2400);
+    }, 2000);
   }
 }
 
@@ -1507,6 +1626,7 @@ function runInteractiveCall(contact, scenario, token) {
       if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
         showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
       }
+      advanceRecovery(12);
 
       els.callSpeechCard.classList.add('player-turn');
       els.callSpeechSpeaker.textContent = 'TOI';
@@ -2517,8 +2637,46 @@ function renderVirtualKeyboard() {
 function discoverClue(clueId) {
   if (!clueId || state.clues.has(clueId)) return;
   state.clues.add(clueId);
+  advanceRecovery(14);
   updateCompanionPanel();
   checkClimaxTrigger();
+}
+
+function triggerHarasserClimax() {
+  if (state.climaxTriggered) return;
+  state.climaxTriggered = true;
+  setTimeout(() => {
+    if (!state.unlocked) return;
+    triggerGlitchBurst(true);
+    const kConv = state.conversations.find((c) => c.id === 'inconnu' || c.id === 'k');
+    if (!kConv) return;
+    const now = new Date();
+    const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    kConv.messages.push(
+      { id: `k-live-1`, from: 'them', text: "Tu n'es pas Rose.", time: t },
+      { id: `k-live-2`, from: 'them', text: "Je vois le téléphone rallumé. Pose-le où tu l'as trouvé et mêle-toi de tes affaires.", time: t }
+    );
+    kConv.unread += 2;
+    kConv.timeLabel = 'maint.';
+    kConv.choiceStage = 'k_climax';
+    renderHomeGrid();
+    if (state.activeApp === 'messages') {
+      renderApp('messages', els.appContainer, appContext);
+    }
+    showBanner({
+      iconKey: 'alert',
+      iconBg: '#ef4444',
+      app: 'Messages • Inconnu',
+      title: '07 80 04 19 72',
+      text: "Tu n'es pas Rose. Pose ce téléphone où tu l'as trouvé.",
+      targetApp: 'messages',
+      convId: kConv.id,
+      onClick: () => {
+        state.activeConversationId = kConv.id;
+        openApp('messages');
+      },
+    });
+  }, 2200);
 }
 
 function checkClimaxTrigger() {
@@ -2532,39 +2690,8 @@ function checkClimaxTrigger() {
     'clue-amazoof-gps',
   ];
   const foundMajor = majorClues.filter((id) => state.clues.has(id)).length;
-  if (foundMajor >= 2 || state.clues.has('clue-voice-memo')) {
-    state.climaxTriggered = true;
-    setTimeout(() => {
-      if (!state.unlocked) return;
-      const kConv = state.conversations.find((c) => c.id === 'k');
-      if (!kConv) return;
-      const now = new Date();
-      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      kConv.messages.push(
-        { id: `k-live-1`, from: 'them', text: "Tu n'es pas Lucas.", time: t },
-        { id: `k-live-2`, from: 'them', text: "Je vois le téléphone actif. Pose-le où tu l'as trouvé et pars. Tout de suite.", time: t }
-      );
-      kConv.unread += 2;
-      kConv.timeLabel = 'maint.';
-      kConv.choiceStage = 'k_climax';
-      renderHomeGrid();
-      if (state.activeApp === 'messages') {
-        renderApp('messages', els.appContainer, appContext);
-      }
-      showBanner({
-        iconKey: 'alert',
-        iconBg: '#ef4444',
-        app: 'Messages • Inconnu',
-        title: '07 80 04 19 72',
-        text: "Tu n'es pas Lucas. Pose ce téléphone où tu l'as trouvé. Tout de suite.",
-        targetApp: 'messages',
-        convId: 'k',
-        onClick: () => {
-          state.activeConversationId = 'k';
-          openApp('messages');
-        },
-      });
-    }, 2600);
+  if (foundMajor >= 3) {
+    triggerHarasserClimax();
   }
 }
 
@@ -2590,6 +2717,7 @@ function selectDialogueChoice(convId, choiceId) {
   if (choice.consequenceNotif || choice.major) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
+  advanceRecovery(12);
 
   state.waitingConvId = convId;
   state.typingConvId = null;
@@ -2818,6 +2946,14 @@ els.lockCamBtn.addEventListener('click', () => {
 });
 
 els.homeEditDone.addEventListener('click', () => { sound.playTap(); exitEditMode(); });
+els.recoveryWidget?.addEventListener('click', () => {
+  triggerGlitchBurst(false);
+  showToast(
+    `<span style="color:#7dd3fc">${svgIcon('alert', 14)}</span><span>pOS Recovery : ${Math.round(state.recoveryPercent)}% — Vos choix et appels restaurent les fragments supprimés.</span>`,
+    false,
+    2900
+  );
+});
 
 els.folderModal.addEventListener('click', (e) => {
   if (e.target === els.folderModal) {
