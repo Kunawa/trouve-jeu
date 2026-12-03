@@ -152,6 +152,17 @@ function renderMessagesApp(container, ctx) {
       if (m.from === 'date') {
         return `<div class="chat-date-divider">${esc(m.text)}</div>`;
       }
+      if (m.from === 'missed_call') {
+        return `
+          <div class="chat-missed-call">
+            <span class="cmc-ico">${svgIcon('phone', 15)}</span>
+            <span class="cmc-info">
+              <span class="cmc-title">${esc(m.text || 'Appel vocal manqué')}</span>
+              ${m.time ? `<span class="cmc-time">${esc(m.time)}</span>` : ''}
+            </span>
+          </div>
+        `;
+      }
       const prev = idx > 0 ? conv.messages[idx - 1] : null;
       const next = idx < conv.messages.length - 1 ? conv.messages[idx + 1] : null;
       const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);

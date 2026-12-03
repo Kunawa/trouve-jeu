@@ -222,7 +222,20 @@
       background: rgba(255, 255, 255, 0.08); padding: 4px 12px;
       font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;
     }
-    .b-time { font-size: 10px; color: rgba(255, 255, 255, 0.42); margin-top: 2px; display: block; }
+    .b-wrap.missed { justify-content: flex-start; }
+    .b-wrap.missed .bub {
+      background: rgba(255, 59, 48, 0.16);
+      border: 1px solid rgba(255, 59, 48, 0.36);
+      color: #ffb4ae;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; font-size: 13px; font-weight: 700;
+    }
+    .b-missed-ico {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(255, 59, 48, 0.25); color: #ff6961;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .b-time { font-size: 10px; color: rgba(255, 255, 255, 0.45); margin-top: 2px; display: block; }
     .b-del {
       width: 22px; height: 22px; border-radius: 50%; border: none;
       background: rgba(255, 255, 255, 0.08); color: #94a3b8;
@@ -237,8 +250,12 @@
       margin: 10px 0 4px; font-size: 10.5px; font-weight: 800;
       letter-spacing: 0.7px; text-transform: uppercase; color: #7dd3fc;
     }
+    .branch-divider.shared { color: #86efac; }
     .branch-divider::before, .branch-divider::after {
       content: ''; flex: 1; height: 1px; background: rgba(125, 211, 252, 0.25);
+    }
+    .branch-divider.shared::before, .branch-divider.shared::after {
+      background: rgba(134, 239, 172, 0.32);
     }
 
     /* Direct Texting Composer (Old Conversation OR Contact Reply!) */
@@ -248,15 +265,43 @@
       padding: 10px 12px 14px;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .who-row { display: flex; align-items: center; gap: 6px; }
+    .who-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .who-pill {
-      padding: 5px 11px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06); color: var(--muted);
       font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .who-pill.active-them { background: #3a3a40; color: #fff; border-color: rgba(255,255,255,0.35); }
     .who-pill.active-me { background: #0a84ff; color: #fff; border-color: transparent; }
     .who-pill.active-date { background: rgba(192,132,252,0.28); color: #f5d0fe; border-color: rgba(192,132,252,0.5); }
+    .who-pill.active-missed { background: rgba(239,68,68,0.28); color: #fecaca; border-color: rgba(239,68,68,0.55); }
+
+    /* Convergence / Shared Suite bar */
+    .converge-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 12px;
+      background: rgba(16, 26, 28, 0.95);
+      border-top: 1px solid rgba(52, 211, 153, 0.24);
+    }
+    .converge-select {
+      flex: 1; min-width: 0;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 9px; padding: 6px 8px; color: #a7f3d0;
+      font-size: 11.5px; font-weight: 700; outline: none;
+    }
+    .shared-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: rgba(34, 197, 94, 0.22); color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.38); white-space: nowrap;
+    }
+    .crumb.shared-cr { background: rgba(34, 197, 94, 0.24); color: #86efac; }
+    .missed-mini-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16); color: #ff6961; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .missed-mini-btn:hover { background: rgba(239, 68, 68, 0.32); color: #fff; }
 
     .send-row { display: flex; align-items: center; gap: 7px; }
     .msg-in {
@@ -661,18 +706,82 @@
     }
 
     /* ==================== 1. DIRECT PHONE CHAT EDITOR (MESSAGES) ==================== */
-    function getCurrentMsgNode(d) {
+    const PHONE_MISSED_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.8 19.8 0 013.07 4.11 2 2 0 015.05 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/><line x1="16" y1="3" x2="21" y2="8"/><line x1="21" y1="3" x2="16" y2="8"/></svg>';
+
+    function ensureSharedMeta(d) {
       d.etapes = d.etapes || { debut: [] };
+      d.suitesCommunes = d.suitesCommunes || [];
+      d.messagesCommuns = d.messagesCommuns || {};
       if (!d.etapeDepart) d.etapeDepart = 'debut';
       if (!d.etapes[d.etapeDepart]) d.etapes[d.etapeDepart] = [];
+    }
 
+    function getSharedInfo(d, stageId) {
+      if (!stageId || !d.suitesCommunes) return null;
+      return d.suitesCommunes.find((s) => s.id === stageId) || null;
+    }
+
+    function renderChatBubbleHtml(m, isSms, delAttr = '', dim = false) {
+      const dimCls = dim ? 'dim' : '';
+      if (m.qui === 'date') {
+        return `
+          <div class="b-wrap date ${dimCls}">
+            <div class="bub">${esc(m.texte)}</div>
+            ${delAttr ? `<button type="button" class="b-del" ${delAttr}>×</button>` : ''}
+          </div>
+        `;
+      }
+      if (m.qui === 'appel_manque') {
+        return `
+          <div class="b-wrap missed ${dimCls}">
+            <div class="bub">
+              <span class="b-missed-ico">${PHONE_MISSED_SVG}</span>
+              <span>
+                <div>${esc(m.texte || 'Appel vocal manqué')}</div>
+                ${m.heure ? `<span class="b-time">${esc(m.heure)}</span>` : ''}
+              </span>
+            </div>
+            ${delAttr ? `<button type="button" class="b-del" ${delAttr}>×</button>` : ''}
+          </div>
+        `;
+      }
+      const isMe = m.qui === 'moi';
+      const side = isMe ? `me ${isSms ? 'sms' : ''}` : 'them';
+      return `
+        <div class="b-wrap ${side} ${dimCls}">
+          ${isMe && delAttr ? `<button type="button" class="b-del" ${delAttr}>×</button>` : ''}
+          <div class="bub">
+            ${esc(m.texte)}
+            ${m.heure ? `<span class="b-time">${esc(m.heure)}</span>` : ''}
+          </div>
+          ${!isMe && delAttr ? `<button type="button" class="b-del" ${delAttr}>×</button>` : ''}
+        </div>
+      `;
+    }
+
+    function getCurrentMsgNode(d) {
+      ensureSharedMeta(d);
       let stageName = d.etapeDepart;
       let activeChoice = null;
+      let isSharedView = false;
+      let sharedInfo = null;
+
       for (const step of msgPath) {
+        if (step.type === 'shared') {
+          stageName = step.stage;
+          activeChoice = null;
+          isSharedView = true;
+          sharedInfo = getSharedInfo(d, stageName);
+          if (!d.etapes[stageName]) d.etapes[stageName] = [];
+          if (!d.messagesCommuns[stageName]) d.messagesCommuns[stageName] = [];
+          continue;
+        }
         const arr = d.etapes[step.stage] || [];
         const ch = arr[step.choiceIdx];
         if (!ch) break;
         activeChoice = ch;
+        isSharedView = false;
+        sharedInfo = null;
         if (!ch.suivant) {
           const newKey = slugify(`${step.stage}_${step.choiceIdx + 1}`);
           ch.suivant = newKey;
@@ -680,7 +789,17 @@
         if (!d.etapes[ch.suivant]) d.etapes[ch.suivant] = [];
         stageName = ch.suivant;
       }
-      return { stageName, activeChoice, choices: d.etapes[stageName] || [] };
+
+      const linkedShared = activeChoice ? getSharedInfo(d, activeChoice.suivant) : null;
+      return {
+        stageName,
+        activeChoice,
+        isSharedView,
+        sharedInfo,
+        linkedShared,
+        choices: d.etapes[stageName] || [],
+        sharedMsgs: isSharedView ? (d.messagesCommuns[stageName] || []) : [],
+      };
     }
 
     function renderMessagesPhone(stage) {
@@ -692,58 +811,51 @@
       }
 
       const node = getCurrentMsgNode(d);
-      const hasMajorHere = msgMode === 'game' && node.choices.some((c) => c.majeur);
+      const hasMajorHere = msgMode === 'game' && !node.linkedShared && node.choices.some((c) => c.majeur);
 
       // Build phone chat content
       let streamHtml = '';
       if (msgMode === 'old') {
-        streamHtml = (d.messagesInitiaux || []).map((m, i) => {
-          const side = m.qui === 'date' ? 'date' : m.qui === 'moi' ? `me ${d.estSms ? 'sms' : ''}` : 'them';
-          return `
-            <div class="b-wrap ${side}">
-              ${m.qui === 'moi' ? `<button type="button" class="b-del" data-del-old="${i}">×</button>` : ''}
-              <div class="bub">
-                ${esc(m.texte)}
-                ${m.qui !== 'date' && m.heure ? `<span class="b-time">${esc(m.heure)}</span>` : ''}
-              </div>
-              ${m.qui !== 'moi' ? `<button type="button" class="b-del" data-del-old="${i}">×</button>` : ''}
-            </div>
-          `;
-        }).join('') || `<div style="margin:auto;color:var(--muted);font-size:13px;text-align:center;">Choisis qui parle en bas et envoie ton premier message.</div>`;
+        streamHtml = (d.messagesInitiaux || [])
+          .map((m, i) => renderChatBubbleHtml(m, d.estSms, `data-del-old="${i}"`, false))
+          .join('') || `<div style="margin:auto;color:var(--muted);font-size:13px;text-align:center;">Choisis qui parle en bas et envoie ton premier message.</div>`;
       } else if (msgMode === 'game') {
-        // Show recent old messages (dimmed) for context
         const tailOld = (d.messagesInitiaux || []).slice(-3);
-        streamHtml += tailOld.map((m) => {
-          const side = m.qui === 'date' ? 'date' : m.qui === 'moi' ? `me ${d.estSms ? 'sms' : ''}` : 'them';
-          return `<div class="b-wrap dim ${side}"><div class="bub">${esc(m.texte)}</div></div>`;
-        }).join('');
+        streamHtml += tailOld.map((m) => renderChatBubbleHtml(m, d.estSms, '', true)).join('');
 
-        // Show path messages up to current branch
         for (let p = 0; p < msgPath.length; p++) {
           const step = msgPath[p];
+          const isLast = p === msgPath.length - 1;
+          if (step.type === 'shared') {
+            const sInfo = getSharedInfo(d, step.stage);
+            streamHtml += `<div class="branch-divider shared">⇄ Suite commune : ${esc(sInfo ? sInfo.nom : step.label)}</div>`;
+            (d.messagesCommuns[step.stage] || []).forEach((r, ri) => {
+              streamHtml += renderChatBubbleHtml(r, d.estSms, isLast ? `data-del-shared-msg="${ri}"` : '', !isLast);
+            });
+            continue;
+          }
           const ch = (d.etapes[step.stage] || [])[step.choiceIdx];
           if (!ch) continue;
-          const isLast = p === msgPath.length - 1;
-          streamHtml += `<div class="b-wrap me ${d.estSms ? 'sms' : ''} ${isLast ? '' : 'dim'}"><div class="bub">${esc(ch.texte)}</div></div>`;
+          streamHtml += renderChatBubbleHtml({ qui: 'moi', texte: ch.texte, heure: ch.heure || '' }, d.estSms, '', !isLast);
           (ch.reponses || []).forEach((r, ri) => {
-            streamHtml += `
-              <div class="b-wrap them ${isLast ? '' : 'dim'}">
-                <div class="bub">${esc(r.texte)}</div>
-                ${isLast ? `<button type="button" class="b-del" data-del-rep="${ri}">×</button>` : ''}
-              </div>
-            `;
+            streamHtml += renderChatBubbleHtml(
+              { qui: r.qui || 'autre', texte: r.texte, heure: r.heure || '' },
+              d.estSms,
+              isLast ? `data-del-rep="${ri}"` : '',
+              !isLast
+            );
           });
         }
-        if (node.activeChoice) {
+
+        if (node.isSharedView) {
+          streamHtml += `<div class="branch-divider shared">Suite commune (identique pour tous les choix reliés)</div>`;
+        } else if (node.activeChoice) {
           streamHtml += `<div class="branch-divider">Réponse de ${esc(d.nom)}</div>`;
         } else {
           streamHtml += `<div class="branch-divider">Choix du joueur</div>`;
         }
       } else if (msgMode === 'play') {
-        streamHtml = playMsgs.map((m) => {
-          const side = m.qui === 'date' ? 'date' : m.qui === 'moi' ? `me ${d.estSms ? 'sms' : ''}` : 'them';
-          return `<div class="b-wrap ${side}"><div class="bub">${esc(m.texte)}</div></div>`;
-        }).join('');
+        streamHtml = playMsgs.map((m) => renderChatBubbleHtml(m, d.estSms, '', false)).join('');
       }
 
       // Bottom area depending on mode
@@ -755,10 +867,11 @@
               <button type="button" class="who-pill ${msgWho === 'autre' ? 'active-them' : ''}" data-who="autre">${esc(d.nom || 'Contact')}</button>
               <button type="button" class="who-pill ${msgWho === 'moi' ? 'active-me' : ''}" data-who="moi">Moi</button>
               <button type="button" class="who-pill ${msgWho === 'date' ? 'active-date' : ''}" data-who="date">Date</button>
+              <button type="button" class="who-pill ${msgWho === 'appel_manque' ? 'active-missed' : ''}" data-who="appel_manque">Appel manqué</button>
             </div>
             <div class="send-row">
-              <input class="msg-in" id="old-in" placeholder="${msgWho === 'date' ? 'Ex: Mardi 12 mai…' : 'Écrire un message…'}" />
-              ${msgWho !== 'date' ? `<input class="time-in" id="old-time" value="${esc(d.heure || '23:45')}" />` : ''}
+              <input class="msg-in" id="old-in" placeholder="${msgWho === 'date' ? 'Ex: Mardi 12 mai…' : msgWho === 'appel_manque' ? 'Appel vocal manqué (Entrée)' : 'Écrire un message…'}" />
+              ${msgWho !== 'date' ? `<input class="time-in" id="old-time" value="${esc(d.heure || '16:45')}" />` : ''}
               <button type="button" class="send-circle" id="old-send" aria-label="Envoyer">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
               </button>
@@ -766,51 +879,87 @@
           </div>
         `;
       } else if (msgMode === 'game') {
+        const showReplyComposer = Boolean(node.activeChoice || node.isSharedView);
+        const replyPlaceholder = node.isSharedView
+          ? `${d.nom} dit (message commun)…`
+          : `${d.nom} répond…`;
+
+        const convergeHtml = node.activeChoice
+          ? `
+            <div class="converge-bar">
+              <select class="converge-select" id="converge-select" title="Relier ce choix à une suite commune">
+                <option value="__own__" ${!node.linkedShared ? 'selected' : ''}>Suite propre à ce choix</option>
+                ${(d.suitesCommunes || []).map((sc) => `<option value="${esc(sc.id)}" ${node.linkedShared && node.linkedShared.id === sc.id ? 'selected' : ''}>⇄ Rejoindre : ${esc(sc.nom)}</option>`).join('')}
+                <option value="__new__">+ Créer une suite commune…</option>
+              </select>
+              ${node.linkedShared ? `<button type="button" class="btn btn-sm btn-green" id="btn-open-shared">Ouvrir ›</button>` : ''}
+            </div>
+          `
+          : '';
+
+        const choicesSectionHtml = node.linkedShared
+          ? `
+            <div class="choices-area" style="align-items:center;text-align:center;padding:14px 12px;">
+              <div class="shared-chip" style="font-size:12px;padding:5px 12px;">⇄ Relié à : ${esc(node.linkedShared.nom)}</div>
+              <button type="button" class="btn btn-sm btn-green" id="btn-jump-shared" style="margin-top:4px;">Écrire / modifier la suite commune ›</button>
+            </div>
+          `
+          : `
+            <div class="choices-area">
+              ${node.choices.map((ch, ci) => {
+                const repCount = (ch.reponses || []).length;
+                const hasBell = Boolean(ch.notificationConsequence || ch.souvenir || ch.siSouvenir);
+                const sh = getSharedInfo(d, ch.suivant);
+                return `
+                  <div class="choice-row">
+                    <button type="button" class="choice-pill ${ch.majeur ? 'major' : ''}" data-enter-ch="${ci}">
+                      <span>${esc(ch.texte)}${ch.heure ? ` <span style="font-size:10px;opacity:0.6;">(${esc(ch.heure)})</span>` : ''}</span>
+                      <span class="choice-meta-tag">
+                        ${sh ? `<span class="shared-chip">⇄ ${esc(sh.nom)}</span> ` : ''}${repCount} rép. ›
+                      </span>
+                    </button>
+                    <button type="button" class="tiny-act ${ch.majeur ? 'maj-on' : ''}" data-tog-maj="${ci}" title="Choix majeur">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+                    </button>
+                    <button type="button" class="tiny-act ${hasBell ? 'bell-on' : ''}" data-tog-pop="${ci}" title="Conséquence & Mémoire">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                    </button>
+                    <button type="button" class="tiny-act del" data-del-ch="${ci}" title="Supprimer">×</button>
+                  </div>
+                  ${msgOpenPop === ci ? `
+                    <div class="conseq-pop">
+                      <input data-pop-notif="${ci}" value="${esc(ch.notificationConsequence || '')}" placeholder="Notif : ex. Lyza s'en souviendra…" />
+                      <div class="conseq-pop-row">
+                        <input list="memories-list" data-pop-mem="${ci}" value="${esc(ch.souvenir || '')}" placeholder="Mémoire enregistrée" />
+                        <input list="memories-list" data-pop-req="${ci}" value="${esc(ch.siSouvenir || '')}" placeholder="Seulement si mémoire…" />
+                      </div>
+                    </div>
+                  ` : ''}
+                `;
+              }).join('')}
+              <div class="send-row" style="margin-top:2px;">
+                <input class="msg-in" id="new-choice-in" placeholder="+ Choix de réponse du joueur…" />
+                <input class="time-in" id="choice-time" placeholder="Heure" title="Heure optionnelle (ex: 16:45)" />
+                <button type="button" class="send-circle" id="new-choice-add" aria-label="Ajouter choix">+</button>
+              </div>
+            </div>
+          `;
+
         bottomHtml = `
-          ${node.activeChoice ? `
-            <div class="composer" style="padding-bottom:8px;">
+          ${showReplyComposer ? `
+            <div class="composer" style="padding:8px 12px;">
               <div class="send-row">
-                <input class="msg-in" id="reply-in" placeholder="${esc(d.nom)} répond…" />
+                <input class="msg-in" id="reply-in" placeholder="${esc(replyPlaceholder)}" />
+                <input class="time-in" id="reply-time" placeholder="Heure" title="Heure du message (ex: 16:46)" />
+                <button type="button" class="missed-mini-btn" id="reply-missed-btn" title="Insérer un Appel manqué">${PHONE_MISSED_SVG}</button>
                 <button type="button" class="send-circle" id="reply-send" style="background:#3a3a44;" aria-label="Ajouter réponse">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </button>
               </div>
             </div>
           ` : ''}
-          <div class="choices-area">
-            ${node.choices.map((ch, ci) => {
-              const repCount = (ch.reponses || []).length;
-              const hasBell = Boolean(ch.notificationConsequence || ch.souvenir || ch.siSouvenir);
-              return `
-                <div class="choice-row">
-                  <button type="button" class="choice-pill ${ch.majeur ? 'major' : ''}" data-enter-ch="${ci}">
-                    <span>${esc(ch.texte)}</span>
-                    <span class="choice-meta-tag">${repCount} rép. ›</span>
-                  </button>
-                  <button type="button" class="tiny-act ${ch.majeur ? 'maj-on' : ''}" data-tog-maj="${ci}" title="Choix majeur (bulle savon + son + glitch)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
-                  </button>
-                  <button type="button" class="tiny-act ${hasBell ? 'bell-on' : ''}" data-tog-pop="${ci}" title="Conséquence & Mémoire">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                  </button>
-                  <button type="button" class="tiny-act del" data-del-ch="${ci}" title="Supprimer">×</button>
-                </div>
-                ${msgOpenPop === ci ? `
-                  <div class="conseq-pop">
-                    <input data-pop-notif="${ci}" value="${esc(ch.notificationConsequence || '')}" placeholder="Notif : ex. Léo s'en souviendra…" />
-                    <div class="conseq-pop-row">
-                      <input list="memories-list" data-pop-mem="${ci}" value="${esc(ch.souvenir || '')}" placeholder="Mémoire enregistrée (ex: menti)" />
-                      <input list="memories-list" data-pop-req="${ci}" value="${esc(ch.siSouvenir || '')}" placeholder="Seulement si mémoire…" />
-                    </div>
-                  </div>
-                ` : ''}
-              `;
-            }).join('')}
-            <div class="send-row" style="margin-top:2px;">
-              <input class="msg-in" id="new-choice-in" placeholder="+ Écrire un choix de réponse du joueur…" />
-              <button type="button" class="send-circle" id="new-choice-add" aria-label="Ajouter choix">+</button>
-            </div>
-          </div>
+          ${convergeHtml}
+          ${choicesSectionHtml}
         `;
       } else if (msgMode === 'play') {
         const curChoices = playStage && d.etapes[playStage]
@@ -861,7 +1010,9 @@
               <button type="button" class="crumb ${msgPath.length === 0 ? 'cur' : ''}" data-crumb="-1">Début</button>
               ${msgPath.map((st, idx) => `
                 <span class="crumb-sep">›</span>
-                <button type="button" class="crumb ${idx === msgPath.length - 1 ? 'cur' : ''}" data-crumb="${idx}">${esc(st.label.slice(0, 22))}${st.label.length > 22 ? '…' : ''}</button>
+                <button type="button" class="crumb ${st.type === 'shared' ? 'shared-cr' : ''} ${idx === msgPath.length - 1 ? 'cur' : ''}" data-crumb="${idx}">
+                  ${st.type === 'shared' ? '⇄ ' : ''}${esc(st.label.slice(0, 20))}${st.label.length > 20 ? '…' : ''}
+                </button>
               `).join('')}
             </div>
           ` : ''}
@@ -904,7 +1055,8 @@
         });
         const sendOld = () => {
           const inp = stage.querySelector('#old-in');
-          const txt = (inp.value || '').trim();
+          let txt = (inp.value || '').trim();
+          if (!txt && msgWho === 'appel_manque') txt = 'Appel vocal manqué';
           if (!txt) return;
           const tm = stage.querySelector('#old-time')?.value || '';
           d.messagesInitiaux.push({ qui: msgWho, texte: txt, heure: msgWho === 'date' ? '' : tm });
@@ -930,39 +1082,97 @@
         stage.querySelectorAll('[data-del-rep]').forEach((b) => {
           b.onclick = () => { node.activeChoice.reponses.splice(parseInt(b.dataset.delRep, 10), 1); markDirty(d); renderAll(); };
         });
-        const sendReply = () => {
-          const inp = stage.querySelector('#reply-in');
-          const txt = (inp?.value || '').trim();
-          if (!txt || !node.activeChoice) return;
-          node.activeChoice.reponses = node.activeChoice.reponses || [];
-          node.activeChoice.reponses.push({ texte: txt, tempsEcriture: 1900 });
+        stage.querySelectorAll('[data-del-shared-msg]').forEach((b) => {
+          b.onclick = () => { d.messagesCommuns[node.stageName].splice(parseInt(b.dataset.delSharedMsg, 10), 1); markDirty(d); renderAll(); };
+        });
+
+        const pushReplyItem = (itemObj) => {
+          if (node.isSharedView) {
+            d.messagesCommuns[node.stageName] = d.messagesCommuns[node.stageName] || [];
+            d.messagesCommuns[node.stageName].push(itemObj);
+          } else if (node.activeChoice) {
+            node.activeChoice.reponses = node.activeChoice.reponses || [];
+            node.activeChoice.reponses.push(itemObj);
+          }
           markDirty(d);
           renderAll();
           stage.querySelector('#reply-in')?.focus();
         };
+
+        const sendReply = () => {
+          const inp = stage.querySelector('#reply-in');
+          const txt = (inp?.value || '').trim();
+          if (!txt) return;
+          const tm = (stage.querySelector('#reply-time')?.value || '').trim();
+          pushReplyItem({ qui: 'autre', texte: txt, heure: tm, tempsEcriture: 1900 });
+        };
         stage.querySelector('#reply-send')?.addEventListener('click', sendReply);
         stage.querySelector('#reply-in')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendReply(); } });
+        stage.querySelector('#reply-missed-btn')?.addEventListener('click', () => {
+          const inp = stage.querySelector('#reply-in');
+          const txt = (inp?.value || '').trim() || 'Appel vocal manqué';
+          const tm = (stage.querySelector('#reply-time')?.value || '').trim();
+          pushReplyItem({ qui: 'appel_manque', texte: txt, heure: tm, tempsEcriture: 700 });
+        });
+
+        const openSharedView = (shObj) => {
+          if (!shObj) return;
+          msgPath.push({ type: 'shared', stage: shObj.id, label: shObj.nom });
+          msgOpenPop = null;
+          renderAll();
+        };
+        stage.querySelector('#btn-open-shared')?.addEventListener('click', () => openSharedView(node.linkedShared));
+        stage.querySelector('#btn-jump-shared')?.addEventListener('click', () => openSharedView(node.linkedShared));
+
+        stage.querySelector('#converge-select')?.addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (!node.activeChoice) return;
+          if (val === '__own__') {
+            const ownKey = slugify(`branche_${Date.now()}`);
+            node.activeChoice.suivant = ownKey;
+            if (!d.etapes[ownKey]) d.etapes[ownKey] = [];
+            markDirty(d);
+            renderAll();
+          } else if (val === '__new__') {
+            const defaultName = `Suite commune ${d.suitesCommunes.length + 1}`;
+            const raw = prompt('Nom de cette suite commune (ex : Suite après explication) :', defaultName);
+            if (!raw) { renderAll(); return; }
+            const newId = slugify(`commune_${raw}_${d.suitesCommunes.length + 1}`);
+            const shObj = { id: newId, nom: raw.trim() };
+            d.suitesCommunes.push(shObj);
+            d.etapes[newId] = d.etapes[newId] || [];
+            d.messagesCommuns[newId] = d.messagesCommuns[newId] || [];
+            node.activeChoice.suivant = newId;
+            markDirty(d);
+            openSharedView(shObj);
+          } else {
+            node.activeChoice.suivant = val;
+            markDirty(d);
+            renderAll();
+          }
+        });
 
         const addChoice = () => {
           const inp = stage.querySelector('#new-choice-in');
-          const txt = (inp.value || '').trim();
+          const txt = (inp?.value || '').trim();
           if (!txt) return;
+          const tm = (stage.querySelector('#choice-time')?.value || '').trim();
           node.choices.push({
-            texte: txt, majeur: false, notificationConsequence: '', souvenir: '', siSouvenir: '',
+            texte: txt, heure: tm, majeur: false, notificationConsequence: '', souvenir: '', siSouvenir: '',
             delaiLecture: 2200, reponses: [], suivant: null,
           });
           markDirty(d);
           renderAll();
           stage.querySelector('#new-choice-in')?.focus();
         };
-        stage.querySelector('#new-choice-add').onclick = addChoice;
-        stage.querySelector('#new-choice-in').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addChoice(); } };
+        stage.querySelector('#new-choice-add')?.addEventListener('click', addChoice);
+        stage.querySelector('#new-choice-in')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addChoice(); } });
 
         stage.querySelectorAll('[data-enter-ch]').forEach((b) => {
           b.onclick = () => {
             const ci = parseInt(b.dataset.enterCh, 10);
             const ch = node.choices[ci];
-            msgPath.push({ stage: node.stageName, choiceIdx: ci, label: ch.texte });
+            msgPath.push({ type: 'choice', stage: node.stageName, choiceIdx: ci, label: ch.texte });
             msgOpenPop = null;
             renderAll();
           };
@@ -997,7 +1207,7 @@
         });
       }
 
-      // Live Play-Test inside the phone
+      // Live Play-Test inside the phone (supports hours, missed calls & converged shared suites!)
       if (msgMode === 'play') {
         const curChoices = playStage && d.etapes[playStage]
           ? d.etapes[playStage].filter((ch) => !ch.siSouvenir || playFlags.has(ch.siSouvenir))
@@ -1005,7 +1215,7 @@
         stage.querySelectorAll('[data-play-ch]').forEach((b) => {
           b.onclick = () => {
             const ch = curChoices[parseInt(b.dataset.playCh, 10)];
-            playMsgs.push({ qui: 'moi', texte: ch.texte });
+            playMsgs.push({ qui: 'moi', texte: ch.texte, heure: ch.heure || '' });
             if (ch.souvenir) playFlags.add(ch.souvenir);
             if (ch.notificationConsequence || ch.majeur) {
               const ban = stage.querySelector('#play-banner');
@@ -1017,10 +1227,15 @@
             }
             playStage = null;
             renderAll();
+            const sharedNext = ch.suivant && d.messagesCommuns && d.messagesCommuns[ch.suivant] ? d.messagesCommuns[ch.suivant] : [];
+            const seq = [...(ch.reponses || []), ...sharedNext];
             let delay = 550;
-            (ch.reponses || []).forEach((r) => {
-              setTimeout(() => { playMsgs.push({ qui: 'autre', texte: r.texte }); renderAll(); }, delay);
-              delay += 800;
+            seq.forEach((r) => {
+              setTimeout(() => {
+                playMsgs.push({ qui: r.qui || 'autre', texte: r.texte, heure: r.heure || '' });
+                renderAll();
+              }, delay);
+              delay += 750;
             });
             setTimeout(() => { playStage = ch.suivant || null; renderAll(); }, delay + 100);
           };

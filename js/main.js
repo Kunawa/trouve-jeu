@@ -5,6 +5,7 @@ import {
   INITIAL_CALL_RECENTS,
   INITIAL_CONVERSATIONS,
   DIALOGUE_CHOICES,
+  DIALOGUE_STAGE_MESSAGES,
   MUSIC_TRACKS,
   CLUE_CATALOG,
 } from './story.js';
@@ -2705,10 +2706,10 @@ function selectDialogueChoice(convId, choiceId) {
   sound.playSend();
   setMajorChoiceFx(false);
   const now = new Date();
-  const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const t = choice.time || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
   conv.messages.push(sentMsg);
-  conv.timeLabel = 'maint.';
+  conv.timeLabel = choice.time || 'maint.';
   conv.choiceStage = null;
 
   if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
@@ -2726,7 +2727,12 @@ function selectDialogueChoice(convId, choiceId) {
     renderApp('messages', els.appContainer, appContext);
   }
 
-  const replies = choice.replies || [];
+  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage!
+  const sharedAfter =
+    choice.nextStage && typeof DIALOGUE_STAGE_MESSAGES !== 'undefined' && DIALOGUE_STAGE_MESSAGES[choice.nextStage]
+      ? DIALOGUE_STAGE_MESSAGES[choice.nextStage]
+      : [];
+  const replies = [...(choice.replies || []), ...sharedAfter];
   const readDelay = choice.readDelay ?? 2800;
 
   const refreshMessagesIfOpen = () => {
@@ -2739,29 +2745,40 @@ function selectDialogueChoice(convId, choiceId) {
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
     state.waitingConvId = null;
-    if (replies.length > 0) state.typingConvId = convId;
+    if (replies.length > 0 && replies[0].from !== 'missed_call' && replies[0].from !== 'date') {
+      state.typingConvId = convId;
+    }
     refreshMessagesIfOpen();
   }, readDelay);
 
   replies.forEach((rep, idx) => {
+    const isSpecial = rep.from === 'missed_call' || rep.from === 'date';
     if (idx > 0) {
       cursor += rep.pauseMs ?? 900;
-      const startTypingAt = cursor;
-      setTimeout(() => {
-        state.typingConvId = convId;
-        refreshMessagesIfOpen();
-      }, startTypingAt);
+      if (!isSpecial) {
+        const startTypingAt = cursor;
+        setTimeout(() => {
+          state.typingConvId = convId;
+          refreshMessagesIfOpen();
+        }, startTypingAt);
+      }
     }
 
-    cursor += rep.typingMs ?? 2000;
+    cursor += isSpecial ? 700 : (rep.typingMs ?? 2000);
     const arriveAt = cursor;
 
     setTimeout(() => {
       const rNow = new Date();
-      const rt = `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
-      conv.messages.push({ id: `rep-${Date.now()}-${idx}`, from: 'them', text: rep.text, time: rt });
+      const rt = rep.time || `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
+      conv.messages.push({
+        id: `rep-${Date.now()}-${idx}`,
+        from: rep.from || 'them',
+        text: rep.text,
+        time: rt,
+      });
       state.typingConvId = null;
-      sound.playNotification();
+      if (rep.from === 'missed_call') sound.playError();
+      else if (rep.from !== 'date') sound.playNotification();
 
       if (idx === replies.length - 1) {
         if (choice.nextStage === 'demo_end') {

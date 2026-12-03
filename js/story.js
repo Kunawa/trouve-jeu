@@ -191,6 +191,7 @@ export const INITIAL_CONVERSATIONS = [
       { id: 'ly3', from: 'me', text: "Non laisse tomber c'est rien", time: '15:21' },
       { id: 'ly4', from: 'date', text: 'Aujourd’hui', time: '' },
       { id: 'ly5', from: 'them', text: "Rose tu réponds pas depuis ce midi…", time: '16:28' },
+      { id: 'ly5b', from: 'missed_call', text: 'Appel vocal manqué', time: '16:31' },
       { id: 'ly6', from: 'them', text: "Ta mère vient de m'appeler, elle sait pas où tu es.", time: '16:35' },
       { id: 'ly7', from: 'them', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41' },
     ],
@@ -1174,6 +1175,8 @@ export const CLUE_CATALOG = {
   'clue-map-parking': "Alejandro révèle les endroits où Rose s'isole sur le campus",
 };
 
+export const DIALOGUE_STAGE_MESSAGES = {};
+
 // ===== AUTO-LOADER POUR LE DOSSIER /scenario (Discussions Messages & Appels Interactifs) =====
 (function applyCustomScenarios() {
   if (typeof USER_MEDIA === 'undefined' || !USER_MEDIA.scenarios) return;
@@ -1188,12 +1191,27 @@ export const CLUE_CATALOG = {
     const convId = String(sc.id || sc._fileKey || `perso_${idx}`);
     const stagePrefix = `sc_${convId}_`;
 
+    // Optional shared messages sent automatically when entering a converged stage
+    if (sc.messagesCommuns && typeof sc.messagesCommuns === 'object') {
+      Object.entries(sc.messagesCommuns).forEach(([stageName, msgs]) => {
+        if (!Array.isArray(msgs) || !msgs.length) return;
+        DIALOGUE_STAGE_MESSAGES[stagePrefix + stageName] = msgs.map((r) => ({
+          pauseMs: Number(r.pauseAvant || r.pauseMs) || 650,
+          typingMs: Number(r.tempsEcriture || r.typingMs) || 1800,
+          from: r.qui === 'appel_manque' || r.from === 'missed_call' ? 'missed_call' : r.qui === 'date' ? 'date' : 'them',
+          text: typeof r === 'string' ? r : r.texte || r.text || '',
+          time: r.heure || r.time || '',
+        }));
+      });
+    }
+
     if (sc.etapes && typeof sc.etapes === 'object') {
       Object.entries(sc.etapes).forEach(([stageName, choices]) => {
         if (!Array.isArray(choices)) return;
         DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
           id: ch.id || `${stagePrefix}${stageName}_${ci}`,
           text: ch.texte || ch.text || '...',
+          time: ch.heure || ch.time || '',
           major: Boolean(ch.majeur || ch.major),
           consequenceNotif: ch.notificationConsequence || ch.consequenceNotif || '',
           memoryFlag: ch.souvenir || ch.memoryFlag || '',
@@ -1203,7 +1221,9 @@ export const CLUE_CATALOG = {
           replies: (ch.reponses || ch.replies || []).map((r) => ({
             pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
             typingMs: Number(r.tempsEcriture || r.typingMs) || 2000,
+            from: r.qui === 'appel_manque' || r.from === 'missed_call' ? 'missed_call' : r.qui === 'date' ? 'date' : 'them',
             text: typeof r === 'string' ? r : r.texte || r.text || '',
+            time: r.heure || r.time || '',
           })),
           nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
           clueId: ch.indice || null,
@@ -1223,7 +1243,14 @@ export const CLUE_CATALOG = {
       isSms: Boolean(sc.estSms),
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
-        from: m.qui === 'date' || m.from === 'date' ? 'date' : m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
+        from:
+          m.qui === 'date' || m.from === 'date'
+            ? 'date'
+            : m.qui === 'appel_manque' || m.from === 'missed_call'
+              ? 'missed_call'
+              : m.qui === 'moi' || m.from === 'me'
+                ? 'me'
+                : 'them',
         text: m.texte || m.text || '',
         time: m.heure || m.time || '',
       })),

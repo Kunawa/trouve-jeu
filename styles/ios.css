@@ -4668,3 +4668,49 @@ html, body {
 .iphone-screen.light-mode .chat-date-divider {
   color: rgba(15, 23, 42, 0.52);
 }
+
+/* Missed call card inside Messages conversation */
+.chat-missed-call {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin: 4px 0;
+  border-radius: 16px;
+  background: rgba(255, 59, 48, 0.14);
+  border: 1px solid rgba(255, 59, 48, 0.34);
+  color: #fff;
+  max-width: 82%;
+}
+.cmc-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 59, 48, 0.24);
+  color: #ff6961;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cmc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cmc-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffb4ae;
+}
+.cmc-time {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.iphone-screen.light-mode .chat-missed-call {
+  background: rgba(255, 59, 48, 0.1);
+  border-color: rgba(255, 59, 48, 0.28);
+}
+.iphone-screen.light-mode .cmc-title { color: #d70015; }
+.iphone-screen.light-mode .cmc-time { color: rgba(15, 23, 42, 0.58); }

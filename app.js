@@ -1860,6 +1860,7 @@ const INITIAL_CONVERSATIONS = [
       { id: 'ly3', from: 'me', text: "Non laisse tomber c'est rien", time: '15:21' },
       { id: 'ly4', from: 'date', text: 'Aujourd’hui', time: '' },
       { id: 'ly5', from: 'them', text: "Rose tu réponds pas depuis ce midi…", time: '16:28' },
+      { id: 'ly5b', from: 'missed_call', text: 'Appel vocal manqué', time: '16:31' },
       { id: 'ly6', from: 'them', text: "Ta mère vient de m'appeler, elle sait pas où tu es.", time: '16:35' },
       { id: 'ly7', from: 'them', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41' },
     ],
@@ -2843,6 +2844,8 @@ const CLUE_CATALOG = {
   'clue-map-parking': "Alejandro révèle les endroits où Rose s'isole sur le campus",
 };
 
+const DIALOGUE_STAGE_MESSAGES = {};
+
 // ===== AUTO-LOADER POUR LE DOSSIER /scenario (Discussions Messages & Appels Interactifs) =====
 (function applyCustomScenarios() {
   if (typeof USER_MEDIA === 'undefined' || !USER_MEDIA.scenarios) return;
@@ -2857,12 +2860,27 @@ const CLUE_CATALOG = {
     const convId = String(sc.id || sc._fileKey || `perso_${idx}`);
     const stagePrefix = `sc_${convId}_`;
 
+    // Optional shared messages sent automatically when entering a converged stage
+    if (sc.messagesCommuns && typeof sc.messagesCommuns === 'object') {
+      Object.entries(sc.messagesCommuns).forEach(([stageName, msgs]) => {
+        if (!Array.isArray(msgs) || !msgs.length) return;
+        DIALOGUE_STAGE_MESSAGES[stagePrefix + stageName] = msgs.map((r) => ({
+          pauseMs: Number(r.pauseAvant || r.pauseMs) || 650,
+          typingMs: Number(r.tempsEcriture || r.typingMs) || 1800,
+          from: r.qui === 'appel_manque' || r.from === 'missed_call' ? 'missed_call' : r.qui === 'date' ? 'date' : 'them',
+          text: typeof r === 'string' ? r : r.texte || r.text || '',
+          time: r.heure || r.time || '',
+        }));
+      });
+    }
+
     if (sc.etapes && typeof sc.etapes === 'object') {
       Object.entries(sc.etapes).forEach(([stageName, choices]) => {
         if (!Array.isArray(choices)) return;
         DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
           id: ch.id || `${stagePrefix}${stageName}_${ci}`,
           text: ch.texte || ch.text || '...',
+          time: ch.heure || ch.time || '',
           major: Boolean(ch.majeur || ch.major),
           consequenceNotif: ch.notificationConsequence || ch.consequenceNotif || '',
           memoryFlag: ch.souvenir || ch.memoryFlag || '',
@@ -2872,7 +2890,9 @@ const CLUE_CATALOG = {
           replies: (ch.reponses || ch.replies || []).map((r) => ({
             pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
             typingMs: Number(r.tempsEcriture || r.typingMs) || 2000,
+            from: r.qui === 'appel_manque' || r.from === 'missed_call' ? 'missed_call' : r.qui === 'date' ? 'date' : 'them',
             text: typeof r === 'string' ? r : r.texte || r.text || '',
+            time: r.heure || r.time || '',
           })),
           nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
           clueId: ch.indice || null,
@@ -2892,7 +2912,14 @@ const CLUE_CATALOG = {
       isSms: Boolean(sc.estSms),
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
-        from: m.qui === 'date' || m.from === 'date' ? 'date' : m.qui === 'moi' || m.from === 'me' ? 'me' : 'them',
+        from:
+          m.qui === 'date' || m.from === 'date'
+            ? 'date'
+            : m.qui === 'appel_manque' || m.from === 'missed_call'
+              ? 'missed_call'
+              : m.qui === 'moi' || m.from === 'me'
+                ? 'me'
+                : 'them',
         text: m.texte || m.text || '',
         time: m.heure || m.time || '',
       })),
@@ -4968,6 +4995,17 @@ function renderMessagesApp(container, ctx) {
     .map((m, idx) => {
       if (m.from === 'date') {
         return `<div class="chat-date-divider">${esc(m.text)}</div>`;
+      }
+      if (m.from === 'missed_call') {
+        return `
+          <div class="chat-missed-call">
+            <span class="cmc-ico">${svgIcon('phone', 15)}</span>
+            <span class="cmc-info">
+              <span class="cmc-title">${esc(m.text || 'Appel vocal manqué')}</span>
+              ${m.time ? `<span class="cmc-time">${esc(m.time)}</span>` : ''}
+            </span>
+          </div>
+        `;
       }
       const prev = idx > 0 ? conv.messages[idx - 1] : null;
       const next = idx < conv.messages.length - 1 ? conv.messages[idx + 1] : null;
@@ -10526,10 +10564,10 @@ function selectDialogueChoice(convId, choiceId) {
   sound.playSend();
   setMajorChoiceFx(false);
   const now = new Date();
-  const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const t = choice.time || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
   conv.messages.push(sentMsg);
-  conv.timeLabel = 'maint.';
+  conv.timeLabel = choice.time || 'maint.';
   conv.choiceStage = null;
 
   if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
@@ -10547,7 +10585,12 @@ function selectDialogueChoice(convId, choiceId) {
     renderApp('messages', els.appContainer, appContext);
   }
 
-  const replies = choice.replies || [];
+  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage!
+  const sharedAfter =
+    choice.nextStage && typeof DIALOGUE_STAGE_MESSAGES !== 'undefined' && DIALOGUE_STAGE_MESSAGES[choice.nextStage]
+      ? DIALOGUE_STAGE_MESSAGES[choice.nextStage]
+      : [];
+  const replies = [...(choice.replies || []), ...sharedAfter];
   const readDelay = choice.readDelay ?? 2800;
 
   const refreshMessagesIfOpen = () => {
@@ -10560,29 +10603,40 @@ function selectDialogueChoice(convId, choiceId) {
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
     state.waitingConvId = null;
-    if (replies.length > 0) state.typingConvId = convId;
+    if (replies.length > 0 && replies[0].from !== 'missed_call' && replies[0].from !== 'date') {
+      state.typingConvId = convId;
+    }
     refreshMessagesIfOpen();
   }, readDelay);
 
   replies.forEach((rep, idx) => {
+    const isSpecial = rep.from === 'missed_call' || rep.from === 'date';
     if (idx > 0) {
       cursor += rep.pauseMs ?? 900;
-      const startTypingAt = cursor;
-      setTimeout(() => {
-        state.typingConvId = convId;
-        refreshMessagesIfOpen();
-      }, startTypingAt);
+      if (!isSpecial) {
+        const startTypingAt = cursor;
+        setTimeout(() => {
+          state.typingConvId = convId;
+          refreshMessagesIfOpen();
+        }, startTypingAt);
+      }
     }
 
-    cursor += rep.typingMs ?? 2000;
+    cursor += isSpecial ? 700 : (rep.typingMs ?? 2000);
     const arriveAt = cursor;
 
     setTimeout(() => {
       const rNow = new Date();
-      const rt = `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
-      conv.messages.push({ id: `rep-${Date.now()}-${idx}`, from: 'them', text: rep.text, time: rt });
+      const rt = rep.time || `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
+      conv.messages.push({
+        id: `rep-${Date.now()}-${idx}`,
+        from: rep.from || 'them',
+        text: rep.text,
+        time: rt,
+      });
       state.typingConvId = null;
-      sound.playNotification();
+      if (rep.from === 'missed_call') sound.playError();
+      else if (rep.from !== 'date') sound.playNotification();
 
       if (idx === replies.length - 1) {
         if (choice.nextStage === 'demo_end') {
