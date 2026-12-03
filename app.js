@@ -91,17 +91,460 @@ const USER_MEDIA = {
     "banqueIdentifiant": "48291037",
     "banqueMotDePasse": "739104",
     "proprietaire": {
-      "firstName": "Rose",
-      "lastName": "Moreau",
+      "firstName": "Lucas",
+      "lastName": "Morel",
       "birthday": "18 mai",
-      "email": "rose.moreau@pcloud.fr",
+      "email": "l.morel99@pcloud.fr",
       "phone": "06 78 14 52 90",
-      "venue": "Campus Nord — BU",
-      "concert": "Université — Licence 2"
+      "venue": "Le Hangar",
+      "concert": "NEON PULSE — Live Tour"
     }
   },
   "scenarios": {
-    "messages": [],
+    "messages": [
+      {
+        "id": "clemence",
+        "nom": "Contact 1",
+        "avatarLettre": "C",
+        "avatarCouleur": "linear-gradient(135deg, #ff6b8b, #e84393)",
+        "nonLus": 1,
+        "heure": "17:49",
+        "estSms": false,
+        "messagesInitiaux": [
+          {
+            "qui": "moi",
+            "texte": "Salut Clem je serai en retard préviens le prof stp",
+            "heure": "8:37"
+          },
+          {
+            "qui": "autre",
+            "texte": "Comme d'hab mdrrr tqtt",
+            "heure": "8:38"
+          },
+          {
+            "qui": "moi",
+            "texte": "Merci",
+            "heure": "8:38"
+          },
+          {
+            "qui": "autre",
+            "texte": "Pourquoi tu t'es assise au fond ? Y'avait de la place à côté de moi",
+            "heure": "8:49"
+          },
+          {
+            "qui": "moi",
+            "texte": "Désolé je suis rentré sous le stresse, on se voit à la pause",
+            "heure": "8:49"
+          },
+          {
+            "qui": "moi",
+            "texte": "Bon finalement je pars avant la pause, je ne me sens pas bien désolé",
+            "heure": "9:25"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ok",
+            "heure": "9:25"
+          },
+          {
+            "qui": "date",
+            "texte": "Jeudi 17 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Je préviens le prof que t'es en retard",
+            "heure": "8:41"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose ?",
+            "heure": "8:58"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je viens pas, mais merci d'avoir pensé à moi",
+            "heure": "9:01"
+          },
+          {
+            "qui": "date",
+            "texte": "Vendredi 18 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Stp pas aujourd'hui",
+            "heure": "7:57"
+          },
+          {
+            "qui": "autre",
+            "texte": "?? De quoi tu parles meuf",
+            "heure": "7:57"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose ça va ?",
+            "heure": "7:58"
+          },
+          {
+            "qui": "autre",
+            "texte": "???",
+            "heure": "7:59"
+          },
+          {
+            "qui": "autre",
+            "texte": "Réponds à mes appels stp",
+            "heure": "8:01"
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui oui désolé c'était pas pour toi hahaha rien de bizarre tqt mdrrr",
+            "heure": "8:03"
+          },
+          {
+            "qui": "moi",
+            "texte": "Préviens le prof de mon retard mercii",
+            "heure": "8:03"
+          },
+          {
+            "qui": "autre",
+            "texte": "On va en parler",
+            "heure": "8:03"
+          },
+          {
+            "qui": "autre",
+            "texte": "T'es où ? On sèche les amphis pour aller au centre commerciales tu viens ?",
+            "heure": "14:22"
+          },
+          {
+            "qui": "moi",
+            "texte": "Grave j'arrive, on faisait les cons avec Malo haha ! Il peut venir ?",
+            "heure": "14:23"
+          },
+          {
+            "qui": "autre",
+            "texte": "Bah oui !! Mais qu'il arrête de faire le gars timide alors qu'il est trop marrant !",
+            "heure": "14:23"
+          },
+          {
+            "qui": "autre",
+            "texte": "On vous attend à l'arrêt de tram près du bat 242",
+            "heure": "14:25"
+          },
+          {
+            "qui": "moi",
+            "texte": "On est sur le chemin",
+            "heure": "14:25"
+          },
+          {
+            "qui": "autre",
+            "texte": "T'avais l'air plus souriante aujourd'hui, c'est cool",
+            "heure": "21:11"
+          },
+          {
+            "qui": "moi",
+            "texte": "C'est parce que tu m'as fait moins mal que d'habitude. Ça ne veut pas dire que je suis contente de te voir.",
+            "heure": "21:11"
+          },
+          {
+            "qui": "autre",
+            "texte": "hein ??",
+            "heure": "21:11"
+          },
+          {
+            "qui": "autre",
+            "texte": "Qu'est-ce que tu racontes ?",
+            "heure": "21:12"
+          },
+          {
+            "qui": "autre",
+            "texte": "T'es vraiment sérieuse ? Moi je te fais mal ?",
+            "heure": "21:12"
+          },
+          {
+            "qui": "autre",
+            "texte": "Si ça te fait pas plaisir de me voir dis le moi hein, j'te force pas à me voir",
+            "heure": "21:13"
+          },
+          {
+            "qui": "moi",
+            "texte": "Omg",
+            "heure": "22:47"
+          },
+          {
+            "qui": "moi",
+            "texte": "J'te faisais une blague calme toi",
+            "heure": "22:47"
+          },
+          {
+            "qui": "moi",
+            "texte": "Clem ?",
+            "heure": "22:48"
+          },
+          {
+            "qui": "moi",
+            "texte": "Clem je rigolais le prends pas mal",
+            "heure": "22:50"
+          },
+          {
+            "qui": "date",
+            "texte": "samedi 19 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Je dormais, et c'était clairement pas drôle",
+            "heure": "10:09"
+          },
+          {
+            "qui": "moi",
+            "texte": "Salut Clem, oui je sais désolé c'était bête de ma part",
+            "heure": "10:10"
+          },
+          {
+            "qui": "moi",
+            "texte": "Tu m'en veux pas ?",
+            "heure": "10:10"
+          },
+          {
+            "qui": "autre",
+            "texte": "Non mdr mais recommence pas c'est pas cool",
+            "heure": "10:12"
+          },
+          {
+            "qui": "autre",
+            "texte": "On se voit toujours à la BU pour réviser ?",
+            "heure": "10:12"
+          },
+          {
+            "qui": "moi",
+            "texte": "Ouiiiii je t'aime !!",
+            "heure": "10:13"
+          },
+          {
+            "qui": "autre",
+            "texte": "💕",
+            "heure": "10:13"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je sors de chez moi, j'arrive vers 14:30 (si le tram veut bien être à l'heure)",
+            "heure": "13:57"
+          },
+          {
+            "qui": "autre",
+            "texte": "J'y suis, je t'attends devant",
+            "heure": "14:32"
+          },
+          {
+            "qui": "moi",
+            "texte": "J'arriveeee",
+            "heure": "14:34"
+          },
+          {
+            "qui": "date",
+            "texte": "lundi 21 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Je serai en retard",
+            "heure": "6:57"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je sais comme d'hab mdrr mais fais un effort quand même",
+            "heure": "7:49"
+          },
+          {
+            "qui": "autre",
+            "texte": "Attends je viens de tilter mais t'as envoyé ton msg à 6:57, comment tu peux être en retard tu t'es levé avant moi 😂😂",
+            "heure": "8:17"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je serai en retard préviens le prof stp !!",
+            "heure": "8:25"
+          },
+          {
+            "qui": "autre",
+            "texte": "Bah c'est fait tu me l'as déjà dit",
+            "heure": "8:33"
+          },
+          {
+            "qui": "date",
+            "texte": "mardi 22 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Mdrr j'ai levé la main pour prévenir le prof de ton retard, il m'a littéralement dit \"Baisse la main je sais ce que tu vas dire\" 🤣",
+            "heure": "8:31"
+          },
+          {
+            "qui": "autre",
+            "texte": "Bon par contre t'as intérêt à venir",
+            "heure": "8:37"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ok je passe pour une menteuse super 😐",
+            "heure": "8:57"
+          },
+          {
+            "qui": "autre",
+            "texte": "Tu seras là au moins à la deuxième heure ?",
+            "heure": "9:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "Si jamais tu viens pour manger, on va à la cantine (plus d'argent pour manger dehors mdrrr)",
+            "heure": "12:01"
+          },
+          {
+            "qui": "autre",
+            "texte": "Le cours de cet aprem est annulé, donc t'as bien fait de pas venir finalement",
+            "heure": "14:30"
+          },
+          {
+            "qui": "date",
+            "texte": "mercredi 23 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Meuf déjà merci pour les réponses d'hier, et viens pas y'a blocus !! On est encore en septembre et ça commence déjà hahaha",
+            "heure": "8:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je vais rester avec eux, flemme d'avoir fait le trajet pour rien",
+            "heure": "8:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "On s'est fait dégager par les CRS alors qu'on avait rien fait !!",
+            "heure": "10:49"
+          },
+          {
+            "qui": "autre",
+            "texte": "Par contre tu comptes me répondre un jour ?",
+            "heure": "10:49"
+          },
+          {
+            "qui": "autre",
+            "texte": "Parce que je commence à m'inquiéter",
+            "heure": "10:50"
+          },
+          {
+            "qui": "autre",
+            "texte": "J'ai appelé ta mère elle a pas de nouvelles non plus je t'en supplie réponds moi",
+            "heure": "11:02"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose ??",
+            "heure": "11:04"
+          },
+          {
+            "qui": "autre",
+            "texte": "J'arrive chez toi tout de suite",
+            "heure": "11:06"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose tes parents ont appelé la police, ils veulent pas agir tout de suite car t'es majeur",
+            "heure": "11:23"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose ptn de merde j'suis en pleure s'il t'ai arrivé un truc je pourrais pas le supporter, je vais te chercher dans toute la ville jusqu'à que tu me répondes",
+            "heure": "11:31"
+          },
+          {
+            "qui": "date",
+            "texte": "samedi 26 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "La police te cherche et d'après les caméras de surveillance t'as été vu en ville samedi !! Je suis tellement rassurée !! Alors stp réponds moi il se passe quoi",
+            "heure": "13:07"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose stp, tu peux me faire confiance je te promets que j'en parlerai à personne.",
+            "heure": "13:08"
+          },
+          {
+            "qui": "moi",
+            "texte": "jeje ssu dan le ga",
+            "heure": "3:46"
+          },
+          {
+            "qui": "autre",
+            "texte": "ROSE",
+            "heure": "3:46"
+          },
+          {
+            "qui": "autre",
+            "texte": "ENVOIE TA LOC",
+            "heure": "3:46"
+          },
+          {
+            "qui": "date",
+            "texte": "dimanche 27 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose la police vient de me rendre mon téléphone, ils l'ont utilisé pour essayer de te localiser mais n'ont pas réussi",
+            "heure": "17:49"
+          },
+          {
+            "qui": "autre",
+            "texte": "j'ai passé toute la journée a essayer de comprendre ton message, je sais que tu vas bien. On va te retrouver",
+            "heure": "17:49"
+          }
+        ],
+        "etapeDepart": "debut",
+        "etapes": {
+          "debut": [
+            {
+              "texte": "Bonsoir, j'ai trouvé ce téléphone par terre près de la BU du campus. Je pense le déposer au commissariat.",
+              "majeur": false,
+              "notificationConsequence": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "reponses": [
+                {
+                  "texte": "Non c'est pas vrai",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "texte": "Vous êtes qui ????",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "debut_1"
+            },
+            {
+              "texte": "Salut, je vais bien plus besoin de t'inquiéter ;)",
+              "majeur": false,
+              "notificationConsequence": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "reponses": [],
+              "suivant": null
+            }
+          ],
+          "debut_1": []
+        },
+        "_fileKey": "clemence"
+      }
+    ],
     "appels": [
       {
         "contactId": "lyza",

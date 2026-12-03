@@ -76,7 +76,7 @@
     "groupe": {
       "texte": "J'envoie un message à Laura, Clémence et Pauline tout de suite. Fouille ses Notes et ses messages restaurés, dis-moi dès que tu trouves quelque chose !",
       "audio": "",
-      "dureeSecondes": 4.0,
+      "dureeSecondes": 4,
       "fin": true,
       "messageFin": "Appel terminé"
     },
@@ -90,7 +90,7 @@
     "silence_1": {
       "texte": "Allô ?! Rose, tu m'entends ?! Pourquoi tu ne dis rien ?!",
       "audio": "",
-      "dureeSecondes": 3.0,
+      "dureeSecondes": 3,
       "tempsReponse": 5,
       "choix": [
         {
