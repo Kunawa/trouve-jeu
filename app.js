@@ -104,7 +104,7 @@ const USER_MEDIA = {
     "messages": [
       {
         "id": "clemence",
-        "nom": "Contact 1",
+        "nom": "Clem 💕",
         "avatarLettre": "C",
         "avatarCouleur": "linear-gradient(135deg, #ff6b8b, #e84393)",
         "nonLus": 1,
