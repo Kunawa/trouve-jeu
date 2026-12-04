@@ -276,6 +276,28 @@
     .react-btn.active { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); color: #fff; }
     .react-btn.pos.active { background: rgba(244, 63, 94, 0.24); border-color: #fb7185; color: #ffe4e6; }
     .react-btn.neg.active { background: rgba(239, 68, 68, 0.26); border-color: #f87171; color: #fee2e2; }
+    .maj-quick-btn {
+      padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06); color: var(--muted);
+      font-size: 10.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .maj-quick-btn:hover { color: #fff; border-color: rgba(244, 200, 255, 0.55); }
+    .maj-quick-btn.on {
+      background: linear-gradient(125deg, rgba(125,211,252,0.38), rgba(192,132,252,0.42), rgba(244,114,182,0.4));
+      border-color: rgba(244, 200, 255, 0.85); color: #fff;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+    }
+    .maj-opt-banner {
+      grid-column: span 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 9px;
+      background: rgba(192, 132, 252, 0.12); border: 1px solid rgba(192, 132, 252, 0.35);
+      cursor: pointer; font-size: 11.5px; font-weight: 700; color: #f5d0fe !important;
+    }
+    .maj-opt-banner.on {
+      background: linear-gradient(125deg, rgba(125,211,252,0.24), rgba(192,132,252,0.28), rgba(244,114,182,0.24));
+      border-color: rgba(244, 200, 255, 0.78); color: #fff !important;
+    }
     .t-conv-card {
       background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
       border-radius: 13px; padding: 10px 11px; margin-bottom: 6px;
@@ -1605,6 +1627,7 @@
                 <div class="choice-pill ${ch.majeur ? 'major' : ''}">
                   <div class="choice-pill-row">
                     <button type="button" class="choice-pill-txt" data-enter-choice="${ci}">${esc(ch.texte || '…')}</button>
+                    <button type="button" class="maj-quick-btn ${ch.majeur ? 'on' : ''}" data-quick-major="${ci}" title="Choix important (bulle irisée + mélodie + glitchs)">✦ ${ch.majeur ? 'Important' : 'Important ?'}</button>
                     <button type="button" class="p-icon-btn ${isOpen ? 'on' : ''}" data-toggle-copts="${ci}" title="Options du choix" style="width:24px;height:24px;">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
                     </button>
@@ -1624,6 +1647,10 @@
                   ${isOpen ? `
                     <div class="choice-opts">
                       <input style="grid-column:span 2;" placeholder="Texte du choix" value="${esc(ch.texte || '')}" data-ch-f="texte" data-ci="${ci}" />
+                      <label class="maj-opt-banner ${ch.majeur ? 'on' : ''}">
+                        <span>✦ Choix important (bulle irisée + mélodie + glitchs)</span>
+                        <input type="checkbox" ${ch.majeur ? 'checked' : ''} data-ch-chk="majeur" data-ci="${ci}" style="width:auto;" />
+                      </label>
                       <div class="react-picker">
                         <button type="button" class="react-btn ${!ch.reaction ? 'active' : ''}" data-ch-react="" data-ci="${ci}">Sans réaction</button>
                         <button type="button" class="react-btn pos ${ch.reaction === 'coeur' ? 'active' : ''}" data-ch-react="coeur" data-ci="${ci}">❤️ Plait (+1)</button>
@@ -1635,8 +1662,7 @@
                         <option value="neutre" ${ch.siRelation === 'neutre' ? 'selected' : ''}>Visible seulement si relation neutre</option>
                         <option value="negatif" ${ch.siRelation === 'negatif' ? 'selected' : ''}>Visible seulement si énervé / tendu (😠)</option>
                       </select>
-                      <input placeholder="Heure (ex : 19:12)" value="${esc(ch.heure || '')}" data-ch-f="heure" data-ci="${ci}" />
-                      <label><input type="checkbox" ${ch.majeur ? 'checked' : ''} data-ch-chk="majeur" data-ci="${ci}" /> Choix majeur (effet jeu)</label>
+                      <input style="grid-column:span 2;" placeholder="Heure (ex : 19:12)" value="${esc(ch.heure || '')}" data-ch-f="heure" data-ci="${ci}" />
                       <input style="grid-column:span 2;border-color:rgba(245,158,11,0.45);" placeholder="★ Note conséquence (visible UNIQUEMENT dans l'éditeur)" value="${esc(ch.noteConsequenceEditeur || '')}" data-ch-f="noteConsequenceEditeur" data-ci="${ci}" />
                       <input style="grid-column:span 2;" placeholder="Notif en jeu (ex : Cette action aura des conséquences…)" value="${esc(ch.notificationConsequence || '')}" data-ch-f="notificationConsequence" data-ci="${ci}" />
                       <input placeholder="Enregistre mémoire (ex : menti_clem)" value="${esc(ch.souvenir || '')}" data-ch-f="souvenir" data-ci="${ci}" />
@@ -2114,10 +2140,30 @@
             if (ch) { ch[inp.dataset.chF] = inp.value; markDirty(m); }
           };
         });
+        stage.querySelectorAll('[data-quick-major]').forEach((b) => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const ch = curChoices[parseInt(b.dataset.quickMajor, 10)];
+            if (!ch) return;
+            ch.majeur = !ch.majeur;
+            if (ch.majeur && !ch.notificationConsequence) {
+              ch.notificationConsequence = 'Cette action aura des conséquences…';
+            }
+            markDirty(m);
+            renderStage();
+          };
+        });
         stage.querySelectorAll('[data-ch-chk]').forEach((cb) => {
           cb.onchange = () => {
             const ch = curChoices[parseInt(cb.dataset.ci, 10)];
-            if (ch) { ch[cb.dataset.chChk] = cb.checked; markDirty(m); renderStage(); }
+            if (ch) {
+              ch[cb.dataset.chChk] = cb.checked;
+              if (cb.dataset.chChk === 'majeur' && cb.checked && !ch.notificationConsequence) {
+                ch.notificationConsequence = 'Cette action aura des conséquences…';
+              }
+              markDirty(m);
+              renderStage();
+            }
           };
         });
         stage.querySelectorAll('[data-ch-react]').forEach((b) => {
@@ -2190,7 +2236,7 @@
       }
     }
 
-    /* ==================== RENDER: KEFA TAB (Pseudo Autocomplete + Replies + Choices) ==================== */
+    /* ==================== RENDER: KEFA TAB (Publications + Commentaires + Choix joueur) ==================== */
     function renderKefaStage() {
       const stage = $('stage');
       stage.classList.add('scroll-stage');
@@ -2201,7 +2247,7 @@
       stage.innerHTML = `
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Kefa — Publications & Réponses</h2>
+            <h2>Kefa — Publications & Commentaires</h2>
             <button type="button" class="btn btn-blue" id="k-add-post">+ Nouvelle publication</button>
           </div>
           ${!k.publications.length ? `<div style="color:var(--muted);font-size:13px;">Aucune publication Kefa. Cliquez sur « + Nouvelle publication ».</div>` : ''}
@@ -2227,17 +2273,37 @@
                 <textarea data-kp="contenu" data-pi="${pi}" placeholder="Contenu du kef…">${esc(pub.contenu || '')}</textarea>
               </div>
 
-              <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <div style="border-top:1px solid var(--border);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-size:11px;font-weight:800;color:#7dd3fc;">RÉPONSES (${(pub.reponses || []).length})</span>
-                  <button type="button" class="btn btn-sm" data-k-add-rep="${pi}">+ Ajouter une réponse</button>
+                  <span style="font-size:11px;font-weight:800;color:#7dd3fc;">COMMENTAIRES SOUS LA PUBLICATION (${(pub.reponses || []).length})</span>
+                  <button type="button" class="btn btn-sm btn-blue" data-k-add-rep="${pi}">+ Ajouter un commentaire</button>
                 </div>
+                ${!(pub.reponses || []).length ? `<div style="font-size:11.5px;color:var(--muted);">Aucun commentaire sous cette publication.</div>` : ''}
                 ${(pub.reponses || []).map((rep, ri) => `
                   <div class="kefa-reply-row">
-                    <input list="kefa-pseudos-list" value="${esc(rep.pseudo || '')}" placeholder="Pseudo" data-kr="pseudo" data-pi="${pi}" data-ri="${ri}" style="width:140px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
-                    <input value="${esc(rep.date || '')}" placeholder="Date" data-kr="date" data-pi="${pi}" data-ri="${ri}" style="width:90px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
-                    <input value="${esc(rep.contenu || '')}" placeholder="Contenu de la réponse…" data-kr="contenu" data-pi="${pi}" data-ri="${ri}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                    <input list="kefa-pseudos-list" value="${esc(rep.pseudo || '')}" placeholder="@Pseudo" data-kr="pseudo" data-pi="${pi}" data-ri="${ri}" style="width:145px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                    <input value="${esc(rep.date || '')}" placeholder="Date (ex : 14:20)" data-kr="date" data-pi="${pi}" data-ri="${ri}" style="width:105px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                    <input value="${esc(rep.contenu || '')}" placeholder="Contenu du commentaire…" data-kr="contenu" data-pi="${pi}" data-ri="${ri}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
                     <button type="button" class="btn btn-sm btn-danger" data-k-del-rep="${pi}:${ri}">×</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:9px;display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;font-weight:800;color:#d8b4fe;">CHOIX DE COMMENTAIRE DU JOUEUR (optionnel — ${(pub.choixCommentaires || []).length})</span>
+                  <button type="button" class="btn btn-sm btn-purple" data-k-add-ch="${pi}">+ Choix joueur</button>
+                </div>
+                ${(pub.choixCommentaires || []).map((ch, ci) => `
+                  <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(192,132,252,0.28);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;gap:6px;">
+                      <input value="${esc(ch.texte || '')}" placeholder="Commentaire que le joueur peut poster…" data-kch="texte" data-pi="${pi}" data-ci="${ci}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                      <button type="button" class="btn btn-sm btn-danger" data-k-del-ch="${pi}:${ci}">×</button>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <input list="kefa-pseudos-list" value="${esc(ch.reponsePseudo || '')}" placeholder="Pseudo qui répond (optionnel)" data-kch="reponsePseudo" data-pi="${pi}" data-ci="${ci}" style="width:170px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                      <input value="${esc(ch.reponseTexte || '')}" placeholder="Sa réponse au commentaire du joueur…" data-kch="reponseTexte" data-pi="${pi}" data-ci="${ci}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                    </div>
                   </div>
                 `).join('')}
               </div>
@@ -2247,7 +2313,7 @@
       `;
 
       $('k-add-post').onclick = () => {
-        k.publications.unshift({ id: `kp_${Date.now().toString(36)}`, pseudo: '', date: 'Aujourd’hui', contenu: '', likes: 0, rekefs: 0, reponses: [] });
+        k.publications.unshift({ id: `kp_${Date.now().toString(36)}`, pseudo: '', date: 'Aujourd’hui', contenu: '', likes: 0, rekefs: 0, reponses: [], choixCommentaires: [] });
         markDirty(); renderKefaStage();
       };
       stage.querySelectorAll('[data-k-del-post]').forEach((b) => {
@@ -2261,10 +2327,13 @@
       });
       stage.querySelectorAll('[data-k-add-rep]').forEach((b) => {
         b.onclick = () => {
-          const pub = k.publications[parseInt(b.dataset.kAddRep, 10)];
+          const pi = parseInt(b.dataset.kAddRep, 10);
+          const pub = k.publications[pi];
           if (!pub.reponses) pub.reponses = [];
           pub.reponses.push({ pseudo: '', date: '', contenu: '' });
           markDirty(); renderKefaStage();
+          const last = stage.querySelector(`[data-kr="pseudo"][data-pi="${pi}"][data-ri="${pub.reponses.length - 1}"]`);
+          last?.focus();
         };
       });
       stage.querySelectorAll('[data-k-del-rep]').forEach((b) => {
@@ -2276,6 +2345,25 @@
       });
       stage.querySelectorAll('[data-kr]').forEach((el) => {
         el.oninput = () => { k.publications[parseInt(el.dataset.pi, 10)].reponses[parseInt(el.dataset.ri, 10)][el.dataset.kr] = el.value; refreshKefaPseudosDatalist(); markDirty(); };
+      });
+      stage.querySelectorAll('[data-k-add-ch]').forEach((b) => {
+        b.onclick = () => {
+          const pi = parseInt(b.dataset.kAddCh, 10);
+          const pub = k.publications[pi];
+          if (!pub.choixCommentaires) pub.choixCommentaires = [];
+          pub.choixCommentaires.push({ id: `kc_${Date.now().toString(36)}`, texte: '', reponsePseudo: '', reponseTexte: '' });
+          markDirty(); renderKefaStage();
+        };
+      });
+      stage.querySelectorAll('[data-k-del-ch]').forEach((b) => {
+        b.onclick = () => {
+          const [pi, ci] = b.dataset.kDelCh.split(':').map(Number);
+          k.publications[pi].choixCommentaires.splice(ci, 1);
+          markDirty(); renderKefaStage();
+        };
+      });
+      stage.querySelectorAll('[data-kch]').forEach((el) => {
+        el.oninput = () => { k.publications[parseInt(el.dataset.pi, 10)].choixCommentaires[parseInt(el.dataset.ci, 10)][el.dataset.kch] = el.value; refreshKefaPseudosDatalist(); markDirty(); };
       });
     }
 
