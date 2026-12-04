@@ -246,6 +246,36 @@
     .bf-pill.own {
       background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #cbd5e1;
     }
+    .bub-react {
+      position: absolute; top: -11px; left: -9px;
+      min-width: 22px; height: 22px; padding: 0 4px; border-radius: 99px;
+      background: #2c2c2e; border: 1.5px solid #000;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+    .tone-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(255, 255, 255, 0.05); padding: 3px; border-radius: 9px; margin-bottom: 3px;
+    }
+    .tone-pill {
+      border: 1px solid transparent; border-radius: 7px; padding: 4px 5px;
+      background: transparent; color: var(--muted);
+      font-size: 10px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .tone-pill.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .tone-pill.pos.active { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .tone-pill.neg.active { background: rgba(239, 68, 68, 0.24); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .react-picker {
+      grid-column: span 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    }
+    .react-btn {
+      padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.4); color: var(--muted);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .react-btn.active { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); color: #fff; }
+    .react-btn.pos.active { background: rgba(244, 63, 94, 0.24); border-color: #fb7185; color: #ffe4e6; }
+    .react-btn.neg.active { background: rgba(239, 68, 68, 0.26); border-color: #f87171; color: #fee2e2; }
     .t-conv-card {
       background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
       border-radius: 13px; padding: 10px 11px; margin-bottom: 6px;
@@ -579,6 +609,10 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
         Notes <span class="nav-badge" id="b-notes">0</span>
       </button>
+      <button type="button" class="nav-tab" data-tab="fichiers">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4.5l2 2H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        Fichiers (Cours) <span class="nav-badge" id="b-fichiers">0</span>
+      </button>
       <button type="button" class="nav-tab" data-tab="dictaphone">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8"/></svg>
         Dictaphone <span class="nav-badge" id="b-dictaphone">0</span>
@@ -691,7 +725,7 @@
     ];
     const APP_ICON_KEYS = [
       ['messages', 'Messages'], ['phone', 'Téléphone'], ['photos', 'Photos'], ['notes', 'Notes'],
-      ['kefa', 'Kefa'], ['safari', 'Surfari'], ['voicememos', 'Dictaphone'], ['bank', 'NéoBanque'],
+      ['files', 'Fichiers'], ['kefa', 'Kefa'], ['safari', 'Surfari'], ['voicememos', 'Dictaphone'], ['bank', 'NéoBanque'],
       ['amazoof', 'Amazoof'], ['music', 'Musique'], ['maps', 'Plans'], ['calendar', 'Calendrier'],
       ['clock', 'Horloge'], ['weather', 'Météo'], ['calculator', 'Calculette'], ['camera', 'Appareil photo'],
       ['settings', 'Réglages'], ['appstore', 'PoireStore'],
@@ -704,7 +738,7 @@
         notes: [], photos: [], dictaphone: [], surfari: [],
         banque: { solde: '0,00 €', carte: '4912', iban: 'FR76 •••• 9042', transactions: [] },
         amazoof: { commandes: [], catalogue: [] },
-        voicemails: [], musique: [], plans: [],
+        voicemails: [], musique: [], plans: [], fichiers: [],
       },
       media: {}, callAudios: [],
     };
@@ -717,6 +751,7 @@
     let msgMode = 'old'; // 'old' | 'game'
     let oldWho = 'autre';
     let gameReplyWho = 'autre';
+    let replyTone = 'default'; // 'default' | 'pos' | 'neg'
     let showHeaderSettings = false;
     let gamePath = []; // [{ stage, choiceIdx, label }]
     let openChoiceOpts = null;
@@ -766,6 +801,7 @@
         voicemails: Array.isArray(a.voicemails) ? a.voicemails : [],
         musique: Array.isArray(a.musique) ? a.musique : [],
         plans: Array.isArray(a.plans) ? a.plans : [],
+        fichiers: Array.isArray(a.fichiers) ? a.fichiers : [],
       };
     }
 
@@ -783,6 +819,8 @@
       if (!m.etapes[m.etapeDepart]) m.etapes[m.etapeDepart] = [];
       if (!Array.isArray(m.suitesCommunes)) m.suitesCommunes = [];
       if (!m.messagesCommuns || typeof m.messagesCommuns !== 'object') m.messagesCommuns = {};
+      if (!m.messagesCommunsPos || typeof m.messagesCommunsPos !== 'object') m.messagesCommunsPos = {};
+      if (!m.messagesCommunsNeg || typeof m.messagesCommunsNeg !== 'object') m.messagesCommunsNeg = {};
       if (!m.etapeNoms || typeof m.etapeNoms !== 'object') m.etapeNoms = {};
       return m;
     }
@@ -829,6 +867,7 @@
       $('b-kefa').textContent = (appData.apps.kefa.publications || []).length;
       $('b-photos').textContent = appData.apps.photos.length;
       $('b-notes').textContent = appData.apps.notes.length;
+      $('b-fichiers').textContent = appData.apps.fichiers.length;
       $('b-dictaphone').textContent = appData.apps.dictaphone.length;
       $('b-surfari').textContent = appData.apps.surfari.length;
       $('b-banque').textContent = (appData.apps.banque.transactions || []).length;
@@ -1256,6 +1295,8 @@
                   </div>
                   <div class="t-badges">
                     ${(ch.reponses || []).length ? `<span class="t-tag">${ch.reponses.length} rép.</span>` : ''}
+                    ${ch.reaction === 'coeur' ? `<span class="t-tag" style="background:rgba(244,63,94,0.22);color:#fda4af;">❤️ +1</span>` : ch.reaction === 'enerve' ? `<span class="t-tag end">😠 -1</span>` : ''}
+                    ${((ch.reponsesPositives && ch.reponsesPositives.length) || (ch.reponsesNegatives && ch.reponsesNegatives.length)) ? `<span class="t-tag trig">❤️/😠 variantes</span>` : ''}
                     ${stageCustomName && !linkedElsewhere ? `<span class="t-tag stage-name">Étape : ${esc(stageCustomName)}</span>` : ''}
                     ${ch.majeur ? `<span class="t-tag" style="background:rgba(244,114,182,0.22);color:#fbcfe8;">Majeur</span>` : ''}
                     ${ch.noteConsequenceEditeur ? `<span class="t-tag conseq">★ ${esc(ch.noteConsequenceEditeur)}</span>` : ''}
@@ -1441,13 +1482,20 @@
           const ch = (m.etapes[step.stage] || [])[step.choiceIdx];
           if (!ch) return;
           const isCurrentBranch = si === gamePath.length - 1;
+          const reactBadge = ch.reaction === 'coeur' ? `<span class="bub-react">❤️</span>` : ch.reaction === 'enerve' ? `<span class="bub-react">😠</span>` : '';
           trailBubbles.push(`
-            <div class="msg-row moi ${m.estSms ? 'sms' : ''}" style="${isCurrentBranch ? '' : 'opacity:0.65;'}">
-              <div class="bub" ${isCurrentBranch ? `data-edit-choice-text="true" title="Cliquer pour modifier ce choix"` : 'style="cursor:default;"'}>${esc(ch.texte)}</div>
+            <div class="msg-row moi ${m.estSms ? 'sms' : ''}" style="${isCurrentBranch ? '' : 'opacity:0.65;'}${reactBadge ? 'margin-top:8px;' : ''}">
+              <div class="bub" ${isCurrentBranch ? `data-edit-choice-text="true" title="Cliquer pour modifier ce choix"` : 'style="cursor:default;"'}>${esc(ch.texte)}${reactBadge}</div>
               ${ch.heure ? `<span class="bub-time">${esc(ch.heure)}</span>` : ''}
             </div>
           `);
-          (ch.reponses || []).forEach((rep, ri) => {
+          const activeRepList = isCurrentBranch
+            ? (replyTone === 'pos' ? (ch.reponsesPositives || []) : replyTone === 'neg' ? (ch.reponsesNegatives || []) : (ch.reponses || []))
+            : (ch.reponses || []);
+          if (isCurrentBranch && replyTone !== 'default' && !activeRepList.length) {
+            trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:${replyTone === 'pos' ? '#fda4af' : '#fca5a5'};cursor:default;">${replyTone === 'pos' ? '❤️ Variante bonne relation (vide = utilise « Par défaut »)' : '😠 Variante énervé / nonchalant (vide = utilise « Par défaut »)'}</div></div>`);
+          }
+          activeRepList.forEach((rep, ri) => {
             if (isCurrentBranch) {
               trailBubbles.push(renderEditableBubble(rep, ri, 'reply'));
             } else {
@@ -1458,7 +1506,15 @@
 
         if (curSuite) {
           trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:#d8b4fe;cursor:default;">↳ Suite commune : ${esc(curSuite.nom)}</div></div>`);
-          const sharedMsgs = m.messagesCommuns[curSuite.id] || [];
+          const sharedMsgs =
+            replyTone === 'pos'
+              ? (m.messagesCommunsPos[curSuite.id] || [])
+              : replyTone === 'neg'
+                ? (m.messagesCommunsNeg[curSuite.id] || [])
+                : (m.messagesCommuns[curSuite.id] || []);
+          if (replyTone !== 'default' && !sharedMsgs.length) {
+            trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:${replyTone === 'pos' ? '#fda4af' : '#fca5a5'};cursor:default;">${replyTone === 'pos' ? '❤️ Msg commun bonne relation (vide = Par défaut)' : '😠 Msg commun énervé (vide = Par défaut)'}</div></div>`);
+          }
           sharedMsgs.forEach((sm, si) => trailBubbles.push(renderEditableBubble(sm, si, 'shared')));
         }
 
@@ -1480,6 +1536,10 @@
         const curStageName = (m.etapeNoms && m.etapeNoms[curStageKey]) || (curSuite ? curSuite.nom : '');
         const activeLinkedElsewhere = lastStep && activeChoiceObj && isChoiceLinkedElsewhere(m, lastStep.stage, lastStep.choiceIdx, activeChoiceObj);
 
+        const repDefCount = curSuite ? (m.messagesCommuns[curSuite.id] || []).length : activeChoiceObj ? (activeChoiceObj.reponses || []).length : 0;
+        const repPosCount = curSuite ? (m.messagesCommunsPos[curSuite.id] || []).length : activeChoiceObj ? (activeChoiceObj.reponsesPositives || []).length : 0;
+        const repNegCount = curSuite ? (m.messagesCommunsNeg[curSuite.id] || []).length : activeChoiceObj ? (activeChoiceObj.reponsesNegatives || []).length : 0;
+
         phoneBody = `
           ${activeConseqNotes.length ? `<div class="ed-conseq-ribbon">★ Conséquence (éditeur) : ${activeConseqNotes.map((n) => `<span>${esc(n)}</span>`).join(' • ')}</div>` : ''}
           <div class="crumb-bar">
@@ -1492,7 +1552,12 @@
           </div>
 
           ${(activeChoiceObj || curSuite) ? `
-            <div class="composer" style="padding-bottom:6px;">
+            <div class="composer" style="padding-bottom:6px;${replyTone === 'neg' ? 'background:rgba(45,14,18,0.96);' : replyTone === 'pos' ? 'background:rgba(40,16,32,0.96);' : ''}">
+              <div class="tone-bar">
+                <button type="button" class="tone-pill ${replyTone === 'default' ? 'active' : ''}" data-tone="default">Par défaut (${repDefCount})</button>
+                <button type="button" class="tone-pill pos ${replyTone === 'pos' ? 'active' : ''}" data-tone="pos">❤️ Si proche (${repPosCount})</button>
+                <button type="button" class="tone-pill neg ${replyTone === 'neg' ? 'active' : ''}" data-tone="neg">😠 Si énervé (${repNegCount})</button>
+              </div>
               <div class="who-row">
                 <span style="font-size:10px;font-weight:800;color:${curSuite ? '#d8b4fe' : '#cbd5e1'};">${curSuite ? `Msg commun` : `Réponse de ${esc(m.nom)}`}</span>
                 <button type="button" class="who-chip ${gameReplyWho === 'autre' ? 'active-autre' : ''}" data-gwho="autre">Texte</button>
@@ -1501,8 +1566,8 @@
                 <input class="time-mini" id="reply-time" placeholder="19:15" />
               </div>
               <div class="input-row">
-                <input class="msg-input" id="reply-input" placeholder="${curSuite ? 'Message commun à tous les choix reliés…' : `Réponse de ${esc(m.nom)}…`}" />
-                <button type="button" class="send-circle" style="background:${curSuite ? '#a855f7' : '#334155'};" id="reply-send" title="Ajouter réponse">
+                <input class="msg-input" id="reply-input" placeholder="${replyTone === 'neg' ? `Réponse froide / nonchalante de ${esc(m.nom)}…` : replyTone === 'pos' ? `Réponse chaleureuse de ${esc(m.nom)}…` : curSuite ? 'Message commun à tous les choix reliés…' : `Réponse de ${esc(m.nom)}…`}" />
+                <button type="button" class="send-circle" style="background:${replyTone === 'neg' ? '#dc2626' : replyTone === 'pos' ? '#ec4899' : curSuite ? '#a855f7' : '#334155'};" id="reply-send" title="Ajouter réponse">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </button>
               </div>
@@ -1547,6 +1612,8 @@
                   </div>
                   <div class="choice-mini-tags">
                     <span class="choice-tag">${(ch.reponses || []).length} rép.</span>
+                    ${ch.reaction === 'coeur' ? `<span class="choice-tag" style="background:rgba(244,63,94,0.24);color:#fda4af;">❤️ +1</span>` : ch.reaction === 'enerve' ? `<span class="choice-tag end">😠 -1</span>` : ''}
+                    ${ch.siRelation ? `<span class="choice-tag trig">Si ${ch.siRelation === 'positif' ? '❤️ proche' : ch.siRelation === 'negatif' ? '😠 énervé' : 'neutre'}</span>` : ''}
                     ${ch.heure ? `<span class="choice-tag">${esc(ch.heure)}</span>` : ''}
                     ${ch.majeur ? `<span class="choice-tag maj">Majeur</span>` : ''}
                     ${ch.noteConsequenceEditeur ? `<span class="choice-tag ed">★ ${esc(ch.noteConsequenceEditeur)}</span>` : ''}
@@ -1557,6 +1624,17 @@
                   ${isOpen ? `
                     <div class="choice-opts">
                       <input style="grid-column:span 2;" placeholder="Texte du choix" value="${esc(ch.texte || '')}" data-ch-f="texte" data-ci="${ci}" />
+                      <div class="react-picker">
+                        <button type="button" class="react-btn ${!ch.reaction ? 'active' : ''}" data-ch-react="" data-ci="${ci}">Sans réaction</button>
+                        <button type="button" class="react-btn pos ${ch.reaction === 'coeur' ? 'active' : ''}" data-ch-react="coeur" data-ci="${ci}">❤️ Plait (+1)</button>
+                        <button type="button" class="react-btn neg ${ch.reaction === 'enerve' ? 'active' : ''}" data-ch-react="enerve" data-ci="${ci}">😠 Déplait (-1)</button>
+                      </div>
+                      <select style="grid-column:span 2;" data-ch-rel="${ci}">
+                        <option value="" ${!ch.siRelation ? 'selected' : ''}>Visible : quelle que soit la relation</option>
+                        <option value="positif" ${ch.siRelation === 'positif' ? 'selected' : ''}>Visible seulement si bonne relation (❤️)</option>
+                        <option value="neutre" ${ch.siRelation === 'neutre' ? 'selected' : ''}>Visible seulement si relation neutre</option>
+                        <option value="negatif" ${ch.siRelation === 'negatif' ? 'selected' : ''}>Visible seulement si énervé / tendu (😠)</option>
+                      </select>
                       <input placeholder="Heure (ex : 19:12)" value="${esc(ch.heure || '')}" data-ch-f="heure" data-ci="${ci}" />
                       <label><input type="checkbox" ${ch.majeur ? 'checked' : ''} data-ch-chk="majeur" data-ci="${ci}" /> Choix majeur (effet jeu)</label>
                       <input style="grid-column:span 2;border-color:rgba(245,158,11,0.45);" placeholder="★ Note conséquence (visible UNIQUEMENT dans l'éditeur)" value="${esc(ch.noteConsequenceEditeur || '')}" data-ch-f="noteConsequenceEditeur" data-ci="${ci}" />
@@ -1830,16 +1908,18 @@
         };
       });
 
-      // Wire inline bubble edit / delete (works in BOTH old & game modes!)
+      // Wire inline bubble edit / delete (works in BOTH old & game modes, and all 3 relation tones!)
       const getScopeArray = (scope) => {
         if (scope === 'old') return m.messagesInitiaux;
         if (scope === 'reply' && activeChoiceObj) {
-          if (!activeChoiceObj.reponses) activeChoiceObj.reponses = [];
-          return activeChoiceObj.reponses;
+          const k = replyTone === 'pos' ? 'reponsesPositives' : replyTone === 'neg' ? 'reponsesNegatives' : 'reponses';
+          if (!Array.isArray(activeChoiceObj[k])) activeChoiceObj[k] = [];
+          return activeChoiceObj[k];
         }
         if (scope === 'shared' && curSuite) {
-          if (!m.messagesCommuns[curSuite.id]) m.messagesCommuns[curSuite.id] = [];
-          return m.messagesCommuns[curSuite.id];
+          const map = replyTone === 'pos' ? m.messagesCommunsPos : replyTone === 'neg' ? m.messagesCommunsNeg : m.messagesCommuns;
+          if (!Array.isArray(map[curSuite.id])) map[curSuite.id] = [];
+          return map[curSuite.id];
         }
         return null;
       };
@@ -1918,6 +1998,9 @@
             renderStage();
           }
         });
+        stage.querySelectorAll('[data-tone]').forEach((b) => {
+          b.onclick = () => { replyTone = b.dataset.tone; editingBubble = null; renderStage(); $('reply-input')?.focus(); };
+        });
         stage.querySelectorAll('[data-gwho]').forEach((b) => {
           b.onclick = () => { gameReplyWho = b.dataset.gwho; renderStage(); $('reply-input')?.focus(); };
         });
@@ -1928,13 +2011,8 @@
           if (!txt && gameReplyWho === 'appel_manque') txt = 'Appel vocal manqué';
           if (!txt) return;
           const obj = { qui: gameReplyWho, texte: txt, heure: $('reply-time')?.value.trim() || '', tempsEcriture: 1900 };
-          if (curSuite) {
-            if (!m.messagesCommuns[curSuite.id]) m.messagesCommuns[curSuite.id] = [];
-            m.messagesCommuns[curSuite.id].push(obj);
-          } else if (activeChoiceObj) {
-            if (!activeChoiceObj.reponses) activeChoiceObj.reponses = [];
-            activeChoiceObj.reponses.push(obj);
-          }
+          const targetArr = getScopeArray(curSuite ? 'shared' : 'reply');
+          if (targetArr) targetArr.push(obj);
           markDirty(m);
           renderStage();
           $('reply-input')?.focus();
@@ -2040,6 +2118,18 @@
           cb.onchange = () => {
             const ch = curChoices[parseInt(cb.dataset.ci, 10)];
             if (ch) { ch[cb.dataset.chChk] = cb.checked; markDirty(m); renderStage(); }
+          };
+        });
+        stage.querySelectorAll('[data-ch-react]').forEach((b) => {
+          b.onclick = () => {
+            const ch = curChoices[parseInt(b.dataset.ci, 10)];
+            if (ch) { ch.reaction = b.dataset.chReact; markDirty(m); renderStage(); }
+          };
+        });
+        stage.querySelectorAll('[data-ch-rel]').forEach((sel) => {
+          sel.onchange = () => {
+            const ch = curChoices[parseInt(sel.dataset.chRel, 10)];
+            if (ch) { ch.siRelation = sel.value; markDirty(m); renderStage(); }
           };
         });
         stage.querySelectorAll('[data-ch-link]').forEach((sel) => {
@@ -2296,6 +2386,86 @@
       });
       stage.querySelectorAll('[data-ndel]').forEach((b) => {
         b.onclick = () => { notes.splice(parseInt(b.dataset.ndel, 10), 1); markDirty(); renderNotesStage(); };
+      });
+    }
+
+    /* ==================== RENDER: FICHIERS (COURS DE LA FAC & DOCUMENTS) ==================== */
+    function renderFichiersStage() {
+      const stage = $('stage');
+      stage.classList.add('scroll-stage');
+      const files = appData.apps.fichiers;
+
+      stage.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Fichiers — Cours & Documents de Rose</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn" style="cursor:pointer;">
+                Importer PDF / Image
+                <input type="file" id="fich-upload-inp" accept=".pdf,.txt,.md,image/*" multiple style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-blue" id="fich-add">+ Nouveau faux cours</button>
+            </div>
+          </div>
+          ${!files.length ? `<div style="color:var(--muted);font-size:13px;">Aucun fichier pour l’instant. Créez des faux cours (ex : CM3 Droit, Fiche Révision) ou importez un PDF.</div>` : ''}
+          ${files.map((f, i) => `
+            <div class="item-box">
+              <div class="grid-3">
+                <div class="field"><label>Nom du fichier</label><input value="${esc(f.titre || '')}" placeholder="Ex : CM3_Droit_Constitutionnel.pdf" data-ff="titre" data-i="${i}" /></div>
+                <div class="field"><label>Dossier</label><input value="${esc(f.dossier || 'Cours Fac')}" placeholder="Ex : Licence 2, Révisions…" data-ff="dossier" data-i="${i}" /></div>
+                <div style="display:flex;gap:6px;align-items:flex-end;">
+                  <div class="field" style="flex:1;"><label>Type</label>
+                    <select data-ff="type" data-i="${i}">
+                      <option value="pdf" ${(f.type || 'pdf') === 'pdf' ? 'selected' : ''}>PDF</option>
+                      <option value="doc" ${f.type === 'doc' ? 'selected' : ''}>DOC</option>
+                      <option value="text" ${f.type === 'text' ? 'selected' : ''}>TXT / Fiche</option>
+                      <option value="image" ${f.type === 'image' ? 'selected' : ''}>Image</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-danger" data-fdel="${i}">×</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Date affichée</label><input value="${esc(f.date || '')}" placeholder="Ex : 19 sept." data-ff="date" data-i="${i}" /></div>
+                <div class="field"><label>Fichier importé (optionnel)</label><input value="${esc(f.fichier || '')}" readonly placeholder="Aucun fichier joint (texte pur)" style="opacity:0.75;" /></div>
+              </div>
+              <div class="field"><label>Contenu du cours / document (lisible dans le téléphone)</label><textarea rows="5" data-ff="contenu" data-i="${i}" placeholder="Chapitre 3 : Introduction…&#10;- Définitions clés…">${esc(f.contenu || '')}</textarea></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      $('fich-add').onclick = () => {
+        files.unshift({ id: `file_${Date.now().toString(36)}`, titre: 'CM1_Cours_Fac.pdf', dossier: 'Cours Fac', type: 'pdf', date: '18 sept.', fichier: '', contenu: '' });
+        markDirty(); renderFichiersStage();
+      };
+      $('fich-upload-inp').onchange = async (e) => {
+        for (const file of Array.from(e.target.files || [])) {
+          try {
+            const up = await uploadMediaFile('fichiers', file);
+            const ext = (up.filename.split('.').pop() || '').toLowerCase();
+            const ftype = ext === 'pdf' ? 'pdf' : ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? 'image' : 'doc';
+            files.unshift({
+              id: `file_${Date.now().toString(36)}`,
+              titre: up.filename,
+              dossier: 'Cours Fac',
+              type: ftype,
+              date: '',
+              fichier: up.filename,
+              contenu: '',
+            });
+            markDirty();
+            toast(`Document importé : ${up.filename}`);
+          } catch (err) { toast(err.message, true); }
+        }
+        renderFichiersStage();
+      };
+      stage.querySelectorAll('[data-ff]').forEach((el) => {
+        const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+        el[ev] = () => { files[parseInt(el.dataset.i, 10)][el.dataset.ff] = el.value; markDirty(); };
+      });
+      stage.querySelectorAll('[data-fdel]').forEach((b) => {
+        b.onclick = () => { files.splice(parseInt(b.dataset.fdel, 10), 1); markDirty(); renderFichiersStage(); };
       });
     }
 
@@ -2925,6 +3095,7 @@
         case 'kefa': return renderKefaStage();
         case 'photos': return renderPhotosStage();
         case 'notes': return renderNotesStage();
+        case 'fichiers': return renderFichiersStage();
         case 'dictaphone': return renderDictaphoneStage();
         case 'surfari': return renderSurfariStage();
         case 'banque': return renderBanqueStage();

@@ -1782,6 +1782,52 @@ class SoundEngine {
       try { navigator.vibrate([22, 65, 34]); } catch (_) {}
     }
   }
+
+  // Authentic message Tapback reaction pop ('coeur' = warm chime, 'enerve' = tense low pop)
+  playReaction(kind = 'coeur') {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    if (kind === 'enerve') {
+      [210, 145].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + i * 0.065;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.11);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.11 * vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      });
+      if (this.vibrateEnabled && navigator.vibrate) {
+        try { navigator.vibrate([25, 35, 25]); } catch (_) {}
+      }
+    } else {
+      [660, 990].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + i * 0.055;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.095 * vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      });
+      if (this.vibrateEnabled && navigator.vibrate) {
+        try { navigator.vibrate(14); } catch (_) {}
+      }
+    }
+  }
 }
 
 const sound = new SoundEngine();
@@ -4497,6 +4543,8 @@ function renderApp(appId, container, ctx) {
       return renderPhotosApp(container, ctx);
     case 'notes':
       return renderNotesApp(container, ctx);
+    case 'files':
+      return renderFilesApp(container, ctx);
     case 'voicememos':
       return renderVoiceMemosApp(container, ctx);
     case 'safari':
@@ -4549,17 +4597,33 @@ function shouldShowTimestamp(prev, cur) {
   return true;
 }
 
-/* ==================== 1. MESSAGES (Incremental Fluid Animations + Branching Choices) ==================== */
+/* ==================== 1. MESSAGES (Incremental Fluid Animations + Reactions + Relations) ==================== */
+function getRelMoodForConv(ctx, convId) {
+  const rel = (ctx.state.relationships && ctx.state.relationships[convId]) || { pos: 0, neg: 0, score: 0 };
+  if (rel.score >= 1) return 'positif';
+  if (rel.score <= -1) return 'negatif';
+  return 'neutre';
+}
+
 function getAvailableChoices(conv, ctx) {
   if (!conv || !conv.choiceStage || conv.ended) return [];
   const rawChoices = DIALOGUE_CHOICES[conv.choiceStage];
   if (!Array.isArray(rawChoices)) return [];
   const flags = ctx.state.storyFlags || new Set();
+  const mood = getRelMoodForConv(ctx, conv.id);
   return rawChoices.filter((ch) => {
     if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
     if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
+    if (ch.requiresRelation && ch.requiresRelation !== mood) return false;
     return true;
   });
+}
+
+function reactionEmojiHtml(reaction, anim = false) {
+  if (!reaction) return '';
+  const emoji = reaction === 'coeur' ? '❤️' : reaction === 'enerve' ? '😠' : '';
+  if (!emoji) return '';
+  return `<span class="bubble-reaction ${reaction} ${anim ? 'anim-pop' : ''}" title="${reaction === 'coeur' ? 'Réaction positive' : 'Réaction négative'}">${emoji}</span>`;
 }
 
 function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
@@ -4583,11 +4647,26 @@ function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
     isLast && m.from === 'me' && m.receipt
       ? `<div class="chat-receipt" data-chat-receipt="true">${esc(m.receipt)}</div>`
       : '';
+  const reactHtml = m.reaction ? reactionEmojiHtml(m.reaction, false) : '';
   return `
     ${showTime && m.time ? `<div class="chat-timestamp ${animClass}">${esc(m.time)}</div>` : ''}
-    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}</div>
+    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${m.reaction ? 'has-reaction' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}${reactHtml}</div>
     ${receiptHtml}
   `;
+}
+
+function attachReactionDom(container, msgId, reaction) {
+  if (!msgId || !reaction) return false;
+  const bubble = container.querySelector(`[data-msg-id="${msgId}"]`);
+  if (!bubble) return false;
+  bubble.querySelectorAll('.bubble-reaction').forEach((r) => r.remove());
+  bubble.classList.add('has-reaction');
+  const temp = document.createElement('div');
+  temp.innerHTML = reactionEmojiHtml(reaction, true);
+  if (temp.firstChild) bubble.appendChild(temp.firstChild);
+  const scrollBox = container.querySelector('#chat-messages');
+  if (scrollBox) scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  return true;
 }
 
 function buildChatBottomBarHtml(conv, ctx, animIn = false) {
@@ -5470,6 +5549,129 @@ function renderNotesApp(container, ctx) {
     ctx.state.notesUnlocked = false;
     ctx.renderHomeGrid();
     renderNotesApp(container, ctx);
+  });
+}
+
+/* ==================== 4B. FICHIERS (Cours de fac, PDF, Fiches & Documents) ==================== */
+function renderFilesApp(container, ctx) {
+  const allFiles = FILES_DATA;
+  const folderNames = ['Tous', ...Array.from(new Set(allFiles.map((f) => f.folder || 'Cours Fac')))];
+  const curFolder = folderNames.includes(ctx.state.filesFolder) ? ctx.state.filesFolder : 'Tous';
+  const filtered = curFolder === 'Tous' ? allFiles : allFiles.filter((f) => (f.folder || 'Cours Fac') === curFolder);
+
+  if (ctx.state.activeFileId) {
+    const file = allFiles.find((f) => f.id === ctx.state.activeFileId);
+    if (file) {
+      if (file.clueId) ctx.discoverClue(file.clueId);
+      const isImg = file.type === 'image' && file.src;
+      const isRealPdf = file.src && /\.pdf$/i.test(file.fileName || file.src);
+      const paragraphs = String(file.content || '')
+        .split('\n')
+        .map((line) => line.trimEnd());
+
+      container.innerHTML = `
+        <div class="ios-nav">
+          <button type="button" class="ios-back-btn" id="file-back">${svgIcon('chevronLeft', 18)} Fichiers</button>
+          <span class="ios-nav-title" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(file.title)}</span>
+          <span style="width:52px"></span>
+        </div>
+        <div class="app-scroll" style="padding:12px;">
+          ${
+            isImg
+              ? `<div style="text-align:center;"><img src="${file.src}" alt="${esc(file.title)}" style="max-width:100%;border-radius:14px;" /></div>`
+              : isRealPdf && !file.content
+                ? `<iframe src="${file.src}" style="width:100%;height:72vh;border:none;border-radius:14px;background:#fff;" title="${esc(file.title)}"></iframe>`
+                : `
+                  <article class="doc-paper">
+                    <div class="doc-paper-top">
+                      <span class="file-type-badge type-${esc(file.type || 'pdf')}">${esc((file.type || 'pdf').toUpperCase())}</span>
+                      <span class="doc-paper-meta">${esc(file.folder || 'Cours Fac')}${file.date ? ` • ${esc(file.date)}` : ''}</span>
+                    </div>
+                    <h2 class="doc-paper-title">${esc(file.title)}</h2>
+                    <div class="doc-paper-body">
+                      ${
+                        file.content
+                          ? paragraphs.map((p) => (p ? `<p>${esc(p)}</p>` : `<div style="height:8px;"></div>`)).join('')
+                          : `<p style="opacity:0.6;">Document joint : ${esc(file.fileName || file.title)}</p>`
+                      }
+                    </div>
+                    ${
+                      isRealPdf
+                        ? `<div style="margin-top:14px;"><iframe src="${file.src}" style="width:100%;height:420px;border:1px solid rgba(0,0,0,0.12);border-radius:10px;background:#fff;" title="${esc(file.title)}"></iframe></div>`
+                        : ''
+                    }
+                  </article>
+                `
+          }
+        </div>
+      `;
+      container.querySelector('#file-back')?.addEventListener('click', () => {
+        sound.playTap();
+        ctx.state.activeFileId = null;
+        renderFilesApp(container, ctx);
+      });
+      return;
+    }
+  }
+
+  container.innerHTML = `
+    <div class="ios-nav">
+      <span class="ios-nav-title" style="color:#38bdf8;">Fichiers</span>
+      <span style="font-size:12px;color:var(--ios-text-sec);">${filtered.length} doc${filtered.length > 1 ? 's' : ''}</span>
+    </div>
+    <h1 class="ios-large-title">Fichiers</h1>
+    ${
+      folderNames.length > 1
+        ? `
+          <div class="safari-tabs-bar">
+            ${folderNames
+              .map(
+                (fn) =>
+                  `<button type="button" class="safari-tab-pill ${curFolder === fn ? 'active' : ''}" data-ffolder="${esc(fn)}">${esc(fn)}</button>`
+              )
+              .join('')}
+          </div>
+        `
+        : ''
+    }
+    <div class="app-scroll">
+      ${
+        filtered.length
+          ? filtered
+              .map(
+                (f) => `
+              <button type="button" class="file-row" data-open-file="${esc(f.id)}">
+                <div class="file-ico-box type-${esc(f.type || 'pdf')}">
+                  ${svgIcon('fileDoc', 20)}
+                  <span>${esc((f.type || 'pdf').toUpperCase().slice(0, 3))}</span>
+                </div>
+                <div class="file-meta">
+                  <div class="file-title">${esc(f.title)}</div>
+                  <div class="file-sub">${esc(f.folder || 'Cours Fac')}${f.date ? ` • ${esc(f.date)}` : ''}${f.size ? ` • ${esc(f.size)}` : ''}</div>
+                </div>
+                <span style="opacity:0.45;">${svgIcon('chevronRight', 16)}</span>
+              </button>
+            `
+              )
+              .join('')
+          : `<div style="padding:52px 24px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun fichier dans ce dossier.<br/><span style="font-size:12px;opacity:0.75;">Ajoutez des cours et documents depuis l’éditeur.</span></div>`
+      }
+    </div>
+  `;
+
+  container.querySelectorAll('[data-ffolder]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.filesFolder = b.dataset.ffolder;
+      renderFilesApp(container, ctx);
+    });
+  });
+  container.querySelectorAll('[data-open-file]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.activeFileId = b.dataset.openFile;
+      renderFilesApp(container, ctx);
+    });
   });
 }
 
@@ -7885,6 +8087,8 @@ function createInitialState() {
     photoSlideDir: null,
     photoInfoOpen: false,
     activeNoteId: null,
+    filesFolder: 'Tous',
+    activeFileId: null,
     activeConversationId: null,
     typingConvId: null,
     waitingConvId: null,
@@ -7930,6 +8134,7 @@ function createInitialState() {
     openedVoicemails: new Set(),
     clues: new Set(),
     storyFlags: new Set(),
+    relationships: {}, // convId -> { pos: 0, neg: 0, score: 0 }
     playedMajorStages: new Set(),
     recoveryPercent: 18,
     recoveredMilestones: new Set(),
@@ -10144,6 +10349,9 @@ function handleNavBack() {
   } else if (app === 'notes' && state.activeNoteId) {
     state.activeNoteId = null;
     steppedBack = true;
+  } else if (app === 'files' && state.activeFileId) {
+    state.activeFileId = null;
+    steppedBack = true;
   } else if (app === 'safari' && state.safariOpenPageId) {
     state.safariOpenPageId = null;
     steppedBack = true;
@@ -10442,6 +10650,24 @@ function executeCrossConversationTriggers(triggers) {
   });
 }
 
+function recordRelationshipReaction(convId, reaction) {
+  if (!convId || !reaction) return;
+  if (!state.relationships[convId]) {
+    state.relationships[convId] = { pos: 0, neg: 0, score: 0 };
+  }
+  const rel = state.relationships[convId];
+  if (reaction === 'coeur') rel.pos += 1;
+  else if (reaction === 'enerve') rel.neg += 1;
+  rel.score = rel.pos - rel.neg;
+}
+
+function getRelationshipMood(convId) {
+  const rel = (state.relationships && state.relationships[convId]) || { pos: 0, neg: 0, score: 0 };
+  if (rel.score >= 1) return 'positif';
+  if (rel.score <= -1) return 'negatif';
+  return 'neutre';
+}
+
 function selectDialogueChoice(convId, choiceId) {
   const conv = state.conversations.find((c) => c.id === convId);
   if (!conv || !conv.choiceStage) return;
@@ -10453,7 +10679,7 @@ function selectDialogueChoice(convId, choiceId) {
   setMajorChoiceFx(false);
   const now = new Date();
   const t = choice.time || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
+  const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué', reaction: '' };
   conv.messages.push(sentMsg);
   conv.timeLabel = choice.time || 'maint.';
   conv.choiceStage = null;
@@ -10462,23 +10688,39 @@ function selectDialogueChoice(convId, choiceId) {
   if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
   if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
   if (choice.clueId) discoverClue(choice.clueId);
+  if (choice.reaction) recordRelationshipReaction(convId, choice.reaction);
   if (choice.consequenceNotif || choice.major) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
   advanceRecovery(8);
 
   const speedMult = gameSettings.msgSpeed === 'instant' ? 0.08 : gameSettings.msgSpeed === 'fast' ? 0.45 : 1;
+  const mood = getRelationshipMood(convId);
 
-  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage
-  const sharedAfter =
-    choice.nextStage && typeof DIALOGUE_STAGE_MESSAGES !== 'undefined' && DIALOGUE_STAGE_MESSAGES[choice.nextStage]
-      ? DIALOGUE_STAGE_MESSAGES[choice.nextStage]
-      : [];
-  const replies = [...(choice.replies || []), ...sharedAfter];
+  // Pick relationship-specific replies if authored for this mood, otherwise fall back to default replies!
+  const chosenReplies =
+    mood === 'positif' && choice.repliesPos && choice.repliesPos.length
+      ? choice.repliesPos
+      : mood === 'negatif' && choice.repliesNeg && choice.repliesNeg.length
+        ? choice.repliesNeg
+        : choice.replies || [];
+
+  // Same for shared converged stage messages!
+  let sharedAfter = [];
+  if (choice.nextStage) {
+    if (mood === 'positif' && DIALOGUE_STAGE_MESSAGES_POS[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES_POS[choice.nextStage];
+    } else if (mood === 'negatif' && DIALOGUE_STAGE_MESSAGES_NEG[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES_NEG[choice.nextStage];
+    } else if (DIALOGUE_STAGE_MESSAGES[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES[choice.nextStage];
+    }
+  }
+  const replies = [...chosenReplies, ...sharedAfter];
 
   const isViewingThisConv = () => state.activeApp === 'messages' && state.activeConversationId === convId;
 
-  state.waitingConvId = replies.length ? convId : null;
+  state.waitingConvId = replies.length || choice.reaction ? convId : null;
   state.typingConvId = null;
   updateCompanionPanel();
 
@@ -10518,23 +10760,48 @@ function selectDialogueChoice(convId, choiceId) {
     setTimeout(() => {
       sentMsg.receipt = 'Lu';
       if (isViewingThisConv()) updateChatReceiptDom(els.appContainer, 'Lu');
-      finalizeAfterReplies();
+      if (choice.reaction) {
+        setTimeout(() => {
+          sentMsg.reaction = choice.reaction;
+          sound.playReaction(choice.reaction);
+          if (isViewingThisConv()) attachReactionDom(els.appContainer, sentMsg.id, choice.reaction);
+          finalizeAfterReplies();
+        }, Math.max(120, Math.round(520 * speedMult)));
+      } else {
+        finalizeAfterReplies();
+      }
     }, Math.max(120, Math.round(900 * speedMult)));
     return;
   }
 
   const readDelay = Math.max(120, Math.round((choice.readDelay ?? 2200) * speedMult));
-  let cursor = readDelay;
+  const reactDelay = choice.reaction ? Math.max(120, Math.round(580 * speedMult)) : 0;
+  let cursor = readDelay + reactDelay;
 
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
-    state.waitingConvId = null;
-    const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
-    if (firstIsBubble) state.typingConvId = convId;
-    if (isViewingThisConv()) {
-      updateChatReceiptDom(els.appContainer, 'Lu');
-      if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
-      renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+    if (isViewingThisConv()) updateChatReceiptDom(els.appContainer, 'Lu');
+    if (choice.reaction) {
+      setTimeout(() => {
+        sentMsg.reaction = choice.reaction;
+        sound.playReaction(choice.reaction);
+        if (isViewingThisConv()) attachReactionDom(els.appContainer, sentMsg.id, choice.reaction);
+        state.waitingConvId = null;
+        const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
+        if (firstIsBubble) state.typingConvId = convId;
+        if (isViewingThisConv()) {
+          if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
+          renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+        }
+      }, reactDelay);
+    } else {
+      state.waitingConvId = null;
+      const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
+      if (firstIsBubble) state.typingConvId = convId;
+      if (isViewingThisConv()) {
+        if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
+        renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+      }
     }
   }, readDelay);
 

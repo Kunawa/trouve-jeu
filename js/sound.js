@@ -934,6 +934,52 @@ class SoundEngine {
       try { navigator.vibrate([22, 65, 34]); } catch (_) {}
     }
   }
+
+  // Authentic message Tapback reaction pop ('coeur' = warm chime, 'enerve' = tense low pop)
+  playReaction(kind = 'coeur') {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    if (kind === 'enerve') {
+      [210, 145].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + i * 0.065;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.11);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.11 * vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      });
+      if (this.vibrateEnabled && navigator.vibrate) {
+        try { navigator.vibrate([25, 35, 25]); } catch (_) {}
+      }
+    } else {
+      [660, 990].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + i * 0.055;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.095 * vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      });
+      if (this.vibrateEnabled && navigator.vibrate) {
+        try { navigator.vibrate(14); } catch (_) {}
+      }
+    }
+  }
 }
 
 export const sound = new SoundEngine();

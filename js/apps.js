@@ -7,6 +7,7 @@ import {
   PASSCODE_PHOTOS,
   PASSCODE_NOTES,
   NOTES_DATA,
+  FILES_DATA,
   VOICE_MEMOS,
   GOOGOL_TABS,
   MAP_PLACES,
@@ -39,6 +40,8 @@ export function renderApp(appId, container, ctx) {
       return renderPhotosApp(container, ctx);
     case 'notes':
       return renderNotesApp(container, ctx);
+    case 'files':
+      return renderFilesApp(container, ctx);
     case 'voicememos':
       return renderVoiceMemosApp(container, ctx);
     case 'safari':
@@ -91,17 +94,33 @@ function shouldShowTimestamp(prev, cur) {
   return true;
 }
 
-/* ==================== 1. MESSAGES (Incremental Fluid Animations + Branching Choices) ==================== */
+/* ==================== 1. MESSAGES (Incremental Fluid Animations + Reactions + Relations) ==================== */
+function getRelMoodForConv(ctx, convId) {
+  const rel = (ctx.state.relationships && ctx.state.relationships[convId]) || { pos: 0, neg: 0, score: 0 };
+  if (rel.score >= 1) return 'positif';
+  if (rel.score <= -1) return 'negatif';
+  return 'neutre';
+}
+
 function getAvailableChoices(conv, ctx) {
   if (!conv || !conv.choiceStage || conv.ended) return [];
   const rawChoices = DIALOGUE_CHOICES[conv.choiceStage];
   if (!Array.isArray(rawChoices)) return [];
   const flags = ctx.state.storyFlags || new Set();
+  const mood = getRelMoodForConv(ctx, conv.id);
   return rawChoices.filter((ch) => {
     if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
     if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
+    if (ch.requiresRelation && ch.requiresRelation !== mood) return false;
     return true;
   });
+}
+
+function reactionEmojiHtml(reaction, anim = false) {
+  if (!reaction) return '';
+  const emoji = reaction === 'coeur' ? '❤️' : reaction === 'enerve' ? '😠' : '';
+  if (!emoji) return '';
+  return `<span class="bubble-reaction ${reaction} ${anim ? 'anim-pop' : ''}" title="${reaction === 'coeur' ? 'Réaction positive' : 'Réaction négative'}">${emoji}</span>`;
 }
 
 function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
@@ -125,11 +144,26 @@ function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
     isLast && m.from === 'me' && m.receipt
       ? `<div class="chat-receipt" data-chat-receipt="true">${esc(m.receipt)}</div>`
       : '';
+  const reactHtml = m.reaction ? reactionEmojiHtml(m.reaction, false) : '';
   return `
     ${showTime && m.time ? `<div class="chat-timestamp ${animClass}">${esc(m.time)}</div>` : ''}
-    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}</div>
+    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${m.reaction ? 'has-reaction' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}${reactHtml}</div>
     ${receiptHtml}
   `;
+}
+
+export function attachReactionDom(container, msgId, reaction) {
+  if (!msgId || !reaction) return false;
+  const bubble = container.querySelector(`[data-msg-id="${msgId}"]`);
+  if (!bubble) return false;
+  bubble.querySelectorAll('.bubble-reaction').forEach((r) => r.remove());
+  bubble.classList.add('has-reaction');
+  const temp = document.createElement('div');
+  temp.innerHTML = reactionEmojiHtml(reaction, true);
+  if (temp.firstChild) bubble.appendChild(temp.firstChild);
+  const scrollBox = container.querySelector('#chat-messages');
+  if (scrollBox) scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  return true;
 }
 
 function buildChatBottomBarHtml(conv, ctx, animIn = false) {
@@ -1012,6 +1046,129 @@ function renderNotesApp(container, ctx) {
     ctx.state.notesUnlocked = false;
     ctx.renderHomeGrid();
     renderNotesApp(container, ctx);
+  });
+}
+
+/* ==================== 4B. FICHIERS (Cours de fac, PDF, Fiches & Documents) ==================== */
+function renderFilesApp(container, ctx) {
+  const allFiles = FILES_DATA;
+  const folderNames = ['Tous', ...Array.from(new Set(allFiles.map((f) => f.folder || 'Cours Fac')))];
+  const curFolder = folderNames.includes(ctx.state.filesFolder) ? ctx.state.filesFolder : 'Tous';
+  const filtered = curFolder === 'Tous' ? allFiles : allFiles.filter((f) => (f.folder || 'Cours Fac') === curFolder);
+
+  if (ctx.state.activeFileId) {
+    const file = allFiles.find((f) => f.id === ctx.state.activeFileId);
+    if (file) {
+      if (file.clueId) ctx.discoverClue(file.clueId);
+      const isImg = file.type === 'image' && file.src;
+      const isRealPdf = file.src && /\.pdf$/i.test(file.fileName || file.src);
+      const paragraphs = String(file.content || '')
+        .split('\n')
+        .map((line) => line.trimEnd());
+
+      container.innerHTML = `
+        <div class="ios-nav">
+          <button type="button" class="ios-back-btn" id="file-back">${svgIcon('chevronLeft', 18)} Fichiers</button>
+          <span class="ios-nav-title" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(file.title)}</span>
+          <span style="width:52px"></span>
+        </div>
+        <div class="app-scroll" style="padding:12px;">
+          ${
+            isImg
+              ? `<div style="text-align:center;"><img src="${file.src}" alt="${esc(file.title)}" style="max-width:100%;border-radius:14px;" /></div>`
+              : isRealPdf && !file.content
+                ? `<iframe src="${file.src}" style="width:100%;height:72vh;border:none;border-radius:14px;background:#fff;" title="${esc(file.title)}"></iframe>`
+                : `
+                  <article class="doc-paper">
+                    <div class="doc-paper-top">
+                      <span class="file-type-badge type-${esc(file.type || 'pdf')}">${esc((file.type || 'pdf').toUpperCase())}</span>
+                      <span class="doc-paper-meta">${esc(file.folder || 'Cours Fac')}${file.date ? ` • ${esc(file.date)}` : ''}</span>
+                    </div>
+                    <h2 class="doc-paper-title">${esc(file.title)}</h2>
+                    <div class="doc-paper-body">
+                      ${
+                        file.content
+                          ? paragraphs.map((p) => (p ? `<p>${esc(p)}</p>` : `<div style="height:8px;"></div>`)).join('')
+                          : `<p style="opacity:0.6;">Document joint : ${esc(file.fileName || file.title)}</p>`
+                      }
+                    </div>
+                    ${
+                      isRealPdf
+                        ? `<div style="margin-top:14px;"><iframe src="${file.src}" style="width:100%;height:420px;border:1px solid rgba(0,0,0,0.12);border-radius:10px;background:#fff;" title="${esc(file.title)}"></iframe></div>`
+                        : ''
+                    }
+                  </article>
+                `
+          }
+        </div>
+      `;
+      container.querySelector('#file-back')?.addEventListener('click', () => {
+        sound.playTap();
+        ctx.state.activeFileId = null;
+        renderFilesApp(container, ctx);
+      });
+      return;
+    }
+  }
+
+  container.innerHTML = `
+    <div class="ios-nav">
+      <span class="ios-nav-title" style="color:#38bdf8;">Fichiers</span>
+      <span style="font-size:12px;color:var(--ios-text-sec);">${filtered.length} doc${filtered.length > 1 ? 's' : ''}</span>
+    </div>
+    <h1 class="ios-large-title">Fichiers</h1>
+    ${
+      folderNames.length > 1
+        ? `
+          <div class="safari-tabs-bar">
+            ${folderNames
+              .map(
+                (fn) =>
+                  `<button type="button" class="safari-tab-pill ${curFolder === fn ? 'active' : ''}" data-ffolder="${esc(fn)}">${esc(fn)}</button>`
+              )
+              .join('')}
+          </div>
+        `
+        : ''
+    }
+    <div class="app-scroll">
+      ${
+        filtered.length
+          ? filtered
+              .map(
+                (f) => `
+              <button type="button" class="file-row" data-open-file="${esc(f.id)}">
+                <div class="file-ico-box type-${esc(f.type || 'pdf')}">
+                  ${svgIcon('fileDoc', 20)}
+                  <span>${esc((f.type || 'pdf').toUpperCase().slice(0, 3))}</span>
+                </div>
+                <div class="file-meta">
+                  <div class="file-title">${esc(f.title)}</div>
+                  <div class="file-sub">${esc(f.folder || 'Cours Fac')}${f.date ? ` • ${esc(f.date)}` : ''}${f.size ? ` • ${esc(f.size)}` : ''}</div>
+                </div>
+                <span style="opacity:0.45;">${svgIcon('chevronRight', 16)}</span>
+              </button>
+            `
+              )
+              .join('')
+          : `<div style="padding:52px 24px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun fichier dans ce dossier.<br/><span style="font-size:12px;opacity:0.75;">Ajoutez des cours et documents depuis l’éditeur.</span></div>`
+      }
+    </div>
+  `;
+
+  container.querySelectorAll('[data-ffolder]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.filesFolder = b.dataset.ffolder;
+      renderFilesApp(container, ctx);
+    });
+  });
+  container.querySelectorAll('[data-open-file]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.activeFileId = b.dataset.openFile;
+      renderFilesApp(container, ctx);
+    });
   });
 }
 

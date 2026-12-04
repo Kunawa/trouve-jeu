@@ -6,6 +6,8 @@ import {
   INITIAL_CONVERSATIONS,
   DIALOGUE_CHOICES,
   DIALOGUE_STAGE_MESSAGES,
+  DIALOGUE_STAGE_MESSAGES_POS,
+  DIALOGUE_STAGE_MESSAGES_NEG,
   MUSIC_TRACKS,
   CLUE_CATALOG,
 } from './story.js';
@@ -16,6 +18,7 @@ import {
   updateChatReceiptDom,
   setChatTypingDom,
   renderChatBottomBarDom,
+  attachReactionDom,
 } from './apps.js';
 import { sound } from './sound.js';
 import { batteryMonitor } from './battery.js';
@@ -187,6 +190,8 @@ function createInitialState() {
     photoSlideDir: null,
     photoInfoOpen: false,
     activeNoteId: null,
+    filesFolder: 'Tous',
+    activeFileId: null,
     activeConversationId: null,
     typingConvId: null,
     waitingConvId: null,
@@ -232,6 +237,7 @@ function createInitialState() {
     openedVoicemails: new Set(),
     clues: new Set(),
     storyFlags: new Set(),
+    relationships: {}, // convId -> { pos: 0, neg: 0, score: 0 }
     playedMajorStages: new Set(),
     recoveryPercent: 18,
     recoveredMilestones: new Set(),
@@ -2446,6 +2452,9 @@ function handleNavBack() {
   } else if (app === 'notes' && state.activeNoteId) {
     state.activeNoteId = null;
     steppedBack = true;
+  } else if (app === 'files' && state.activeFileId) {
+    state.activeFileId = null;
+    steppedBack = true;
   } else if (app === 'safari' && state.safariOpenPageId) {
     state.safariOpenPageId = null;
     steppedBack = true;
@@ -2744,6 +2753,24 @@ function executeCrossConversationTriggers(triggers) {
   });
 }
 
+function recordRelationshipReaction(convId, reaction) {
+  if (!convId || !reaction) return;
+  if (!state.relationships[convId]) {
+    state.relationships[convId] = { pos: 0, neg: 0, score: 0 };
+  }
+  const rel = state.relationships[convId];
+  if (reaction === 'coeur') rel.pos += 1;
+  else if (reaction === 'enerve') rel.neg += 1;
+  rel.score = rel.pos - rel.neg;
+}
+
+function getRelationshipMood(convId) {
+  const rel = (state.relationships && state.relationships[convId]) || { pos: 0, neg: 0, score: 0 };
+  if (rel.score >= 1) return 'positif';
+  if (rel.score <= -1) return 'negatif';
+  return 'neutre';
+}
+
 function selectDialogueChoice(convId, choiceId) {
   const conv = state.conversations.find((c) => c.id === convId);
   if (!conv || !conv.choiceStage) return;
@@ -2755,7 +2782,7 @@ function selectDialogueChoice(convId, choiceId) {
   setMajorChoiceFx(false);
   const now = new Date();
   const t = choice.time || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué' };
+  const sentMsg = { id: `me-${Date.now()}`, from: 'me', text: choice.text, time: t, receipt: 'Distribué', reaction: '' };
   conv.messages.push(sentMsg);
   conv.timeLabel = choice.time || 'maint.';
   conv.choiceStage = null;
@@ -2764,23 +2791,39 @@ function selectDialogueChoice(convId, choiceId) {
   if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
   if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
   if (choice.clueId) discoverClue(choice.clueId);
+  if (choice.reaction) recordRelationshipReaction(convId, choice.reaction);
   if (choice.consequenceNotif || choice.major) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
   advanceRecovery(8);
 
   const speedMult = gameSettings.msgSpeed === 'instant' ? 0.08 : gameSettings.msgSpeed === 'fast' ? 0.45 : 1;
+  const mood = getRelationshipMood(convId);
 
-  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage
-  const sharedAfter =
-    choice.nextStage && typeof DIALOGUE_STAGE_MESSAGES !== 'undefined' && DIALOGUE_STAGE_MESSAGES[choice.nextStage]
-      ? DIALOGUE_STAGE_MESSAGES[choice.nextStage]
-      : [];
-  const replies = [...(choice.replies || []), ...sharedAfter];
+  // Pick relationship-specific replies if authored for this mood, otherwise fall back to default replies!
+  const chosenReplies =
+    mood === 'positif' && choice.repliesPos && choice.repliesPos.length
+      ? choice.repliesPos
+      : mood === 'negatif' && choice.repliesNeg && choice.repliesNeg.length
+        ? choice.repliesNeg
+        : choice.replies || [];
+
+  // Same for shared converged stage messages!
+  let sharedAfter = [];
+  if (choice.nextStage) {
+    if (mood === 'positif' && DIALOGUE_STAGE_MESSAGES_POS[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES_POS[choice.nextStage];
+    } else if (mood === 'negatif' && DIALOGUE_STAGE_MESSAGES_NEG[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES_NEG[choice.nextStage];
+    } else if (DIALOGUE_STAGE_MESSAGES[choice.nextStage]?.length) {
+      sharedAfter = DIALOGUE_STAGE_MESSAGES[choice.nextStage];
+    }
+  }
+  const replies = [...chosenReplies, ...sharedAfter];
 
   const isViewingThisConv = () => state.activeApp === 'messages' && state.activeConversationId === convId;
 
-  state.waitingConvId = replies.length ? convId : null;
+  state.waitingConvId = replies.length || choice.reaction ? convId : null;
   state.typingConvId = null;
   updateCompanionPanel();
 
@@ -2820,23 +2863,48 @@ function selectDialogueChoice(convId, choiceId) {
     setTimeout(() => {
       sentMsg.receipt = 'Lu';
       if (isViewingThisConv()) updateChatReceiptDom(els.appContainer, 'Lu');
-      finalizeAfterReplies();
+      if (choice.reaction) {
+        setTimeout(() => {
+          sentMsg.reaction = choice.reaction;
+          sound.playReaction(choice.reaction);
+          if (isViewingThisConv()) attachReactionDom(els.appContainer, sentMsg.id, choice.reaction);
+          finalizeAfterReplies();
+        }, Math.max(120, Math.round(520 * speedMult)));
+      } else {
+        finalizeAfterReplies();
+      }
     }, Math.max(120, Math.round(900 * speedMult)));
     return;
   }
 
   const readDelay = Math.max(120, Math.round((choice.readDelay ?? 2200) * speedMult));
-  let cursor = readDelay;
+  const reactDelay = choice.reaction ? Math.max(120, Math.round(580 * speedMult)) : 0;
+  let cursor = readDelay + reactDelay;
 
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
-    state.waitingConvId = null;
-    const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
-    if (firstIsBubble) state.typingConvId = convId;
-    if (isViewingThisConv()) {
-      updateChatReceiptDom(els.appContainer, 'Lu');
-      if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
-      renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+    if (isViewingThisConv()) updateChatReceiptDom(els.appContainer, 'Lu');
+    if (choice.reaction) {
+      setTimeout(() => {
+        sentMsg.reaction = choice.reaction;
+        sound.playReaction(choice.reaction);
+        if (isViewingThisConv()) attachReactionDom(els.appContainer, sentMsg.id, choice.reaction);
+        state.waitingConvId = null;
+        const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
+        if (firstIsBubble) state.typingConvId = convId;
+        if (isViewingThisConv()) {
+          if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
+          renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+        }
+      }, reactDelay);
+    } else {
+      state.waitingConvId = null;
+      const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
+      if (firstIsBubble) state.typingConvId = convId;
+      if (isViewingThisConv()) {
+        if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
+        renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+      }
     }
   }, readDelay);
 
