@@ -1,0 +1,75 @@
+{
+  "id": "contact_2",
+  "nom": "Lyza 😂🙊",
+  "avatarLettre": "L",
+  "avatarCouleur": "linear-gradient(135deg, #f97316, #ea580c)",
+  "nonLus": 1,
+  "heure": "Maintenant",
+  "estSms": true,
+  "messagesInitiaux": [
+    {
+      "qui": "moi",
+      "texte": "Je m'en fou c'est moi la meilleure ! 🤣",
+      "heure": "17:41"
+    },
+    {
+      "qui": "autre",
+      "texte": "Le prof te kiff trop c'est abusé ! Je méritais minimum un 15/20 !",
+      "heure": "17:41"
+    },
+    {
+      "qui": "moi",
+      "texte": "Je suis d'accord",
+      "heure": "17:41"
+    },
+    {
+      "qui": "moi",
+      "texte": "Passe sous le bureau la prochaine fois peut-être ?",
+      "heure": "17:42"
+    },
+    {
+      "qui": "autre",
+      "texte": "Vas te faire ! C'est probablement ce que t'as fait 😂😂😂",
+      "heure": "17:42"
+    },
+    {
+      "qui": "moi",
+      "texte": "🫢",
+      "heure": "17:42"
+    },
+    {
+      "qui": "date",
+      "texte": "Vendredi 19 juin",
+      "heure": ""
+    },
+    {
+      "qui": "autre",
+      "texte": "Y'a Clem qui te dit que si t'es en retard tu lui dois un verre",
+      "heure": "8:22"
+    },
+    {
+      "qui": "moi",
+      "texte": "Elle sait pas utiliser son téléphone ?",
+      "heure": "8:24"
+    },
+    {
+      "qui": "autre",
+      "texte": "Elle n'a plus de batterie à force de scroller sur Kefa (oui il est que 8h du mat)",
+      "heure": "8:25"
+    },
+    {
+      "qui": "moi",
+      "texte": "Ok bah demande lui elle veut boire quoi mdrrr",
+      "heure": "8:28"
+    }
+  ],
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": []
+  },
+  "suitesCommunes": [],
+  "messagesCommuns": {},
+  "messagesCommunsPos": {},
+  "messagesCommunsNeg": {},
+  "etapeNoms": {}
+}

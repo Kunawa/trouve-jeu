@@ -600,7 +600,7 @@ const USER_MEDIA = {
           ],
           "debut_1_1": [
             {
-              "texte": "Je n'ai aucune raison de faire du mal à qui que ce soit. Je vous assure avoir simplement trouver ce téléphone près de la BU.",
+              "texte": "Je n'ai aucune raison de faire du mal à qui que ce soit. J'ai juste trouvé ce téléphone près de la BU.",
               "heure": "19:13",
               "majeur": false,
               "notificationConsequence": "",
@@ -622,7 +622,7 @@ const USER_MEDIA = {
               "suivant": "debut_1_1_2"
             },
             {
-              "texte": "Je vous ai dit que j'allais le rendre au commissariat !",
+              "texte": "Je rends le téléphone au commissariat, laissez moi tranquille !",
               "heure": "",
               "majeur": false,
               "notificationConsequence": "",
@@ -648,13 +648,7 @@ const USER_MEDIA = {
                 },
                 {
                   "qui": "autre",
-                  "texte": "Je ne fais pas confiance à la police. Je vais faire mes recherches sur toi Soren.",
-                  "heure": "",
-                  "tempsEcriture": 1900
-                },
-                {
-                  "qui": "autre",
-                  "texte": "Je ne te fais pas confiance non plus, mais si tu n'as vraiment rien fait à Rose, il faut utiliser le téléphone pour retrouver Rose le plus vite possible",
+                  "texte": "Je ne fais pas confiance à la police. Je vais faire mes recherches sur toi Soren. Je ne te fais pas confiance non plus, mais si tu n'as vraiment rien fait à Rose, il faut utiliser le téléphone pour la retrouver le plus vite possible.",
                   "heure": "",
                   "tempsEcriture": 1900
                 }
@@ -758,6 +752,82 @@ const USER_MEDIA = {
         "messagesCommunsPos": {},
         "messagesCommunsNeg": {},
         "_fileKey": "clemence"
+      },
+      {
+        "id": "contact_2",
+        "nom": "Lyza 😂🙊",
+        "avatarLettre": "L",
+        "avatarCouleur": "linear-gradient(135deg, #f97316, #ea580c)",
+        "nonLus": 1,
+        "heure": "Maintenant",
+        "estSms": true,
+        "messagesInitiaux": [
+          {
+            "qui": "moi",
+            "texte": "Je m'en fou c'est moi la meilleure ! 🤣",
+            "heure": "17:41"
+          },
+          {
+            "qui": "autre",
+            "texte": "Le prof te kiff trop c'est abusé ! Je méritais minimum un 15/20 !",
+            "heure": "17:41"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je suis d'accord",
+            "heure": "17:41"
+          },
+          {
+            "qui": "moi",
+            "texte": "Passe sous le bureau la prochaine fois peut-être ?",
+            "heure": "17:42"
+          },
+          {
+            "qui": "autre",
+            "texte": "Vas te faire ! C'est probablement ce que t'as fait 😂😂😂",
+            "heure": "17:42"
+          },
+          {
+            "qui": "moi",
+            "texte": "🫢",
+            "heure": "17:42"
+          },
+          {
+            "qui": "date",
+            "texte": "Vendredi 19 juin",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Y'a Clem qui te dit que si t'es en retard tu lui dois un verre",
+            "heure": "8:22"
+          },
+          {
+            "qui": "moi",
+            "texte": "Elle sait pas utiliser son téléphone ?",
+            "heure": "8:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "Elle n'a plus de batterie à force de scroller sur Kefa (oui il est que 8h du mat)",
+            "heure": "8:25"
+          },
+          {
+            "qui": "moi",
+            "texte": "Ok bah demande lui elle veut boire quoi mdrrr",
+            "heure": "8:28"
+          }
+        ],
+        "etapeDepart": "debut",
+        "etapes": {
+          "debut": []
+        },
+        "suitesCommunes": [],
+        "messagesCommuns": {},
+        "messagesCommunsPos": {},
+        "messagesCommunsNeg": {},
+        "etapeNoms": {},
+        "_fileKey": "contact_2"
       }
     ],
     "appels": [
