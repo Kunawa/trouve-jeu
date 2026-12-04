@@ -423,7 +423,8 @@
             "tempsEcriture": 1900
           }
         ],
-        "suivant": "debut_1"
+        "suivant": "debut_1",
+        "declencheurs": []
       },
       {
         "texte": "Salut, je vais bien plus besoin de t'inquiéter ;)",
@@ -466,7 +467,9 @@
             "tempsEcriture": 1900
           }
         ],
-        "suivant": "debut_1_1"
+        "suivant": "debut_1_1",
+        "finConversation": false,
+        "enAttente": false
       },
       {
         "texte": "Je vois pas pourquoi je devrais vous le dire ?",
@@ -479,12 +482,12 @@
         "reponses": [
           {
             "qui": "autre",
-            "texte": "C'est à cause de toi que Rose ne donne plus de nouvelles ?!",
+            "texte": "Qu'est-ce qui me dit que tu n'as pas fait du mal à Rose ??",
             "heure": "",
             "tempsEcriture": 1900
           }
         ],
-        "suivant": "commune_suite_commune_2_bodr"
+        "suivant": "debut_1_1"
       }
     ],
     "debut_1_1": [
@@ -504,7 +507,7 @@
         "suivant": "debut_1_1_1"
       },
       {
-        "texte": "Peut-être parce que je compte aller au commissariat ?",
+        "texte": "Je vous ai dit que j'allais le rendre au commissariat !",
         "heure": "",
         "majeur": false,
         "notificationConsequence": "",
@@ -537,28 +540,31 @@
             "tempsEcriture": 1900
           }
         ],
-        "suivant": "commune_suite_commune_1_1"
+        "suivant": "debut_1"
+      },
+      {
+        "texte": "Je révise tranquillement 😁📝",
+        "heure": "",
+        "majeur": false,
+        "notificationConsequence": "",
+        "noteConsequenceEditeur": "",
+        "souvenir": "",
+        "siSouvenir": "",
+        "delaiLecture": 2200,
+        "finConversation": false,
+        "enAttente": false,
+        "declencheurs": [],
+        "reponses": [],
+        "suivant": "debut_2_2"
       }
     ],
     "debut_2_1": [],
-    "commune_suite_commune_1_1": [],
     "debut_1_1_2": [],
     "debut_1_2": [],
     "debut_1_2_1": [],
-    "commune_suite_commune_2_bodr": []
+    "debut_2_2": []
   },
-  "suitesCommunes": [
-    {
-      "id": "commune_suite_commune_1_1",
-      "nom": "Suite commune 1"
-    },
-    {
-      "id": "commune_suite_commune_2_bodr",
-      "nom": "Suite commune 2"
-    }
-  ],
-  "messagesCommuns": {
-    "commune_suite_commune_1_1": [],
-    "commune_suite_commune_2_bodr": []
-  }
+  "suitesCommunes": [],
+  "messagesCommuns": {},
+  "etapeNoms": {}
 }

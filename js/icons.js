@@ -30,6 +30,22 @@ export const HOME_APPS = [
     </svg>`,
   },
   {
+    id: 'files',
+    name: 'Fichiers',
+    bg: 'linear-gradient(180deg, #ffffff, #edf2fb)',
+    svg: `<svg viewBox="0 0 60 60" fill="none">
+      <path d="M8 17a5 5 0 015-5h11.5a4 4 0 013.2 1.6L30.5 17H47a5 5 0 015 5v23a5 5 0 01-5 5H13a5 5 0 01-5-5V17z" fill="#3b9eff"/>
+      <path d="M8 22a4 4 0 014-4h36a4 4 0 014 4v23a5 5 0 01-5 5H13a5 5 0 01-5-5V22z" fill="url(#filesGrad)"/>
+      <rect x="14" y="23" width="32" height="2.4" rx="1.2" fill="#ffffff" opacity="0.5"/>
+      <defs>
+        <linearGradient id="filesGrad" x1="30" y1="18" x2="30" y2="50" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#38bdf8"/>
+          <stop offset="1" stop-color="#007aff"/>
+        </linearGradient>
+      </defs>
+    </svg>`,
+  },
+  {
     id: 'voicememos',
     name: 'Dictaphone',
     bg: 'linear-gradient(180deg, #1f1f24, #09090b)',

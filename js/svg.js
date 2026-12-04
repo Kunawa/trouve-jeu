@@ -61,6 +61,8 @@ const SVG_PATHS = {
   chevronLeft: '<path d="M15 6l-6 6 6 6"/>',
   chevronRight: '<path d="M9 6l6 6-6 6"/>',
   backspace: '<path d="M21 6H9l-6 6 6 6h12V6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',
+  folder: '<path d="M3 7a2 2 0 012-2h4.5l2 2H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+  fileDoc: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
 };
 
 export function svgIcon(name, size = 18, cls = '') {

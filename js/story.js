@@ -48,8 +48,11 @@ export const VOICEMAILS = [];
 export const INITIAL_CONVERSATIONS = [];
 export const DIALOGUE_CHOICES = {};
 export const DIALOGUE_STAGE_MESSAGES = {};
+export const DIALOGUE_STAGE_MESSAGES_POS = {};
+export const DIALOGUE_STAGE_MESSAGES_NEG = {};
 export const PHOTOS_GALLERY = [];
 export const NOTES_DATA = [];
+export const FILES_DATA = [];
 export const VOICE_MEMOS = [];
 export const GOOGOL_TABS = [];
 export const BANK_INFO = {
@@ -161,23 +164,38 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
     const convId = String(sc.id || sc._fileKey || `perso_${idx}`);
     const stagePrefix = `sc_${convId}_`;
 
+    const mapReplyList = (arr) =>
+      (arr || []).map((r) => ({
+        pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
+        typingMs: Number(r.tempsEcriture || r.typingMs) || 1900,
+        from:
+          r.qui === 'appel_manque' || r.from === 'missed_call'
+            ? 'missed_call'
+            : r.qui === 'date' || r.from === 'date'
+              ? 'date'
+              : r.qui === 'moi' || r.from === 'me'
+                ? 'me'
+                : 'them',
+        text: typeof r === 'string' ? r : r.texte || r.text || '',
+        time: r.heure || r.time || '',
+      }));
+
     if (sc.messagesCommuns && typeof sc.messagesCommuns === 'object') {
       Object.entries(sc.messagesCommuns).forEach(([stageName, msgs]) => {
         if (!Array.isArray(msgs) || !msgs.length) return;
-        DIALOGUE_STAGE_MESSAGES[stagePrefix + stageName] = msgs.map((r) => ({
-          pauseMs: Number(r.pauseAvant || r.pauseMs) || 650,
-          typingMs: Number(r.tempsEcriture || r.typingMs) || 1800,
-          from:
-            r.qui === 'appel_manque' || r.from === 'missed_call'
-              ? 'missed_call'
-              : r.qui === 'date' || r.from === 'date'
-                ? 'date'
-                : r.qui === 'moi' || r.from === 'me'
-                  ? 'me'
-                  : 'them',
-          text: typeof r === 'string' ? r : r.texte || r.text || '',
-          time: r.heure || r.time || '',
-        }));
+        DIALOGUE_STAGE_MESSAGES[stagePrefix + stageName] = mapReplyList(msgs);
+      });
+    }
+    if (sc.messagesCommunsPos && typeof sc.messagesCommunsPos === 'object') {
+      Object.entries(sc.messagesCommunsPos).forEach(([stageName, msgs]) => {
+        if (!Array.isArray(msgs) || !msgs.length) return;
+        DIALOGUE_STAGE_MESSAGES_POS[stagePrefix + stageName] = mapReplyList(msgs);
+      });
+    }
+    if (sc.messagesCommunsNeg && typeof sc.messagesCommunsNeg === 'object') {
+      Object.entries(sc.messagesCommunsNeg).forEach(([stageName, msgs]) => {
+        if (!Array.isArray(msgs) || !msgs.length) return;
+        DIALOGUE_STAGE_MESSAGES_NEG[stagePrefix + stageName] = mapReplyList(msgs);
       });
     }
 
@@ -189,6 +207,8 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
           text: ch.texte || ch.text || '...',
           time: ch.heure || ch.time || '',
           major: Boolean(ch.majeur || ch.major),
+          reaction: ch.reaction || '', // '' | 'coeur' | 'enerve'
+          requiresRelation: ch.siRelation || '', // '' | 'positif' | 'neutre' | 'negatif'
           consequenceNotif: ch.notificationConsequence || ch.consequenceNotif || '',
           memoryFlag: ch.souvenir || ch.memoryFlag || '',
           requiresFlag: ch.siSouvenir || ch.requiresFlag || '',
@@ -198,20 +218,9 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
           waitingConversation: Boolean(ch.enAttente || ch.waitingConversation),
           waitingText: ch.texteAttente || ch.waitingText || '',
           triggers: Array.isArray(ch.declencheurs || ch.triggers) ? (ch.declencheurs || ch.triggers) : [],
-          replies: (ch.reponses || ch.replies || []).map((r) => ({
-            pauseMs: Number(r.pauseAvant || r.pauseMs) || 0,
-            typingMs: Number(r.tempsEcriture || r.typingMs) || 1900,
-            from:
-              r.qui === 'appel_manque' || r.from === 'missed_call'
-                ? 'missed_call'
-                : r.qui === 'date' || r.from === 'date'
-                  ? 'date'
-                  : r.qui === 'moi' || r.from === 'me'
-                    ? 'me'
-                    : 'them',
-            text: typeof r === 'string' ? r : r.texte || r.text || '',
-            time: r.heure || r.time || '',
-          })),
+          replies: mapReplyList(ch.reponses || ch.replies),
+          repliesPos: mapReplyList(ch.reponsesPositives),
+          repliesNeg: mapReplyList(ch.reponsesNegatives),
           nextStage: ch.suivant ? stagePrefix + ch.suivant : null,
           clueId: ch.indice || null,
           choiceTag: ch.tagChoix || ch.souvenir || null,
@@ -622,4 +631,50 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
       });
     });
   }
+
+  // 13) Fichiers / Cours de la fac (scenario/fichiers.json + media/fichiers/)
+  const metaFiles = Array.isArray(_apps.fichiers) ? _apps.fichiers : [];
+  const usedDocFiles = new Set();
+  metaFiles.forEach((f, idx) => {
+    const file = f.fichier || f.file || '';
+    if (file) usedDocFiles.add(file);
+    const ext = file ? (file.split('.').pop() || '').toLowerCase() : '';
+    const inferredType =
+      f.type ||
+      (ext === 'pdf'
+        ? 'pdf'
+        : ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)
+          ? 'image'
+          : ext === 'doc' || ext === 'docx'
+            ? 'doc'
+            : 'pdf');
+    FILES_DATA.push({
+      id: f.id || `file_${idx}`,
+      title: f.titre || f.title || file || 'Document',
+      folder: f.dossier || f.folder || 'Cours Fac',
+      type: inferredType,
+      date: f.date || '',
+      size: f.taille || f.size || (f.contenu ? `${Math.max(12, Math.round(String(f.contenu).length / 40))} Ko` : '148 Ko'),
+      content: f.contenu || f.content || '',
+      src: f.src || (file ? `./media/fichiers/${encodeURIComponent(file)}` : null),
+      fileName: file,
+      clueId: f.indice || null,
+    });
+  });
+  (USER_MEDIA.fichiers || []).forEach((f, idx) => {
+    if (usedDocFiles.has(f.file)) return;
+    const ext = (f.file.split('.').pop() || '').toLowerCase();
+    FILES_DATA.push({
+      id: `media_file_${idx}`,
+      title: f.file,
+      folder: 'Téléchargements',
+      type: ext === 'pdf' ? 'pdf' : ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? 'image' : 'doc',
+      date: 'Document',
+      size: 'Fichier',
+      content: '',
+      src: f.src,
+      fileName: f.file,
+      clueId: null,
+    });
+  });
 })();

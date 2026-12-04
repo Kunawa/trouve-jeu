@@ -11,6 +11,7 @@ fs.mkdirSync(path.join(out, 'styles'), { recursive: true });
 const IMG_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
 const VID_EXTS = ['.mp4', '.mov', '.webm', '.m4v'];
 const AUD_EXTS = ['.mp3', '.m4a', '.wav', '.ogg'];
+const DOC_EXTS = ['.pdf', '.txt', '.md', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.webp'];
 
 function scanDir(relDir, exts) {
   const full = path.join(root, relDir);
@@ -57,6 +58,7 @@ function normalizeKey(str) {
 const ICON_ALIASES = {
   photos: 'photos', photo: 'photos', galerie: 'photos',
   notes: 'notes', note: 'notes',
+  files: 'files', fichiers: 'files', fichier: 'files', cours: 'files', documents: 'files',
   voicememos: 'voicememos', dictaphone: 'voicememos', enregistrements: 'voicememos',
   maps: 'maps', plans: 'maps', cartes: 'maps',
   calendar: 'calendar', calendrier: 'calendar',
@@ -165,10 +167,12 @@ const customAppsData = {
   musique: readOptionalJson('scenario/musique.json', null),
   contacts: readOptionalJson('scenario/contacts.json', null),
   plans: readOptionalJson('scenario/plans.json', null),
+  fichiers: readOptionalJson('scenario/fichiers.json', null),
 };
 
 const mediaManifest = {
   photos: scanDir('media/photos', [...IMG_EXTS, ...VID_EXTS]),
+  fichiers: scanDir('media/fichiers', DOC_EXTS),
   enregistrements: scanDir('media/enregistrements', AUD_EXTS),
   boiteVocale: scanDir('media/boite-vocale', AUD_EXTS),
   appels: customAppels,

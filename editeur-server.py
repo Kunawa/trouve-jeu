@@ -30,10 +30,12 @@ ALLOWED_APP_FILES = {
     "voicemails": [],
     "musique": [],
     "plans": [],
+    "fichiers": [],
 }
 
 ALLOWED_MEDIA_FOLDERS = {
     "photos",
+    "fichiers",
     "enregistrements",
     "boite-vocale",
     "appels",
