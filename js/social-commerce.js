@@ -337,6 +337,9 @@ export function renderKefaApp(container, ctx) {
           });
           if (ch.choiceTag) ctx.state.choicesMade.push(ch.choiceTag);
           if (ch.clueId) ctx.discoverClue(ch.clueId);
+          if (ch.consequences && ch.consequences.length && ctx.triggerActionConsequences) {
+            ctx.triggerActionConsequences(`kefa_comment_${post.id}_${ch.id}`, ch.consequences);
+          }
           renderKefaApp(container, ctx);
 
           if (ch.replyText && ch.replyAuthor) {
@@ -538,8 +541,15 @@ function wireKefaPostEvents(container, ctx) {
       e.stopPropagation();
       sound.playTap(1.15);
       const id = b.dataset.kefaLike;
-      if (ctx.state.kefaLikes.has(id)) ctx.state.kefaLikes.delete(id);
-      else ctx.state.kefaLikes.add(id);
+      if (ctx.state.kefaLikes.has(id)) {
+        ctx.state.kefaLikes.delete(id);
+      } else {
+        ctx.state.kefaLikes.add(id);
+        const post = KEFA_POSTS.find((p) => p.id === id);
+        if (post && post.consequencesLike && post.consequencesLike.length && ctx.triggerActionConsequences) {
+          ctx.triggerActionConsequences(`kefa_like_${id}`, post.consequencesLike);
+        }
+      }
       renderKefaApp(container, ctx);
     });
   });
@@ -548,8 +558,15 @@ function wireKefaPostEvents(container, ctx) {
       e.stopPropagation();
       sound.playTap(1.05);
       const id = b.dataset.kefaRk;
-      if (ctx.state.kefaRekefs.has(id)) ctx.state.kefaRekefs.delete(id);
-      else ctx.state.kefaRekefs.add(id);
+      if (ctx.state.kefaRekefs.has(id)) {
+        ctx.state.kefaRekefs.delete(id);
+      } else {
+        ctx.state.kefaRekefs.add(id);
+        const post = KEFA_POSTS.find((p) => p.id === id);
+        if (post && post.consequencesRekef && post.consequencesRekef.length && ctx.triggerActionConsequences) {
+          ctx.triggerActionConsequences(`kefa_rekef_${id}`, post.consequencesRekef);
+        }
+      }
       renderKefaApp(container, ctx);
     });
   });

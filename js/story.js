@@ -337,6 +337,8 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
         rekefs: Number(p.rekefs) || 0,
         replies: replies.length,
         clueId: p.indice || null,
+        consequencesLike: Array.isArray(p.consequencesLike) ? p.consequencesLike : [],
+        consequencesRekef: Array.isArray(p.consequencesRekef) ? p.consequencesRekef : [],
       });
       KEFA_COMMENTS[pid] = replies.map((r) => {
         const rh = String(r.pseudo || r.author || 'anonyme').replace(/^@+/, '').trim() || 'anonyme';
@@ -358,6 +360,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
             clueId: ch.indice || null,
             replyAuthor: replyHandle || null,
             replyText: ch.reponseTexte || '',
+            consequences: Array.isArray(ch.consequences) ? ch.consequences : [],
           };
         });
       }
@@ -394,6 +397,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
         body,
         pinned: Boolean(n.epingle || n.pinned),
         clueId: n.indice || null,
+        consequences: Array.isArray(n.consequences) ? n.consequences : [],
       });
     });
   }
@@ -418,6 +422,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
       caption: p.description || p.caption || '',
       clueId: p.indice || null,
       eerie: Boolean(p.important || p.eerie),
+      consequences: Array.isArray(p.consequences) ? p.consequences : [],
     });
   });
   (USER_MEDIA.photos || []).forEach((f, idx) => {
@@ -458,6 +463,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
       audioSrc: m.src || (file ? `./media/enregistrements/${encodeURIComponent(file)}` : null),
       clueId: m.indice || null,
       isClue: Boolean(m.important || m.isClue),
+      consequences: Array.isArray(m.consequences) ? m.consequences : [],
       transcriptSteps: lines.length
         ? lines.map((txt, li) => ({ at: Math.round((li * durSec) / Math.max(1, lines.length)), text: txt }))
         : [{ at: 0, text: file ? `Audio : ${file}` : 'Aucune transcription.' }],
@@ -659,6 +665,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
       src: f.src || (file ? `./media/fichiers/${encodeURIComponent(file)}` : null),
       fileName: file,
       clueId: f.indice || null,
+      consequences: Array.isArray(f.consequences) ? f.consequences : [],
     });
   });
   (USER_MEDIA.fichiers || []).forEach((f, idx) => {

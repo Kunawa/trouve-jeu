@@ -2635,6 +2635,8 @@ function ensureKefaProfile(rawHandle, displayName = '') {
         rekefs: Number(p.rekefs) || 0,
         replies: replies.length,
         clueId: p.indice || null,
+        consequencesLike: Array.isArray(p.consequencesLike) ? p.consequencesLike : [],
+        consequencesRekef: Array.isArray(p.consequencesRekef) ? p.consequencesRekef : [],
       });
       KEFA_COMMENTS[pid] = replies.map((r) => {
         const rh = String(r.pseudo || r.author || 'anonyme').replace(/^@+/, '').trim() || 'anonyme';
@@ -2656,6 +2658,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
             clueId: ch.indice || null,
             replyAuthor: replyHandle || null,
             replyText: ch.reponseTexte || '',
+            consequences: Array.isArray(ch.consequences) ? ch.consequences : [],
           };
         });
       }
@@ -2692,6 +2695,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
         body,
         pinned: Boolean(n.epingle || n.pinned),
         clueId: n.indice || null,
+        consequences: Array.isArray(n.consequences) ? n.consequences : [],
       });
     });
   }
@@ -2716,6 +2720,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
       caption: p.description || p.caption || '',
       clueId: p.indice || null,
       eerie: Boolean(p.important || p.eerie),
+      consequences: Array.isArray(p.consequences) ? p.consequences : [],
     });
   });
   (USER_MEDIA.photos || []).forEach((f, idx) => {
@@ -2756,6 +2761,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
       audioSrc: m.src || (file ? `./media/enregistrements/${encodeURIComponent(file)}` : null),
       clueId: m.indice || null,
       isClue: Boolean(m.important || m.isClue),
+      consequences: Array.isArray(m.consequences) ? m.consequences : [],
       transcriptSteps: lines.length
         ? lines.map((txt, li) => ({ at: Math.round((li * durSec) / Math.max(1, lines.length)), text: txt }))
         : [{ at: 0, text: file ? `Audio : ${file}` : 'Aucune transcription.' }],
@@ -2957,6 +2963,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
       src: f.src || (file ? `./media/fichiers/${encodeURIComponent(file)}` : null),
       fileName: file,
       clueId: f.indice || null,
+      consequences: Array.isArray(f.consequences) ? f.consequences : [],
     });
   });
   (USER_MEDIA.fichiers || []).forEach((f, idx) => {
@@ -3620,6 +3627,9 @@ function renderKefaApp(container, ctx) {
           });
           if (ch.choiceTag) ctx.state.choicesMade.push(ch.choiceTag);
           if (ch.clueId) ctx.discoverClue(ch.clueId);
+          if (ch.consequences && ch.consequences.length && ctx.triggerActionConsequences) {
+            ctx.triggerActionConsequences(`kefa_comment_${post.id}_${ch.id}`, ch.consequences);
+          }
           renderKefaApp(container, ctx);
 
           if (ch.replyText && ch.replyAuthor) {
@@ -3821,8 +3831,15 @@ function wireKefaPostEvents(container, ctx) {
       e.stopPropagation();
       sound.playTap(1.15);
       const id = b.dataset.kefaLike;
-      if (ctx.state.kefaLikes.has(id)) ctx.state.kefaLikes.delete(id);
-      else ctx.state.kefaLikes.add(id);
+      if (ctx.state.kefaLikes.has(id)) {
+        ctx.state.kefaLikes.delete(id);
+      } else {
+        ctx.state.kefaLikes.add(id);
+        const post = KEFA_POSTS.find((p) => p.id === id);
+        if (post && post.consequencesLike && post.consequencesLike.length && ctx.triggerActionConsequences) {
+          ctx.triggerActionConsequences(`kefa_like_${id}`, post.consequencesLike);
+        }
+      }
       renderKefaApp(container, ctx);
     });
   });
@@ -3831,8 +3848,15 @@ function wireKefaPostEvents(container, ctx) {
       e.stopPropagation();
       sound.playTap(1.05);
       const id = b.dataset.kefaRk;
-      if (ctx.state.kefaRekefs.has(id)) ctx.state.kefaRekefs.delete(id);
-      else ctx.state.kefaRekefs.add(id);
+      if (ctx.state.kefaRekefs.has(id)) {
+        ctx.state.kefaRekefs.delete(id);
+      } else {
+        ctx.state.kefaRekefs.add(id);
+        const post = KEFA_POSTS.find((p) => p.id === id);
+        if (post && post.consequencesRekef && post.consequencesRekef.length && ctx.triggerActionConsequences) {
+          ctx.triggerActionConsequences(`kefa_rekef_${id}`, post.consequencesRekef);
+        }
+      }
       renderKefaApp(container, ctx);
     });
   });
@@ -4989,15 +5013,46 @@ function renderApp(appId, container, ctx) {
   }
 }
 
+function parseTimeToMinutes(timeStr) {
+  if (!timeStr) return null;
+  const m = String(timeStr).match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+// Show a spaced timestamp header ONLY when >= 30 minutes have elapsed (or new day / first message after date)
 function shouldShowTimestamp(prev, cur) {
+  if (!cur || !cur.time) return false;
   if (!prev) return true;
-  if (prev.time === cur.time) return false;
-  const prevHasDay = /hier|mer\.|lun\.|mar\.|jeu\.|ven\.|sam\.|dim\./i.test(prev.time);
-  const curHasDay = /hier|mer\.|lun\.|mar\.|jeu\.|ven\.|sam\.|dim\./i.test(cur.time);
+  if (prev.from === 'date') return true;
+  const prevHasDay = /hier|mer\.|lun\.|mar\.|jeu\.|ven\.|sam\.|dim\./i.test(prev.time || '');
+  const curHasDay = /hier|mer\.|lun\.|mar\.|jeu\.|ven\.|sam\.|dim\./i.test(cur.time || '');
   if (prevHasDay !== curHasDay) return true;
-  // Consecutive messages from the same person -> show timestamp only once above the first message
-  if (prev.from === cur.from) return false;
-  return true;
+  const pm = parseTimeToMinutes(prev.time);
+  const cm = parseTimeToMinutes(cur.time);
+  if (pm === null || cm === null) return false;
+  let diff = cm - pm;
+  if (diff < 0) diff += 24 * 60; // crossed midnight (e.g. 23:50 -> 03:46)
+  return diff >= 30;
+}
+
+// Detect if a message consists of a SINGLE emoji (renders giant without bubble box!)
+function isSingleEmoji(text) {
+  const s = String(text || '').trim();
+  if (!s || s.length > 14) return false;
+  // Strip variation selectors & ZWJ to check single pictographic cluster
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const segs = Array.from(new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(s));
+      if (segs.length !== 1) return false;
+    }
+    return /^\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*$/u.test(s);
+  } catch (_) {
+    return false;
+  }
 }
 
 /* ==================== 1. MESSAGES (Incremental Fluid Animations + Reactions + Relations) ==================== */
@@ -5034,7 +5089,9 @@ function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
     return `<div class="chat-date-divider ${animClass}">${esc(m.text)}</div>`;
   }
   if (m.from === 'missed_call') {
+    const gapTime = shouldShowTimestamp(prev, m);
     return `
+      ${gapTime && m.time ? `<div class="chat-timestamp chat-time-gap ${animClass}">${esc(m.time)}</div>` : ''}
       <div class="chat-missed-call ${animClass}">
         <span class="cmc-ico">${svgIcon('phone', 15)}</span>
         <span class="cmc-info">
@@ -5044,16 +5101,18 @@ function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
       </div>
     `;
   }
-  const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);
+  const showGapHeader = shouldShowTimestamp(prev, m);
   const sameNext = next && next.from === m.from && !shouldShowTimestamp(m, next);
+  const singleEmoji = isSingleEmoji(m.text);
   const receiptHtml =
     isLast && m.from === 'me' && m.receipt
       ? `<div class="chat-receipt" data-chat-receipt="true">${esc(m.receipt)}</div>`
       : '';
   const reactHtml = m.reaction ? reactionEmojiHtml(m.reaction, false) : '';
+  const inlineTimeHtml = m.time ? `<span class="bub-inline-time">${esc(m.time)}</span>` : '';
   return `
-    ${showTime && m.time ? `<div class="chat-timestamp ${animClass}">${esc(m.time)}</div>` : ''}
-    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${m.reaction ? 'has-reaction' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}${reactHtml}</div>
+    ${showGapHeader && m.time ? `<div class="chat-timestamp chat-time-gap ${animClass}">${esc(m.time)}</div>` : ''}
+    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${m.reaction ? 'has-reaction' : ''} ${singleEmoji ? 'single-emoji' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}"><span class="bub-txt">${esc(m.text)}</span>${inlineTimeHtml}${reactHtml}</div>
     ${receiptHtml}
   `;
 }
@@ -5072,7 +5131,36 @@ function attachReactionDom(container, msgId, reaction) {
   return true;
 }
 
-function buildChatBottomBarHtml(conv, ctx, animIn = false) {
+function buildInChatDraftChoicesHtml(conv, ctx, animIn = false) {
+  const isTyping = ctx.state.typingConvId === conv.id;
+  const isWaitingReply = ctx.state.waitingConvId === conv.id;
+  if (isTyping || isWaitingReply) return '';
+  const choices = getAvailableChoices(conv, ctx);
+  if (!choices.length) return '';
+  const hasMajorChoice = choices.some((ch) => ch.major);
+  return `
+    <div class="chat-draft-choices ${animIn ? 'anim-in' : ''}" id="chat-draft-choices">
+      <div class="${hasMajorChoice ? 'choice-major-header draft-hdr' : 'draft-choices-hint'}">
+        ${hasMajorChoice ? 'Choix important • Conséquences' : 'Appuyez sur la bulle à envoyer'}
+      </div>
+      ${choices
+        .map((ch) => {
+          const singleEmoji = isSingleEmoji(ch.text);
+          return `
+            <button type="button" class="draft-bubble ${conv.isSms ? 'sms' : ''} ${ch.major ? 'choice-major' : ''} ${singleEmoji ? 'single-emoji' : ''}" data-choice-id="${ch.id}">
+              <span class="draft-bub-txt">${esc(ch.text)}</span>
+              <span class="draft-send-ico" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </span>
+            </button>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function buildChatBottomBarHtml(conv, ctx) {
   const isTyping = ctx.state.typingConvId === conv.id;
   const isWaitingReply = ctx.state.waitingConvId === conv.id;
   const choices = getAvailableChoices(conv, ctx);
@@ -5088,20 +5176,7 @@ function buildChatBottomBarHtml(conv, ctx, animIn = false) {
   }
   if (choices.length > 0) {
     if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(hasMajorChoice);
-    return `
-      <div class="choices-dock ${animIn ? 'anim-in' : ''}">
-        ${
-          hasMajorChoice
-            ? `<div class="choice-major-header">Choix important • Conséquences</div>`
-            : `<div class="choices-label">Choisissez votre réponse</div>`
-        }
-        ${choices
-          .map(
-            (ch) => `<button type="button" class="choice-btn ${ch.major ? 'choice-major' : ''}" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
-          )
-          .join('')}
-      </div>
-    `;
+    return `<div class="chat-readonly-bar ${hasMajorChoice ? 'major-hint-bar' : ''}">${hasMajorChoice ? 'Votre réponse aura des conséquences…' : 'Sélectionnez une bulle ci-dessus pour l’envoyer'}</div>`;
   }
   if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
   if (conv.ended) {
@@ -5113,12 +5188,35 @@ function buildChatBottomBarHtml(conv, ctx, animIn = false) {
   return `<div class="chat-readonly-bar">Aucune nouvelle réponse disponible pour le moment.</div>`;
 }
 
+function wireDraftChoiceButtons(container, conv, ctx) {
+  container.querySelectorAll('#chat-draft-choices [data-choice-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const choiceId = btn.dataset.choiceId;
+      const wrap = container.querySelector('#chat-draft-choices');
+      if (wrap) {
+        wrap.querySelectorAll('[data-choice-id]').forEach((other) => {
+          other.disabled = true;
+          if (other !== btn) other.classList.add('draft-dismiss');
+          else other.classList.add('draft-picked');
+        });
+      }
+      setTimeout(() => {
+        if (wrap) wrap.remove();
+        ctx.selectDialogueChoice(conv.id, choiceId);
+      }, 170);
+    });
+  });
+}
+
 function appendChatMessageDom(container, conv, msg, isAnim = true) {
   const scrollBox = container.querySelector('#chat-messages');
   if (!scrollBox) return false;
   scrollBox.querySelectorAll('[data-chat-receipt]').forEach((r) => r.remove());
   const typingEl = scrollBox.querySelector('#chat-typing-bubble');
   if (typingEl) typingEl.remove();
+  const draftEl = scrollBox.querySelector('#chat-draft-choices');
+  if (draftEl) draftEl.remove();
 
   const idx = conv.messages.length - 1;
   const prev = idx > 0 ? conv.messages[idx - 1] : null;
@@ -5167,16 +5265,22 @@ function setChatTypingDom(container, conv, isTyping) {
 }
 
 function renderChatBottomBarDom(container, conv, ctx, animIn = true) {
+  const scrollBox = container.querySelector('#chat-messages');
+  if (scrollBox) {
+    const oldDrafts = scrollBox.querySelector('#chat-draft-choices');
+    if (oldDrafts) oldDrafts.remove();
+    const draftHtml = buildInChatDraftChoicesHtml(conv, ctx, animIn);
+    if (draftHtml) {
+      const temp = document.createElement('div');
+      temp.innerHTML = draftHtml;
+      while (temp.firstChild) scrollBox.appendChild(temp.firstChild);
+      wireDraftChoiceButtons(container, conv, ctx);
+    }
+    scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  }
   const slot = container.querySelector('#chat-bottom-slot');
   if (!slot) return false;
-  slot.innerHTML = buildChatBottomBarHtml(conv, ctx, animIn);
-  slot.querySelectorAll('[data-choice-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      ctx.selectDialogueChoice(conv.id, btn.dataset.choiceId);
-    });
-  });
-  const scrollBox = container.querySelector('#chat-messages');
-  if (scrollBox) scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  slot.innerHTML = buildChatBottomBarHtml(conv, ctx);
   return true;
 }
 
@@ -5252,7 +5356,8 @@ function renderMessagesApp(container, ctx) {
     })
     .join('');
 
-  const bottomBarHtml = buildChatBottomBarHtml(conv, ctx, false);
+  const draftChoicesHtml = buildInChatDraftChoicesHtml(conv, ctx, false);
+  const bottomBarHtml = buildChatBottomBarHtml(conv, ctx);
 
   container.innerHTML = `
     <div class="ios-nav">
@@ -5270,6 +5375,7 @@ function renderMessagesApp(container, ctx) {
           ? `<div class="typing-bubble" id="chat-typing-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`
           : ''
       }
+      ${draftChoicesHtml}
     </div>
     <div id="chat-bottom-slot">${bottomBarHtml}</div>
   `;
@@ -5288,12 +5394,7 @@ function renderMessagesApp(container, ctx) {
     if (contact) ctx.startCall(contact);
   });
 
-  container.querySelectorAll('[data-choice-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const choiceId = btn.dataset.choiceId;
-      ctx.selectDialogueChoice(conv.id, choiceId);
-    });
-  });
+  wireDraftChoiceButtons(container, conv, ctx);
 }
 
 /* ==================== 2. PHONE (Favorites, Recents, Contacts, Dialpad, Voicemail) ==================== */
@@ -5619,6 +5720,9 @@ function renderPhotosApp(container, ctx) {
     const photo = photoIdx >= 0 ? filtered[photoIdx] : allPhotos.find((p) => p.id === ctx.state.activePhotoId);
     if (photo) {
       if (photo.clueId) ctx.discoverClue(photo.clueId);
+      if (photo.consequences && photo.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`photo_${photo.id}`, photo.consequences);
+      }
       const idx = photoIdx >= 0 ? photoIdx : 0;
       const list = photoIdx >= 0 ? filtered : allPhotos;
       const slideClass = ctx.state.photoSlideDir ? `slide-${ctx.state.photoSlideDir}` : '';
@@ -5897,6 +6001,9 @@ function renderNotesApp(container, ctx) {
     const note = NOTES_DATA.find((n) => n.id === ctx.state.activeNoteId);
     if (note) {
       if (note.clueId) ctx.discoverClue(note.clueId);
+      if (note.consequences && note.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`note_${note.id}`, note.consequences);
+      }
       container.innerHTML = `
         <div class="ios-nav">
           <button class="ios-back-btn" id="note-back" style="color:#ffd60a;">‹ Notes</button>
@@ -5966,6 +6073,9 @@ function renderFilesApp(container, ctx) {
     const file = allFiles.find((f) => f.id === ctx.state.activeFileId);
     if (file) {
       if (file.clueId) ctx.discoverClue(file.clueId);
+      if (file.consequences && file.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`file_${file.id}`, file.consequences);
+      }
       const isImg = file.type === 'image' && file.src;
       const isRealPdf = file.src && /\.pdf$/i.test(file.fileName || file.src);
       const paragraphs = String(file.content || '')
@@ -6162,6 +6272,9 @@ function renderVoiceMemosApp(container, ctx) {
       const waveBars = container.querySelectorAll(`#memo-wave-${id} .memo-bar`);
       const timeLbl = container.querySelector(`#memo-time-${id}`);
       if (trBox) trBox.classList.remove('hidden');
+      if (memo.consequences && memo.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`memo_${memo.id}`, memo.consequences);
+      }
 
       if (memo.audioSrc) {
         sound.playCustomAudio(memo.audioSrc, () => {
@@ -8537,6 +8650,7 @@ function createInitialState() {
     openedVoicemails: new Set(),
     clues: new Set(),
     storyFlags: new Set(),
+    triggeredActions: new Set(),
     relationships: {}, // convId -> { pos: 0, neg: 0, score: 0 }
     playedMajorStages: new Set(),
     recoveryPercent: 18,
@@ -9887,6 +10001,9 @@ function runInteractiveCall(contact, scenario, token) {
       if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
         showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
       }
+      if (Array.isArray(choice.consequences) && choice.consequences.length) {
+        executeCrossConversationTriggers(choice.consequences);
+      }
       advanceRecovery(12);
 
       els.callSpeechCard.classList.add('player-turn');
@@ -10967,7 +11084,22 @@ function executeCrossConversationTriggers(triggers) {
   const speedMult = gameSettings.msgSpeed === 'instant' ? 0.15 : gameSettings.msgSpeed === 'fast' ? 0.5 : 1;
 
   triggers.forEach((tr) => {
-    if (!tr || !tr.cibleConvId) return;
+    if (!tr || !tr.type) return;
+    if (tr.type === 'souvenir') {
+      if (tr.souvenir) {
+        state.storyFlags.add(tr.souvenir);
+        if (state.activeApp === 'messages' && state.activeConversationId) {
+          const activeConv = state.conversations.find((c) => c.id === state.activeConversationId);
+          if (activeConv) renderChatBottomBarDom(els.appContainer, activeConv, appContext, false);
+        }
+      }
+      return;
+    }
+    if (tr.type === 'notif_consequence') {
+      showConsequenceBanner(tr.texte || 'Cette action aura des conséquences…');
+      return;
+    }
+    if (!tr.cibleConvId) return;
     const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1400) * speedMult));
     setTimeout(() => {
       if (!state.unlocked) return;
@@ -11051,6 +11183,15 @@ function executeCrossConversationTriggers(triggers) {
       }
     }, delay);
   });
+}
+
+function triggerActionConsequences(actionKey, consequences) {
+  if (!Array.isArray(consequences) || !consequences.length) return;
+  if (actionKey) {
+    if (state.triggeredActions.has(actionKey)) return;
+    state.triggeredActions.add(actionKey);
+  }
+  executeCrossConversationTriggers(consequences);
 }
 
 function recordRelationshipReaction(convId, reaction) {
@@ -11373,6 +11514,7 @@ const appContext = {
   closeVirtualKeyboard,
   setMajorChoiceFx,
   showToast,
+  triggerActionConsequences,
   getGameSettings,
   updateGameSettings,
   setAppCleanup(fn) {

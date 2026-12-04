@@ -5038,3 +5038,183 @@ html, body {
   line-height: 1.58;
   opacity: 0.92;
 }
+
+/* ==================== INLINE BUBBLE TIMESTAMPS, 30M GAP, GIANT EMOJI & IN-CHAT DRAFT CHOICES ==================== */
+.chat-time-gap {
+  margin: 18px 0 8px !important;
+  font-weight: 700;
+  opacity: 0.72;
+}
+.bubble .bub-txt {
+  word-break: break-word;
+}
+.bub-inline-time {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.68;
+  vertical-align: bottom;
+  line-height: 1;
+  white-space: nowrap;
+  position: relative;
+  top: 1px;
+}
+.bubble.me .bub-inline-time {
+  color: rgba(255, 255, 255, 0.78);
+}
+.iphone-screen.light-mode .bubble.them .bub-inline-time {
+  color: rgba(15, 23, 42, 0.52);
+}
+
+/* Single-emoji giant message bubble */
+.bubble.single-emoji {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.bubble.them.single-emoji {
+  align-items: flex-start;
+}
+.bubble.single-emoji .bub-txt {
+  font-size: 44px;
+  line-height: 1.08;
+  display: block;
+}
+.bubble.single-emoji .bub-inline-time {
+  margin-left: 0;
+  font-size: 10px;
+  opacity: 0.55;
+  color: var(--ios-text-sec) !important;
+}
+
+/* In-chat draft choice bubbles (appear as clickable outgoing bubbles right inside the chat!) */
+.chat-draft-choices {
+  margin-top: 14px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.chat-draft-choices.anim-in {
+  animation: choicesDockIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.draft-choices-hint {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.52);
+  margin-right: 4px;
+}
+.iphone-screen.light-mode .draft-choices-hint {
+  color: rgba(15, 23, 42, 0.5);
+}
+.draft-hdr {
+  align-self: flex-end;
+  margin-bottom: 2px !important;
+}
+.draft-bubble {
+  position: relative;
+  max-width: 82%;
+  padding: 10px 13px;
+  border-radius: 19px;
+  border-bottom-right-radius: 5px;
+  border: 1.5px dashed rgba(56, 189, 248, 0.65);
+  background: rgba(10, 132, 255, 0.22);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.36;
+  text-align: left;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.16);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, opacity 0.18s ease, box-shadow 0.16s ease;
+}
+.draft-bubble.sms {
+  border-color: rgba(52, 211, 153, 0.68);
+  background: rgba(34, 197, 94, 0.22);
+}
+.draft-bubble:hover,
+.draft-bubble:active {
+  background: rgba(10, 132, 255, 0.42);
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 6px 20px rgba(10, 132, 255, 0.32);
+}
+.draft-bubble.sms:hover,
+.draft-bubble.sms:active {
+  background: rgba(34, 197, 94, 0.42);
+}
+.iphone-screen.light-mode .draft-bubble {
+  color: #0b4db8;
+  background: rgba(10, 132, 255, 0.13);
+  border-color: rgba(10, 132, 255, 0.55);
+}
+.iphone-screen.light-mode .draft-bubble.choice-major {
+  color: #ffffff !important;
+}
+.draft-bubble.single-emoji .draft-bub-txt {
+  font-size: 36px;
+  line-height: 1.05;
+}
+.draft-bub-txt {
+  flex: 1;
+  word-break: break-word;
+}
+.draft-send-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0a84ff;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.45);
+}
+.draft-bubble.sms .draft-send-ico {
+  background: #22c55e;
+}
+.draft-bubble.choice-major {
+  border-style: solid !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  background:
+    linear-gradient(125deg,
+      rgba(125, 211, 252, 0.36) 0%,
+      rgba(192, 132, 252, 0.38) 28%,
+      rgba(244, 114, 182, 0.36) 54%,
+      rgba(103, 232, 249, 0.36) 78%,
+      rgba(253, 224, 71, 0.28) 100%) !important;
+  background-size: 260% 260% !important;
+  box-shadow:
+    0 0 18px rgba(192, 132, 252, 0.48),
+    0 0 8px rgba(103, 232, 249, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.62) !important;
+  animation: soapBubbleFlow 4.2s ease-in-out infinite, soapBubblePulse 2.4s ease-in-out infinite;
+}
+.draft-bubble.draft-dismiss {
+  opacity: 0 !important;
+  transform: translateX(22px) scale(0.9) !important;
+  pointer-events: none;
+}
+.draft-bubble.draft-picked {
+  border-style: solid !important;
+  background: #0a84ff !important;
+  transform: scale(0.98);
+  pointer-events: none;
+}
+.draft-bubble.sms.draft-picked {
+  background: #22c55e !important;
+}
+.chat-readonly-bar.major-hint-bar {
+  color: #f5d0fe;
+  font-weight: 700;
+}

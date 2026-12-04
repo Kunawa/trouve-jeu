@@ -237,6 +237,7 @@ function createInitialState() {
     openedVoicemails: new Set(),
     clues: new Set(),
     storyFlags: new Set(),
+    triggeredActions: new Set(),
     relationships: {}, // convId -> { pos: 0, neg: 0, score: 0 }
     playedMajorStages: new Set(),
     recoveryPercent: 18,
@@ -1587,6 +1588,9 @@ function runInteractiveCall(contact, scenario, token) {
       if (choice.notificationConsequence || choice.majeur || node.choixMajeur) {
         showConsequenceBanner(choice.notificationConsequence || 'Cette action aura des conséquences…');
       }
+      if (Array.isArray(choice.consequences) && choice.consequences.length) {
+        executeCrossConversationTriggers(choice.consequences);
+      }
       advanceRecovery(12);
 
       els.callSpeechCard.classList.add('player-turn');
@@ -2667,7 +2671,22 @@ function executeCrossConversationTriggers(triggers) {
   const speedMult = gameSettings.msgSpeed === 'instant' ? 0.15 : gameSettings.msgSpeed === 'fast' ? 0.5 : 1;
 
   triggers.forEach((tr) => {
-    if (!tr || !tr.cibleConvId) return;
+    if (!tr || !tr.type) return;
+    if (tr.type === 'souvenir') {
+      if (tr.souvenir) {
+        state.storyFlags.add(tr.souvenir);
+        if (state.activeApp === 'messages' && state.activeConversationId) {
+          const activeConv = state.conversations.find((c) => c.id === state.activeConversationId);
+          if (activeConv) renderChatBottomBarDom(els.appContainer, activeConv, appContext, false);
+        }
+      }
+      return;
+    }
+    if (tr.type === 'notif_consequence') {
+      showConsequenceBanner(tr.texte || 'Cette action aura des conséquences…');
+      return;
+    }
+    if (!tr.cibleConvId) return;
     const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1400) * speedMult));
     setTimeout(() => {
       if (!state.unlocked) return;
@@ -2751,6 +2770,15 @@ function executeCrossConversationTriggers(triggers) {
       }
     }, delay);
   });
+}
+
+function triggerActionConsequences(actionKey, consequences) {
+  if (!Array.isArray(consequences) || !consequences.length) return;
+  if (actionKey) {
+    if (state.triggeredActions.has(actionKey)) return;
+    state.triggeredActions.add(actionKey);
+  }
+  executeCrossConversationTriggers(consequences);
 }
 
 function recordRelationshipReaction(convId, reaction) {
@@ -3073,6 +3101,7 @@ const appContext = {
   closeVirtualKeyboard,
   setMajorChoiceFx,
   showToast,
+  triggerActionConsequences,
   getGameSettings,
   updateGameSettings,
   setAppCleanup(fn) {

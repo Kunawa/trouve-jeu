@@ -849,11 +849,15 @@
 
     function getAllMemoryFlags() {
       const set = new Set();
+      const collectFromConseqs = (arr) => {
+        (arr || []).forEach((tr) => { if (tr && tr.souvenir) set.add(tr.souvenir); });
+      };
       (appData.messages || []).forEach((m) => {
         Object.values(m.etapes || {}).forEach((arr) => {
           (arr || []).forEach((ch) => {
             if (ch.souvenir) set.add(ch.souvenir);
             if (ch.siSouvenir) set.add(ch.siSouvenir);
+            collectFromConseqs(ch.declencheurs);
           });
         });
       });
@@ -862,10 +866,121 @@
           (n.choix || []).forEach((ch) => {
             if (ch.souvenir) set.add(ch.souvenir);
             if (ch.siSouvenir) set.add(ch.siSouvenir);
+            collectFromConseqs(ch.consequences);
           });
         });
       });
+      ensureAppsShape();
+      (appData.apps.kefa.publications || []).forEach((p) => {
+        collectFromConseqs(p.consequencesLike);
+        collectFromConseqs(p.consequencesRekef);
+        (p.choixCommentaires || []).forEach((c) => collectFromConseqs(c.consequences));
+      });
+      ['notes', 'photos', 'fichiers', 'dictaphone'].forEach((k) => {
+        (appData.apps[k] || []).forEach((it) => collectFromConseqs(it.consequences));
+      });
       return Array.from(set).sort();
+    }
+
+    /* ==================== UNIVERSAL ACTION-CONSEQUENCE BUILDER (ALL APPS!) ==================== */
+    function renderConseqBlockHtml(list, scopeKey, title = 'Conséquences de cette action', excludeConvId = null) {
+      const arr = Array.isArray(list) ? list : [];
+      const others = (appData.messages || []).filter((x) => !excludeConvId || x.id !== excludeConvId);
+      const allConvs = others.length ? others : (appData.messages || []);
+      return `
+        <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:7px;margin-top:4px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:10px;font-weight:800;color:#7dd3fc;letter-spacing:0.3px;">⚡ ${esc(title)} (${arr.length})</span>
+            <button type="button" class="btn btn-sm btn-blue" data-uc-add="${esc(scopeKey)}">+ Conséquence</button>
+          </div>
+          ${arr.map((tr, ti) => {
+            const targetConv = (appData.messages || []).find((x) => x.id === tr.cibleConvId) || allConvs[0];
+            const targetStages = targetConv ? Object.keys(targetConv.etapes || {}) : [];
+            const type = tr.type || 'notif_sms';
+            return `
+              <div style="background:rgba(0,0,0,0.42);border:1px solid rgba(56,189,248,0.22);padding:7px;border-radius:9px;display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <select data-uc-f="type" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                    <option value="notif_sms" ${type === 'notif_sms' ? 'selected' : ''}>Envoyer SMS + notif d’un contact</option>
+                    <option value="debloquer_discussion" ${type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer une discussion</option>
+                    <option value="souvenir" ${type === 'souvenir' ? 'selected' : ''}>Enregistrer mémoire (débloque choix ailleurs)</option>
+                    <option value="notif_consequence" ${type === 'notif_consequence' ? 'selected' : ''}>Bannière « Conséquence »</option>
+                  </select>
+                  <button type="button" class="btn btn-sm btn-danger" data-uc-del="${esc(scopeKey)}::${ti}">×</button>
+                </div>
+                ${type === 'notif_sms' ? `
+                  <div style="display:flex;gap:5px;">
+                    <select data-uc-f="cibleConvId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                      ${allConvs.length ? allConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un contact</option>`}
+                    </select>
+                    <input placeholder="Heure" value="${esc(tr.heure || '')}" data-uc-f="heure" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:68px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;" />
+                  </div>
+                  <input placeholder="Message envoyé par ce contact…" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  <select data-uc-f="debloquerEtape" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                    <option value="">Ne pas changer les choix du contact</option>
+                    ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.debloquerEtape === sk ? 'selected' : ''}>Débloquer étape : ${esc(getStageLabel(targetConv, sk))}</option>`).join('')}
+                  </select>
+                ` : type === 'debloquer_discussion' ? `
+                  <div style="display:flex;gap:5px;">
+                    <select data-uc-f="cibleConvId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                      ${allConvs.length ? allConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un contact</option>`}
+                    </select>
+                    <select data-uc-f="etape" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                      ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.etape === sk ? 'selected' : ''}>Étape : ${esc(getStageLabel(targetConv, sk))}</option>`).join('')}
+                    </select>
+                  </div>
+                  <input placeholder="Notif optionnelle (ex : Nouvelle réponse disponible)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                ` : type === 'souvenir' ? `
+                  <input placeholder="Nom de la mémoire (ex : a_like_post_rose)" value="${esc(tr.souvenir || '')}" data-uc-f="souvenir" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                ` : `
+                  <input placeholder="Texte de la bannière (ex : Cette action aura des conséquences…)" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function wireConseqBlocks(container, getArrayForScope, onRerender, dirtyTarget = null) {
+      container.querySelectorAll('[data-uc-add]').forEach((b) => {
+        b.onclick = () => {
+          const arr = getArrayForScope(b.dataset.ucAdd, true);
+          if (!arr) return;
+          const firstConv = appData.messages[0];
+          arr.push({
+            type: 'notif_sms',
+            cibleConvId: firstConv ? firstConv.id : '',
+            texte: '',
+            heure: '',
+            debloquerEtape: '',
+            etape: firstConv ? (firstConv.etapeDepart || 'debut') : 'debut',
+            messageNotif: '',
+            souvenir: '',
+            delaiMs: 1400,
+          });
+          markDirty(dirtyTarget);
+          onRerender();
+        };
+      });
+      container.querySelectorAll('[data-uc-del]').forEach((b) => {
+        b.onclick = () => {
+          const [scopeKey, idxStr] = b.dataset.ucDel.split('::');
+          const arr = getArrayForScope(scopeKey, false);
+          if (arr) { arr.splice(parseInt(idxStr, 10), 1); markDirty(dirtyTarget); onRerender(); }
+        };
+      });
+      container.querySelectorAll('[data-uc-f]').forEach((el) => {
+        const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+        el[ev] = () => {
+          const arr = getArrayForScope(el.dataset.ucS, false);
+          const item = arr && arr[parseInt(el.dataset.ucI, 10)];
+          if (!item) return;
+          item[el.dataset.ucF] = el.value;
+          markDirty(dirtyTarget);
+          if (el.tagName === 'SELECT') onRerender();
+        };
+      });
     }
 
     function refreshKefaPseudosDatalist() {
@@ -1671,44 +1786,8 @@
                       <label><input type="checkbox" ${ch.finConversation ? 'checked' : ''} data-ch-chk="finConversation" data-ci="${ci}" /> Fin de conversation</label>
                       <label><input type="checkbox" ${ch.enAttente ? 'checked' : ''} data-ch-chk="enAttente" data-ci="${ci}" /> Mettre en attente</label>
 
-                      <div style="grid-column:span 2;border-top:1px solid rgba(255,255,255,0.08);padding-top:6px;display:flex;flex-direction:column;gap:5px;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">DÉCLENCHEURS AUTRE CONTACT</span>
-                          <button type="button" class="btn btn-sm btn-blue" data-add-trig="${ci}">+ Déclencheur</button>
-                        </div>
-                        ${trigs.map((tr, ti) => {
-                          const targetConv = appData.messages.find((x) => x.id === tr.cibleConvId);
-                          const targetStages = targetConv ? Object.keys(targetConv.etapes || {}) : [];
-                          return `
-                            <div style="background:rgba(0,0,0,0.4);padding:6px;border-radius:8px;display:flex;flex-direction:column;gap:4px;">
-                              <div style="display:flex;gap:4px;">
-                                <select data-tr-f="type" data-ci="${ci}" data-ti="${ti}" style="flex:1;">
-                                  <option value="notif_sms" ${tr.type === 'notif_sms' ? 'selected' : ''}>Envoyer SMS + notif</option>
-                                  <option value="debloquer_discussion" ${tr.type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer discussion</option>
-                                </select>
-                                <select data-tr-f="cibleConvId" data-ci="${ci}" data-ti="${ti}" style="flex:1;">
-                                  ${otherConvs.length ? otherConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un autre contact</option>`}
-                                </select>
-                                <button type="button" class="btn btn-sm btn-danger" data-del-trig="${ci}:${ti}">×</button>
-                              </div>
-                              ${tr.type === 'notif_sms' ? `
-                                <input placeholder="Message envoyé par ce contact…" value="${esc(tr.texte || '')}" data-tr-f="texte" data-ci="${ci}" data-ti="${ti}" />
-                                <div style="display:flex;gap:4px;">
-                                  <input placeholder="Heure" value="${esc(tr.heure || '')}" data-tr-f="heure" data-ci="${ci}" data-ti="${ti}" style="width:70px;" />
-                                  <select data-tr-f="debloquerEtape" data-ci="${ci}" data-ti="${ti}" style="flex:1;">
-                                    <option value="">Ne pas changer les choix</option>
-                                    ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.debloquerEtape === sk ? 'selected' : ''}>Débloquer : ${esc(sk)}</option>`).join('')}
-                                  </select>
-                                </div>
-                              ` : `
-                                <select data-tr-f="etape" data-ci="${ci}" data-ti="${ti}">
-                                  ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.etape === sk ? 'selected' : ''}>Reprendre à l'étape : ${esc(sk)}</option>`).join('')}
-                                </select>
-                                <input placeholder="Texte notif optionnel (ex : Nouvelle réponse possible)" value="${esc(tr.messageNotif || '')}" data-tr-f="messageNotif" data-ci="${ci}" data-ti="${ti}" />
-                              `}
-                            </div>
-                          `;
-                        }).join('')}
+                      <div style="grid-column:span 2;">
+                        ${renderConseqBlockHtml(trigs, `msg:${ci}`, 'Conséquences / liens vers autres contacts', m.id)}
                       </div>
                     </div>
                   ` : ''}
@@ -2194,45 +2273,18 @@
             renderStage();
           };
         });
-        stage.querySelectorAll('[data-add-trig]').forEach((b) => {
-          b.onclick = () => {
-            const ch = curChoices[parseInt(b.dataset.addTrig, 10)];
-            if (!ch) return;
-            if (!Array.isArray(ch.declencheurs)) ch.declencheurs = [];
-            const firstOther = otherConvs[0];
-            ch.declencheurs.push({
-              type: 'notif_sms',
-              cibleConvId: firstOther ? firstOther.id : '',
-              texte: '',
-              heure: '',
-              debloquerEtape: '',
-              etape: firstOther ? (firstOther.etapeDepart || 'debut') : 'debut',
-              messageNotif: '',
-              delaiMs: 1400,
-            });
-            markDirty(m);
-            renderStage();
-          };
-        });
-        stage.querySelectorAll('[data-del-trig]').forEach((b) => {
-          b.onclick = () => {
-            const [ci, ti] = b.dataset.delTrig.split(':').map(Number);
+        wireConseqBlocks(
+          stage,
+          (scopeKey, create) => {
+            const ci = parseInt(scopeKey.split(':')[1], 10);
             const ch = curChoices[ci];
-            if (ch && ch.declencheurs) { ch.declencheurs.splice(ti, 1); markDirty(m); renderStage(); }
-          };
-        });
-        stage.querySelectorAll('[data-tr-f]').forEach((el) => {
-          const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
-          el[ev] = () => {
-            const ch = curChoices[parseInt(el.dataset.ci, 10)];
-            const tr = ch && ch.declencheurs && ch.declencheurs[parseInt(el.dataset.ti, 10)];
-            if (tr) {
-              tr[el.dataset.trF] = el.value;
-              markDirty(m);
-              if (el.tagName === 'SELECT') renderStage();
-            }
-          };
-        });
+            if (!ch) return null;
+            if (create && !Array.isArray(ch.declencheurs)) ch.declencheurs = [];
+            return ch.declencheurs;
+          },
+          renderStage,
+          m
+        );
       }
     }
 
@@ -2304,9 +2356,12 @@
                       <input list="kefa-pseudos-list" value="${esc(ch.reponsePseudo || '')}" placeholder="Pseudo qui répond (optionnel)" data-kch="reponsePseudo" data-pi="${pi}" data-ci="${ci}" style="width:170px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
                       <input value="${esc(ch.reponseTexte || '')}" placeholder="Sa réponse au commentaire du joueur…" data-kch="reponseTexte" data-pi="${pi}" data-ci="${ci}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
                     </div>
+                    ${renderConseqBlockHtml(ch.consequences, `kch:${pi}:${ci}`, 'Si le joueur poste ce commentaire')}
                   </div>
                 `).join('')}
               </div>
+              ${renderConseqBlockHtml(pub.consequencesLike, `klike:${pi}`, 'Si le joueur LIKE cette publication')}
+              ${renderConseqBlockHtml(pub.consequencesRekef, `krk:${pi}`, 'Si le joueur REKEF cette publication')}
             </div>
           `).join('')}
         </div>
@@ -2365,6 +2420,25 @@
       stage.querySelectorAll('[data-kch]').forEach((el) => {
         el.oninput = () => { k.publications[parseInt(el.dataset.pi, 10)].choixCommentaires[parseInt(el.dataset.ci, 10)][el.dataset.kch] = el.value; refreshKefaPseudosDatalist(); markDirty(); };
       });
+      wireConseqBlocks(
+        stage,
+        (scopeKey, create) => {
+          const parts = scopeKey.split(':');
+          const pi = parseInt(parts[1], 10);
+          const pub = k.publications[pi];
+          if (!pub) return null;
+          if (parts[0] === 'klike') { if (create && !Array.isArray(pub.consequencesLike)) pub.consequencesLike = []; return pub.consequencesLike; }
+          if (parts[0] === 'krk') { if (create && !Array.isArray(pub.consequencesRekef)) pub.consequencesRekef = []; return pub.consequencesRekef; }
+          if (parts[0] === 'kch') {
+            const ch = pub.choixCommentaires && pub.choixCommentaires[parseInt(parts[2], 10)];
+            if (!ch) return null;
+            if (create && !Array.isArray(ch.consequences)) ch.consequences = [];
+            return ch.consequences;
+          }
+          return null;
+        },
+        renderKefaStage
+      );
     }
 
     /* ==================== RENDER: PHOTOS & VIDEOS TAB ==================== */
@@ -2402,6 +2476,7 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-danger" data-ph-del="${i}">×</button>
               </div>
+              ${renderConseqBlockHtml(p.consequences, `photo:${i}`, 'Si le joueur ouvre cette photo / vidéo')}
             </div>
           `).join('')}
         </div>
@@ -2431,6 +2506,7 @@
       stage.querySelectorAll('[data-ph-del]').forEach((b) => {
         b.onclick = () => { photos.splice(parseInt(b.dataset.phDel, 10), 1); markDirty(); renderPhotosStage(); };
       });
+      wireConseqBlocks(stage, (sk, c) => { const it = photos[parseInt(sk.split(':')[1], 10)]; if (!it) return null; if (c && !Array.isArray(it.consequences)) it.consequences = []; return it.consequences; }, renderPhotosStage);
     }
 
     /* ==================== RENDER: NOTES TAB ==================== */
@@ -2457,6 +2533,7 @@
                 </div>
               </div>
               <div class="field"><label>Contenu</label><textarea rows="4" data-nf="contenu" data-i="${i}">${esc(n.contenu || '')}</textarea></div>
+              ${renderConseqBlockHtml(n.consequences, `note:${i}`, 'Si le joueur ouvre cette note')}
             </div>
           `).join('')}
         </div>
@@ -2475,6 +2552,7 @@
       stage.querySelectorAll('[data-ndel]').forEach((b) => {
         b.onclick = () => { notes.splice(parseInt(b.dataset.ndel, 10), 1); markDirty(); renderNotesStage(); };
       });
+      wireConseqBlocks(stage, (sk, c) => { const it = notes[parseInt(sk.split(':')[1], 10)]; if (!it) return null; if (c && !Array.isArray(it.consequences)) it.consequences = []; return it.consequences; }, renderNotesStage);
     }
 
     /* ==================== RENDER: FICHIERS (COURS DE LA FAC & DOCUMENTS) ==================== */
@@ -2518,6 +2596,7 @@
                 <div class="field"><label>Fichier importé (optionnel)</label><input value="${esc(f.fichier || '')}" readonly placeholder="Aucun fichier joint (texte pur)" style="opacity:0.75;" /></div>
               </div>
               <div class="field"><label>Contenu du cours / document (lisible dans le téléphone)</label><textarea rows="5" data-ff="contenu" data-i="${i}" placeholder="Chapitre 3 : Introduction…&#10;- Définitions clés…">${esc(f.contenu || '')}</textarea></div>
+              ${renderConseqBlockHtml(f.consequences, `fich:${i}`, 'Si le joueur ouvre ce fichier')}
             </div>
           `).join('')}
         </div>
@@ -2555,6 +2634,7 @@
       stage.querySelectorAll('[data-fdel]').forEach((b) => {
         b.onclick = () => { files.splice(parseInt(b.dataset.fdel, 10), 1); markDirty(); renderFichiersStage(); };
       });
+      wireConseqBlocks(stage, (sk, c) => { const it = files[parseInt(sk.split(':')[1], 10)]; if (!it) return null; if (c && !Array.isArray(it.consequences)) it.consequences = []; return it.consequences; }, renderFichiersStage);
     }
 
     /* ==================== RENDER: DICTAPHONE TAB ==================== */
@@ -2594,6 +2674,7 @@
                 </div>
               </div>
               <div class="field"><label>Transcription (1 ligne par réplique)</label><textarea rows="3" data-mf="transcription" data-i="${i}">${esc(m.transcription || '')}</textarea></div>
+              ${renderConseqBlockHtml(m.consequences, `memo:${i}`, 'Si le joueur écoute cet enregistrement')}
             </div>
           `).join('')}
         </div>
@@ -2622,6 +2703,7 @@
       stage.querySelectorAll('[data-mdel]').forEach((b) => {
         b.onclick = () => { memos.splice(parseInt(b.dataset.mdel, 10), 1); markDirty(); renderDictaphoneStage(); };
       });
+      wireConseqBlocks(stage, (sk, c) => { const it = memos[parseInt(sk.split(':')[1], 10)]; if (!it) return null; if (c && !Array.isArray(it.consequences)) it.consequences = []; return it.consequences; }, renderDictaphoneStage);
     }
 
     /* ==================== RENDER: SURFARI TAB ==================== */
@@ -2968,13 +3050,16 @@
                   <button type="button" class="btn btn-sm" data-cch-add="${k}">+ Choix</button>
                 </div>
                 ${(n.choix || []).map((ch, ci) => `
-                  <div class="kefa-reply-row">
-                    <input value="${esc(ch.texte || '')}" placeholder="Réponse…" data-cch-f="texte" data-k="${k}" data-ci="${ci}" style="flex:2;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
-                    <select data-cch-f="suivant" data-k="${k}" data-ci="${ci}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;">
-                      <option value="raccrocher">Raccrocher</option>
-                      ${keys.map((tk) => `<option value="${esc(tk)}" ${ch.suivant === tk ? 'selected' : ''}>→ ${esc(tk)}</option>`).join('')}
-                    </select>
-                    <button type="button" class="btn btn-sm btn-danger" data-cch-del="${k}:${ci}">×</button>
+                  <div style="background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:5px;">
+                    <div class="kefa-reply-row">
+                      <input value="${esc(ch.texte || '')}" placeholder="Réponse…" data-cch-f="texte" data-k="${k}" data-ci="${ci}" style="flex:2;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;" />
+                      <select data-cch-f="suivant" data-k="${k}" data-ci="${ci}" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:#fff;font-size:12px;">
+                        <option value="raccrocher">Raccrocher</option>
+                        ${keys.map((tk) => `<option value="${esc(tk)}" ${ch.suivant === tk ? 'selected' : ''}>→ ${esc(tk)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-sm btn-danger" data-cch-del="${k}:${ci}">×</button>
+                    </div>
+                    ${renderConseqBlockHtml(ch.consequences, `call:${k}:${ci}`, 'Conséquences de cette réponse')}
                   </div>
                 `).join('')}
               </div>
@@ -3021,6 +3106,20 @@
         const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
         el[ev] = () => { c.etapes[el.dataset.k].choix[parseInt(el.dataset.ci, 10)][el.dataset.cchF] = el.value; markDirty(c); };
       });
+      wireConseqBlocks(
+        stage,
+        (scopeKey, create) => {
+          const parts = scopeKey.split(':');
+          const stepKey = parts[1];
+          const ci = parseInt(parts[2], 10);
+          const ch = c.etapes[stepKey] && c.etapes[stepKey].choix && c.etapes[stepKey].choix[ci];
+          if (!ch) return null;
+          if (create && !Array.isArray(ch.consequences)) ch.consequences = [];
+          return ch.consequences;
+        },
+        renderCallsStage,
+        c
+      );
     }
 
     /* ==================== RENDER: MÉMOIRES & CODES/ICÔNES ==================== */
