@@ -791,7 +791,26 @@ const USER_MEDIA = {
   "apps": {
     "kefa": {
       "profils": {},
-      "publications": [],
+      "publications": [
+        {
+          "id": "kp_mx8xn8v5",
+          "pseudo": "",
+          "date": "Aujourd’hui",
+          "contenu": "",
+          "likes": 0,
+          "rekefs": 0,
+          "reponses": []
+        },
+        {
+          "id": "kp_mx8xl5jm",
+          "pseudo": "Squeeze",
+          "date": "Aujourd’hui / 18:01",
+          "contenu": "Jumbi vient littéralement de chier sur mon clavier, on décale le live de 2h le temps de nettoyer XD",
+          "likes": 24294,
+          "rekefs": 3943,
+          "reponses": []
+        }
+      ],
       "dms": []
     },
     "notes": [],
