@@ -2,6 +2,7 @@
 // 100% SVG icons — ZERO emojis on UI buttons or symbols!
 import {
   BANK_CREDENTIALS,
+  BANK_INFO,
   BANK_TRANSACTIONS,
   AMAZOOF_ORDERS,
   AMAZOOF_CATALOG,
@@ -12,6 +13,7 @@ import {
   KEFA_COMMENT_CHOICES,
   POIRESTORE_APPS,
   OWNER_PROFILE,
+  ensureKefaProfile,
 } from './story.js';
 import { sound } from './sound.js';
 import { svgIcon } from './svg.js';
@@ -125,29 +127,33 @@ export function renderBankApp(container, ctx) {
       <div class="bank-card-hero" style="color:#fff;">
         <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.85;">
           <span>COMPTE COURANT</span>
-          <span>NÉOCARD •••• 4912</span>
+          <span>NÉOCARD •••• ${escSC(BANK_INFO.cardLast4 || '4912')}</span>
         </div>
-        <div style="font-size:34px;font-weight:800;margin:10px 0 4px;">1 248,60 €</div>
-        <div style="font-size:12.5px;opacity:0.85;">${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • IBAN FR76 •••• 9042</div>
+        <div style="font-size:34px;font-weight:800;margin:10px 0 4px;">${escSC(BANK_INFO.balance || '0,00 €')}</div>
+        <div style="font-size:12.5px;opacity:0.85;">${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • IBAN ${escSC(BANK_INFO.iban || 'FR76 •••• 9042')}</div>
       </div>
 
       <div style="padding:8px 16px 4px;font-size:12px;font-weight:700;opacity:0.65;letter-spacing:0.5px;">
         DERNIERS PAIEMENTS
       </div>
 
-      ${BANK_TRANSACTIONS.map(
-        (tx) => `
-        <button type="button" class="bank-tx-row" data-tx="${tx.id}">
-          <div>
-            <div style="font-size:14.5px;font-weight:600;">${escSC(tx.merchant)}</div>
-            <div style="font-size:12px;opacity:0.65;margin-top:2px;">${escSC(tx.date)} • ${escSC(tx.category)}</div>
-          </div>
-          <div style="font-size:15px;font-weight:700;color:${tx.amount > 0 ? '#10b981' : 'inherit'};">
-            ${tx.amount > 0 ? '+' : ''}${tx.amount.toFixed(2).replace('.', ',')} €
-          </div>
-        </button>
-      `
-      ).join('')}
+      ${
+        BANK_TRANSACTIONS.length
+          ? BANK_TRANSACTIONS.map(
+              (tx) => `
+              <button type="button" class="bank-tx-row" data-tx="${tx.id}">
+                <div>
+                  <div style="font-size:14.5px;font-weight:600;">${escSC(tx.merchant)}</div>
+                  <div style="font-size:12px;opacity:0.65;margin-top:2px;">${escSC(tx.date)} • ${escSC(tx.category)}</div>
+                </div>
+                <div style="font-size:15px;font-weight:700;color:${tx.amount > 0 ? '#10b981' : 'inherit'};">
+                  ${tx.amount > 0 ? '+' : ''}${tx.amount.toFixed(2).replace('.', ',')} €
+                </div>
+              </button>
+            `
+            ).join('')
+          : `<div style="padding:32px 20px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune opération enregistrée.</div>`
+      }
     </div>
   `;
 
@@ -167,16 +173,23 @@ export function renderBankApp(container, ctx) {
   });
 }
 
-/* ==================== KEFA (Twitter Parody — 100% SVG, Openable Tweets + Choice Comments!) ==================== */
+/* ==================== KEFA (Social Feed — 100% Author-Driven) ==================== */
+function getOwnerKefaHandle() {
+  const keys = Object.keys(KEFA_PROFILES);
+  return keys[0] || 'rose_m';
+}
+
 export function renderKefaApp(container, ctx) {
+  const ownerHandle = getOwnerKefaHandle();
+  const ownerProf = ensureKefaProfile(ownerHandle, `${OWNER_PROFILE.firstName} ${OWNER_PROFILE.lastName}`.trim());
   const tab = ctx.state.kefaTab || 'feed';
   const profileHandle = ctx.state.kefaProfileHandle;
   const activeDmId = ctx.state.kefaDmId;
   const openPostId = ctx.state.kefaOpenPostId;
 
-  // 1) Profile View (clickable from ANY tweet, comment, or DM!)
-  if (profileHandle && KEFA_PROFILES[profileHandle]) {
-    const p = KEFA_PROFILES[profileHandle];
+  // 1) Profile View (clickable from ANY post, comment, or DM!)
+  if (profileHandle) {
+    const p = ensureKefaProfile(profileHandle);
     const posts = KEFA_POSTS.filter((post) => post.author === profileHandle);
     container.innerHTML = `
       <div class="ios-nav">
@@ -188,7 +201,7 @@ export function renderKefaApp(container, ctx) {
         <div style="height:84px;background:${p.bannerColor};"></div>
         <div style="padding:0 16px 14px;border-bottom:0.5px solid var(--ios-sep-dark);">
           <div class="kefa-avatar" style="width:66px;height:66px;font-size:26px;margin-top:-33px;border:3px solid #000;background:${p.avatarColor};cursor:default;">
-            ${p.handle === 'memepatate_fr' ? svgIcon('sparkle', 26) : escSC(p.avatarText)}
+            ${escSC(p.avatarText)}
           </div>
           <div style="font-size:19px;font-weight:800;margin-top:6px;">${escSC(p.name)}</div>
           <div style="font-size:13px;opacity:0.65;">@${escSC(p.handle)}</div>
@@ -218,11 +231,11 @@ export function renderKefaApp(container, ctx) {
     return;
   }
 
-  // 2) Tweet Detail View (Open any tweet, read comments, and post choice comments on key tweets!)
+  // 2) Post Detail View
   if (openPostId) {
     const post = KEFA_POSTS.find((p) => p.id === openPostId);
     if (post) {
-      const prof = KEFA_PROFILES[post.author] || KEFA_PROFILES.lucas_mrl;
+      const prof = ensureKefaProfile(post.author);
       const baseComments = KEFA_COMMENTS[post.id] || [];
       const userComments = ctx.state.kefaUserComments[post.id] || [];
       const allComments = [...baseComments, ...userComments];
@@ -241,7 +254,7 @@ export function renderKefaApp(container, ctx) {
           <div style="padding:14px 16px;border-bottom:0.5px solid var(--ios-sep-dark);">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
               <button type="button" class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">
-                ${prof.handle === 'memepatate_fr' ? svgIcon('sparkle', 18) : escSC(prof.avatarText)}
+                ${escSC(prof.avatarText)}
               </button>
               <button type="button" class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
                 <div style="font-weight:700;font-size:15px;">${escSC(prof.name)}</div>
@@ -251,7 +264,7 @@ export function renderKefaApp(container, ctx) {
             <div style="font-size:15.5px;line-height:1.45;margin-bottom:10px;">${escSC(post.text)}</div>
             <div style="font-size:12px;opacity:0.6;padding-bottom:10px;border-bottom:0.5px solid var(--ios-sep-dark);">${escSC(post.time)} · Kefa pour pPhone</div>
             <div class="kefa-actions" style="padding-top:10px;justify-content:space-around;">
-              <span style="display:inline-flex;align-items:center;gap:5px;">${svgIcon('comment', 16)} ${post.replies + userComments.length}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${svgIcon('comment', 16)} ${allComments.length}</span>
               <button type="button" class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}" style="display:inline-flex;align-items:center;gap:5px;">
                 ${svgIcon('repeat', 16)} ${post.rekefs + (rekefed ? 1 : 0)}
               </button>
@@ -269,15 +282,15 @@ export function renderKefaApp(container, ctx) {
             allComments.length
               ? allComments
                   .map((cm) => {
-                    const cp = KEFA_PROFILES[cm.author] || KEFA_PROFILES.lucas_mrl;
+                    const cp = ensureKefaProfile(cm.author);
                     return `
                       <div class="kefa-post">
                         <button type="button" class="kefa-avatar" data-open-kefa-profile="${cp.handle}" style="width:34px;height:34px;font-size:14px;background:${cp.avatarColor};">
-                          ${cp.handle === 'memepatate_fr' ? svgIcon('sparkle', 15) : escSC(cp.avatarText)}
+                          ${escSC(cp.avatarText)}
                         </button>
                         <div class="kefa-body">
                           <button type="button" class="kefa-author-btn" data-open-kefa-profile="${cp.handle}">
-                            <strong>${escSC(cp.name)}</strong> <span class="kefa-handle">@${escSC(cp.handle)} · ${escSC(cm.time)}</span>
+                            <strong>${escSC(cp.name)}</strong> <span class="kefa-handle">@${escSC(cp.handle)}${cm.time ? ` · ${escSC(cm.time)}` : ''}</span>
                           </button>
                           <div class="kefa-text">${escSC(cm.text)}</div>
                         </div>
@@ -289,10 +302,10 @@ export function renderKefaApp(container, ctx) {
           }
         </div>
         ${
-          choices && !alreadyCommented
+          choices && choices.length && !alreadyCommented
             ? `
               <div class="choices-dock">
-                <div class="choices-label">Commenter en tant que @lucas_mrl</div>
+                <div class="choices-label">Commenter en tant que @${escSC(ownerHandle)}</div>
                 ${choices
                   .map(
                     (ch) => `<button type="button" class="choice-btn" data-kefa-comment-choice="${ch.id}">${escSC(ch.text)}</button>`
@@ -318,7 +331,7 @@ export function renderKefaApp(container, ctx) {
           ctx.state.kefaCommentedPosts.add(post.id);
           if (!ctx.state.kefaUserComments[post.id]) ctx.state.kefaUserComments[post.id] = [];
           ctx.state.kefaUserComments[post.id].push({
-            author: 'lucas_mrl',
+            author: ownerHandle,
             time: 'à l’instant',
             text: ch.text,
           });
@@ -337,7 +350,7 @@ export function renderKefaApp(container, ctx) {
               if (ctx.state.activeApp === 'kefa' && ctx.state.kefaOpenPostId === post.id) {
                 renderKefaApp(container, ctx);
               }
-            }, 2600);
+            }, 2200);
           }
         });
       });
@@ -352,7 +365,7 @@ export function renderKefaApp(container, ctx) {
     const dm = KEFA_DMS.find((d) => d.id === activeDmId);
     if (dm) {
       if (dm.clueId) ctx.discoverClue(dm.clueId);
-      const prof = KEFA_PROFILES[dm.withHandle];
+      const prof = ensureKefaProfile(dm.withHandle);
       container.innerHTML = `
         <div class="ios-nav">
           <button type="button" class="ios-back-btn" id="kefa-dm-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Messages</button>
@@ -366,13 +379,13 @@ export function renderKefaApp(container, ctx) {
           ${dm.messages
             .map(
               (m, i) => `
-            ${i === 0 ? `<div class="chat-timestamp">${escSC(m.time)}</div>` : ''}
+            ${i === 0 && m.time ? `<div class="chat-timestamp">${escSC(m.time)}</div>` : ''}
             <div class="bubble ${m.from}">${escSC(m.text)}</div>
           `
             )
             .join('')}
         </div>
-        <div class="chat-readonly-bar">Connecté en tant que @lucas_mrl</div>
+        <div class="chat-readonly-bar">Connecté en tant que @${escSC(ownerHandle)}</div>
       `;
       container.querySelector('#kefa-dm-back')?.addEventListener('click', () => {
         sound.playTap();
@@ -388,38 +401,46 @@ export function renderKefaApp(container, ctx) {
   if (tab === 'feed') {
     bodyHtml = `
       <div class="ios-nav">
-        <button type="button" class="kefa-avatar" data-open-kefa-profile="lucas_mrl" style="width:30px;height:30px;font-size:13px;background:${KEFA_PROFILES.lucas_mrl.avatarColor};">L</button>
+        <button type="button" class="kefa-avatar" data-open-kefa-profile="${ownerHandle}" style="width:30px;height:30px;font-size:13px;background:${ownerProf.avatarColor};">${escSC(ownerProf.avatarText)}</button>
         <span class="ios-nav-title" style="color:#38bdf8;font-weight:900;font-size:18px;">Kefa</span>
-        <span style="font-size:11px;opacity:0.65;">@lucas_mrl</span>
+        <span style="font-size:11px;opacity:0.65;">@${escSC(ownerHandle)}</span>
       </div>
       <div class="app-scroll">
-        ${KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')}
+        ${
+          KEFA_POSTS.length
+            ? KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')
+            : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune publication pour le moment.</div>`
+        }
       </div>
     `;
   } else if (tab === 'dms') {
     bodyHtml = `
       <div class="ios-nav">
         <span class="ios-nav-title">Messages privés</span>
-        <span style="font-size:11.5px;color:#38bdf8;">@lucas_mrl</span>
+        <span style="font-size:11.5px;color:#38bdf8;">@${escSC(ownerHandle)}</span>
       </div>
       <div class="app-scroll">
-        ${KEFA_DMS.map((dm) => {
-          const prof = KEFA_PROFILES[dm.withHandle];
-          const last = dm.messages[dm.messages.length - 1];
-          return `
-            <button type="button" class="msg-list-item" data-kefa-dm="${dm.id}">
-              <span class="msg-unread-dot ${dm.unread && !ctx.state.readKefaDms.has(dm.id) ? '' : 'read'}"></span>
-              <div class="msg-avatar" style="background:${prof.avatarColor}">${escSC(prof.avatarText)}</div>
-              <div class="msg-meta">
-                <div class="msg-row-top">
-                  <span class="msg-name">${escSC(prof.name)} <span class="kefa-handle">@${escSC(prof.handle)}</span></span>
-                  <span class="msg-time">${escSC(dm.time)}</span>
-                </div>
-                <div class="msg-snip">${escSC(last.text)}</div>
-              </div>
-            </button>
-          `;
-        }).join('')}
+        ${
+          KEFA_DMS.length
+            ? KEFA_DMS.map((dm) => {
+                const prof = ensureKefaProfile(dm.withHandle);
+                const last = dm.messages[dm.messages.length - 1];
+                return `
+                  <button type="button" class="msg-list-item" data-kefa-dm="${dm.id}">
+                    <span class="msg-unread-dot ${dm.unread && !ctx.state.readKefaDms.has(dm.id) ? '' : 'read'}"></span>
+                    <div class="msg-avatar" style="background:${prof.avatarColor}">${escSC(prof.avatarText)}</div>
+                    <div class="msg-meta">
+                      <div class="msg-row-top">
+                        <span class="msg-name">${escSC(prof.name)} <span class="kefa-handle">@${escSC(prof.handle)}</span></span>
+                        <span class="msg-time">${escSC(dm.time)}</span>
+                      </div>
+                      <div class="msg-snip">${escSC(last ? last.text : '')}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')
+            : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun message privé.</div>`
+        }
       </div>
     `;
   }
@@ -429,7 +450,7 @@ export function renderKefaApp(container, ctx) {
     <nav class="ios-tabbar">
       <button type="button" class="ios-tab ${tab === 'feed' ? 'active' : ''}" data-ktab="feed"><span class="tab-ico">${svgIcon('home', 19)}</span>Fil</button>
       <button type="button" class="ios-tab ${tab === 'dms' ? 'active' : ''}" data-ktab="dms"><span class="tab-ico">${svgIcon('mail', 19)}</span>Messages</button>
-      <button type="button" class="ios-tab" data-open-kefa-profile="lucas_mrl"><span class="tab-ico">${svgIcon('user', 19)}</span>Profil</button>
+      <button type="button" class="ios-tab" data-open-kefa-profile="${ownerHandle}"><span class="tab-ico">${svgIcon('user', 19)}</span>Profil</button>
     </nav>
   `;
 
@@ -458,17 +479,18 @@ export function renderKefaApp(container, ctx) {
 }
 
 function renderKefaPostHtml(post, ctx) {
-  const prof = KEFA_PROFILES[post.author] || KEFA_PROFILES.lucas_mrl;
+  const prof = ensureKefaProfile(post.author);
   const liked = ctx.state.kefaLikes.has(post.id);
   const rekefed = ctx.state.kefaRekefs.has(post.id);
   const userReplies = (ctx.state.kefaUserComments[post.id] || []).length;
+  const baseReplies = (KEFA_COMMENTS[post.id] || []).length;
   const canComment = !!KEFA_COMMENT_CHOICES[post.id] && !ctx.state.kefaCommentedPosts.has(post.id);
   if (post.clueId) ctx.discoverClue(post.clueId);
 
   return `
     <article class="kefa-post kefa-post-clickable" data-open-kefa-post="${post.id}">
       <button type="button" class="kefa-avatar" data-open-kefa-profile="${prof.handle}" style="background:${prof.avatarColor};">
-        ${prof.handle === 'memepatate_fr' ? svgIcon('sparkle', 18) : escSC(prof.avatarText)}
+        ${escSC(prof.avatarText)}
       </button>
       <div class="kefa-body">
         <button type="button" class="kefa-author-btn" data-open-kefa-profile="${prof.handle}">
@@ -476,7 +498,7 @@ function renderKefaPostHtml(post, ctx) {
         </button>
         <div class="kefa-text">${escSC(post.text)}</div>
         <div class="kefa-actions">
-          <span style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('comment', 15)} ${post.replies + userReplies}</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${svgIcon('comment', 15)} ${baseReplies + userReplies}</span>
           <button type="button" class="kefa-act-btn ${rekefed ? 'rekefed' : ''}" data-kefa-rk="${post.id}" style="display:inline-flex;align-items:center;gap:4px;">
             ${svgIcon('repeat', 15)} ${post.rekefs + (rekefed ? 1 : 0)}
           </button>
@@ -553,63 +575,71 @@ export function renderAmazoofApp(container, ctx) {
   if (tab === 'orders') {
     bodyHtml = `
       <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Mes commandes récentes</div>
-      <div style="padding:0 14px 6px;font-size:12px;opacity:0.68;">Compte : ${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)} • Carte NéoBanque •••• 4912</div>
-      ${AMAZOOF_ORDERS.map((ord) => {
-        if (ord.clueId) ctx.discoverClue(ord.clueId);
-        return `
-          <div class="az-card">
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.7;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
-              <span>CMD #${escSC(ord.id)} • ${escSC(ord.date)}</span>
-              <strong style="color:#f59e0b;">${ord.total.toFixed(2).replace('.', ',')} €</strong>
-            </div>
-            <div style="font-size:12px;color:#10b981;font-weight:700;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px;">
-              ${svgIcon('check', 14)} ${escSC(ord.status)}
-            </div>
-            ${ord.items
-              .map(
-                (it) => `
-              <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
-                <div style="width:42px;height:42px;border-radius:10px;background:rgba(56,189,248,0.14);color:#38bdf8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  ${itemIconFor(it.name)}
+      <div style="padding:0 14px 6px;font-size:12px;opacity:0.68;">Compte : ${escSC(OWNER_PROFILE.firstName)} ${escSC(OWNER_PROFILE.lastName)}</div>
+      ${
+        AMAZOOF_ORDERS.length
+          ? AMAZOOF_ORDERS.map((ord) => {
+              if (ord.clueId) ctx.discoverClue(ord.clueId);
+              return `
+                <div class="az-card">
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.7;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
+                    <span>CMD #${escSC(ord.id)} • ${escSC(ord.date)}</span>
+                    <strong style="color:#f59e0b;">${ord.total.toFixed(2).replace('.', ',')} €</strong>
+                  </div>
+                  <div style="font-size:12px;color:#10b981;font-weight:700;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px;">
+                    ${svgIcon('check', 14)} ${escSC(ord.status)}
+                  </div>
+                  ${ord.items
+                    .map(
+                      (it) => `
+                    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                      <div style="width:42px;height:42px;border-radius:10px;background:rgba(56,189,248,0.14);color:#38bdf8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        ${itemIconFor(it.name)}
+                      </div>
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:13px;font-weight:600;line-height:1.3;">${escSC(it.name)}</div>
+                        <div style="font-size:11.5px;opacity:0.7;margin-top:2px;">${escSC(it.note)} • ${it.price.toFixed(2).replace('.', ',')} €</div>
+                      </div>
+                    </div>
+                  `
+                    )
+                    .join('')}
                 </div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-size:13px;font-weight:600;line-height:1.3;">${escSC(it.name)}</div>
-                  <div style="font-size:11.5px;opacity:0.7;margin-top:2px;">${escSC(it.note)} • ${it.price.toFixed(2).replace('.', ',')} €</div>
-                </div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        `;
-      }).join('')}
+              `;
+            }).join('')
+          : `<div style="padding:40px 20px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune commande récente.</div>`
+      }
     `;
   } else if (tab === 'shop') {
     bodyHtml = `
-      <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Recommandé pour Lucas</div>
-      ${AMAZOOF_CATALOG.map(
-        (prod) => `
-        <div class="az-card">
-          <div style="display:flex;gap:12px;align-items:center;">
-            <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,0.15);color:#f59e0b;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              ${itemIconFor(prod.name)}
-            </div>
-            <div style="flex:1;">
-              <div style="font-size:14px;font-weight:700;line-height:1.3;">${escSC(prod.name)}</div>
-              <div style="font-size:12px;color:#f59e0b;margin-top:2px;display:inline-flex;align-items:center;gap:4px;">
-                ${svgIcon('star', 13)} <strong>${prod.rating}</strong> <span style="opacity:0.65;">(${prod.reviews})</span>
+      <div style="padding:10px 14px 2px;font-size:17px;font-weight:800;">Recommandé pour ${escSC(OWNER_PROFILE.firstName)}</div>
+      ${
+        AMAZOOF_CATALOG.length
+          ? AMAZOOF_CATALOG.map(
+              (prod) => `
+              <div class="az-card">
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,0.15);color:#f59e0b;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    ${itemIconFor(prod.name)}
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-size:14px;font-weight:700;line-height:1.3;">${escSC(prod.name)}</div>
+                    <div style="font-size:12px;color:#f59e0b;margin-top:2px;display:inline-flex;align-items:center;gap:4px;">
+                      ${svgIcon('star', 13)} <strong>${prod.rating}</strong> <span style="opacity:0.65;">(${prod.reviews})</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                      <strong style="font-size:16px;">${prod.price.toFixed(2).replace('.', ',')} €</strong>
+                      <span class="az-prime">${svgIcon('check', 11)} Zoof Prime</span>
+                    </div>
+                  </div>
+                </div>
+                <p style="font-size:12px;opacity:0.78;margin:8px 0 2px;line-height:1.4;">${escSC(prod.desc)}</p>
+                <button type="button" class="az-buy-btn" data-az-add="${prod.id}">Ajouter au panier</button>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-                <strong style="font-size:16px;">${prod.price.toFixed(2).replace('.', ',')} €</strong>
-                <span class="az-prime">${svgIcon('check', 11)} Zoof Prime</span>
-              </div>
-            </div>
-          </div>
-          <p style="font-size:12px;opacity:0.78;margin:8px 0 2px;line-height:1.4;">${escSC(prod.desc)}</p>
-          <button type="button" class="az-buy-btn" data-az-add="${prod.id}">Ajouter au panier</button>
-        </div>
-      `
-      ).join('')}
+            `
+            ).join('')
+          : `<div style="padding:40px 20px;text-align:center;opacity:0.6;font-size:13.5px;">Catalogue vide.</div>`
+      }
     `;
   } else {
     const total = ctx.state.azCart.reduce((acc, item) => acc + item.price, 0);
@@ -645,7 +675,7 @@ export function renderAmazoofApp(container, ctx) {
     <div class="az-header">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="az-brand">amazoof<span>.fr</span></div>
-        <span style="font-size:11.5px;color:#cbd5e1;">Livrer à Lucas • 14 Rue des Tilleuls</span>
+        <span style="font-size:11.5px;color:#cbd5e1;">Livrer à ${escSC(OWNER_PROFILE.firstName)}</span>
       </div>
       <div class="az-search">
         <span style="display:inline-flex;align-items:center;gap:6px;">${svgIcon('search', 14)} Rechercher sur Amazoof…</span>
@@ -704,7 +734,7 @@ export function renderAppStoreApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="display:inline-flex;align-items:center;gap:6px;color:#38bdf8;">${svgIcon('store', 18)} PoireStore</span>
-      <span style="font-size:11.5px;opacity:0.65;">l.morel99@pcloud.fr</span>
+      <span style="font-size:11.5px;opacity:0.65;">${escSC(OWNER_PROFILE.email)}</span>
     </div>
     <div class="app-scroll">
       ${

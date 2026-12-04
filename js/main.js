@@ -10,13 +10,66 @@ import {
   CLUE_CATALOG,
 } from './story.js';
 import { HOME_APPS, DOCK_APPS } from './icons.js';
-import { renderApp } from './apps.js';
+import {
+  renderApp,
+  appendChatMessageDom,
+  updateChatReceiptDom,
+  setChatTypingDom,
+  renderChatBottomBarDom,
+} from './apps.js';
 import { sound } from './sound.js';
 import { batteryMonitor } from './battery.js';
 import { svgIcon } from './svg.js';
 import { USER_MEDIA } from './media-manifest.js';
 
-const LAYOUT_KEY = 'trouve_home_layout_v3';
+const LAYOUT_KEY = 'rose_home_layout_v4';
+const GAME_SETTINGS_KEY = 'rose_is_alive_game_settings_v1';
+
+function loadGameSettings() {
+  const def = {
+    volume: 0.85,
+    sfx: true,
+    tensionMelody: true,
+    vibrations: true,
+    glitchLevel: 'high', // 'high' | 'medium' | 'off'
+    msgSpeed: 'normal',  // 'normal' | 'fast' | 'instant'
+  };
+  try {
+    const raw = localStorage.getItem(GAME_SETTINGS_KEY);
+    if (!raw) return def;
+    return Object.assign(def, JSON.parse(raw));
+  } catch (_) {
+    return def;
+  }
+}
+
+let gameSettings = loadGameSettings();
+
+function applyGameSettings() {
+  sound.volume = typeof gameSettings.volume === 'number' ? gameSettings.volume : 0.85;
+  sound.enabled = Boolean(gameSettings.sfx && sound.volume > 0.02);
+  sound.tensionEnabled = Boolean(gameSettings.tensionMelody);
+  sound.vibrateEnabled = Boolean(gameSettings.vibrations);
+  if (!sound.tensionEnabled) sound.stopMajorChoiceLoop();
+  if (typeof els !== 'undefined' && els.iphoneScreen) {
+    els.iphoneScreen.classList.remove('glitch-off', 'glitch-medium', 'glitch-high');
+    els.iphoneScreen.classList.add(`glitch-${gameSettings.glitchLevel || 'high'}`);
+  }
+}
+
+function updateGameSettings(patch) {
+  gameSettings = Object.assign({}, gameSettings, patch);
+  try {
+    localStorage.setItem(GAME_SETTINGS_KEY, JSON.stringify(gameSettings));
+  } catch (_) {}
+  applyGameSettings();
+  syncControlCenterUi();
+  updateCompanionSoundIcon();
+}
+
+function getGameSettings() {
+  return Object.assign({}, gameSettings);
+}
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -59,12 +112,52 @@ function getAppDef(id) {
 }
 
 function createInitialNotifications() {
-  return [
-    { id: 'n-lyza', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Lyza', text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.", time: '16:41', targetApp: 'messages', convId: 'lyza' },
-    { id: 'n-maman', iconKey: 'phone', iconBg: '#22c55e', app: 'Téléphone', title: 'Maman ❤️', text: '3 appels manqués', time: '16:48', targetApp: 'phone' },
-    { id: 'n-laura', iconKey: 'message', iconBg: '#22c55e', app: 'Messages', title: 'Laura', text: "C'était toujours les messages de l'inconnu ? Réponds stp…", time: '15:52', targetApp: 'messages', convId: 'laura' },
-    { id: 'n-rec', iconKey: 'alert', iconBg: '#6366f1', app: 'pOS Recovery', title: 'Suppression interrompue', text: 'Erreur interne : récupération des fragments en cours (18%).', time: 'maint.', targetApp: 'notes' },
-  ];
+  const list = [];
+  INITIAL_CONVERSATIONS.forEach((conv) => {
+    if ((conv.unread || 0) > 0 && conv.messages.length) {
+      const last = conv.messages[conv.messages.length - 1];
+      list.push({
+        id: `n-init-${conv.id}`,
+        iconKey: 'message',
+        iconBg: '#22c55e',
+        app: 'Messages',
+        title: conv.name,
+        text: last.text || 'Nouveau message',
+        time: conv.timeLabel || 'maint.',
+        targetApp: 'messages',
+        convId: conv.id,
+      });
+    }
+  });
+  return list;
+}
+
+function renderLockScreenNotifs() {
+  const box = document.getElementById('lock-notifs');
+  if (!box) return;
+  const notifs = state.notifications.slice(0, 3);
+  if (!notifs.length) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = notifs
+    .map(
+      (n) => `
+      <div class="lock-notif liquid-glass" data-open-passcode="true">
+        <div class="ln-icon ${n.iconKey === 'phone' ? 'ln-phone' : 'ln-msg'}">
+          ${svgIcon(n.iconKey || 'message', 17)}
+        </div>
+        <div class="ln-content">
+          <div class="ln-row"><strong>${n.title}</strong><span>${n.time}</span></div>
+          <div class="ln-preview">Nouveau message (contenu masqué)</div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+  box.querySelectorAll('[data-open-passcode]').forEach((el) => {
+    el.addEventListener('click', openPasscodeSheet);
+  });
 }
 
 function createInitialState() {
@@ -99,10 +192,11 @@ function createInitialState() {
     waitingConvId: null,
     phoneTab: 'recents',
     dialNumber: '',
-    safariTabId: 'tab-hangar',
+    safariTabId: null,
     safariOpenPageId: null,
-    mapPlaceId: 'place-parking',
-    calDay: 23,
+    mapPlaceId: null,
+    settingsView: 'main',
+    calDay: 27,
     musicIndex: 0,
     musicPlaying: false,
     torchOn: false,
@@ -130,9 +224,8 @@ function createInitialState() {
     homeLayout: loadHomeLayout(),
     notifications: createInitialNotifications(),
     alarms: [
-      { time: '07:15', label: 'Fac / Stage photo', on: true },
+      { time: '07:30', label: 'Cours fac', on: true },
       { time: '09:30', label: 'Week-end', on: false },
-      { time: '20:00', label: 'Départ concert avec Léo', on: true },
     ],
     conversations: clone(INITIAL_CONVERSATIONS),
     callRecents: clone(INITIAL_CALL_RECENTS),
@@ -437,53 +530,19 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => syncFoldableState(true));
 }
 
-/* ==================== REAL HARDWARE FLASHLIGHT LED (SAMSUNG ANDROID) ==================== */
-async function toggleRealTorch() {
-  sound.playTap();
+/* ==================== FLASHLIGHT (ZERO CAMERA PERMISSION PROMPT!) ==================== */
+function toggleRealTorch() {
+  sound.playTap(state.torchOn ? 0.85 : 1.15);
   const nextState = !state.torchOn;
   state.torchOn = nextState;
   els.lockTorchBtn.classList.toggle('on', nextState);
   els.ccTorch.classList.toggle('active', nextState);
-
-  if (nextState) {
-    let hwActivated = false;
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      try {
-        hwTorchStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-        });
-        const track = hwTorchStream.getVideoTracks()[0];
-        if (track && typeof track.applyConstraints === 'function') {
-          await track.applyConstraints({ advanced: [{ torch: true }] });
-          hwActivated = true;
-        }
-      } catch (_) {
-        if (hwTorchStream) {
-          hwTorchStream.getTracks().forEach((t) => t.stop());
-          hwTorchStream = null;
-        }
-      }
-    }
-    els.torchOverlay.classList.toggle('hidden', hwActivated);
-    showToast(
-      `${svgIcon('torch', 14)} <span>${hwActivated ? 'Flash matériel allumé' : 'Lampe torche activée'}</span>`,
-      false,
-      1600
-    );
-  } else {
-    els.torchOverlay.classList.add('hidden');
-    if (hwTorchStream) {
-      try {
-        const track = hwTorchStream.getVideoTracks()[0];
-        if (track && typeof track.applyConstraints === 'function') {
-          await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-        }
-      } catch (_) {}
-      hwTorchStream.getTracks().forEach((t) => t.stop());
-      hwTorchStream = null;
-    }
-    showToast(`${svgIcon('torch', 14)} <span>Lampe torche éteinte</span>`, false, 1200);
-  }
+  els.torchOverlay.classList.toggle('hidden', !nextState);
+  showToast(
+    `${svgIcon('torch', 14)} <span>${nextState ? 'Lampe torche activée' : 'Lampe torche éteinte'}</span>`,
+    false,
+    1300
+  );
 }
 
 /* ==================== THEME (DARK / LIGHT MODE LIQUID GLASS) ==================== */
@@ -556,114 +615,33 @@ function showToast(html, isError = false, duration = 2000) {
   }, duration);
 }
 
-// Dramatic damaged-phone glitch animation (RGB slices, tear, static)
+// Dramatic damaged-phone glitch animation (respects Game Settings glitchLevel!)
 let glitchBurstTimer = null;
 function triggerGlitchBurst(heavy = false) {
-  if (!els.iphoneScreen) return;
+  if (!els.iphoneScreen || gameSettings.glitchLevel === 'off') return;
   clearTimeout(glitchBurstTimer);
   els.iphoneScreen.classList.remove('glitch-burst');
   void els.iphoneScreen.offsetWidth;
   els.iphoneScreen.classList.add('glitch-burst');
-  sound.playGlitchBurst(heavy);
+  sound.playGlitchBurst(heavy && gameSettings.glitchLevel === 'high');
   glitchBurstTimer = setTimeout(() => {
     els.iphoneScreen.classList.remove('glitch-burst');
   }, heavy ? 390 : 280);
 }
 
-// Progressive pOS Recovery system tied to player choices, calls & exploration
+// Progressive pOS Recovery system (visible inside Réglages -> pOS Recovery)
 function updateRecoveryUi() {
-  if (!els.rwPct) return;
-  const pct = Math.min(100, Math.round(state.recoveryPercent || 18));
-  els.rwPct.textContent = `${pct}%`;
-  els.rwFill.style.width = `${pct}%`;
-  const count = state.recoveredMilestones ? state.recoveredMilestones.size : 0;
-  els.rwSub.textContent =
-    pct >= 100
-      ? 'Récupération terminée — Tous les fragments accessibles ont été restaurés.'
-      : `Système endommagé — ${count}/3 fragments critiques restaurés…`;
+  if (state.activeApp === 'settings' && state.settingsView !== 'game') {
+    renderApp('settings', els.appContainer, appContext);
+  }
 }
 
-function advanceRecovery(delta = 14) {
+function advanceRecovery(delta = 8) {
   if (!state.unlocked) return;
   const prev = state.recoveryPercent || 18;
   if (prev >= 100) return;
   state.recoveryPercent = Math.min(100, prev + delta);
   updateRecoveryUi();
-
-  // Milestone 1 (>= 34%): Restore a deleted harasser SMS fragment inside Messages
-  if (state.recoveryPercent >= 34 && !state.recoveredMilestones.has('m1')) {
-    state.recoveredMilestones.add('m1');
-    updateRecoveryUi();
-    setTimeout(() => {
-      if (!state.unlocked) return;
-      triggerGlitchBurst(true);
-      const inc = state.conversations.find((c) => c.id === 'inconnu');
-      if (inc) {
-        inc.messages.push({
-          id: 'rec-sms-1',
-          from: 'them',
-          text: "[RESTAURÉ] Personne ne te croira à la fac. ░▒█ Ils mettent 15 jours rien que pour lire un mail. On se revoit lundi.",
-          time: 'Vendredi',
-        });
-        inc.unread = (inc.unread || 0) + 1;
-        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
-        renderHomeGrid();
-      }
-      showBanner({
-        iconKey: 'alert',
-        iconBg: '#6366f1',
-        app: 'pOS Recovery • 34%',
-        title: 'Fragment SMS restauré',
-        text: 'Un message supprimé de 07 80 04 19 72 est réapparu dans Messages.',
-        targetApp: 'messages',
-        convId: 'inconnu',
-        onClick: () => {
-          state.activeConversationId = 'inconnu';
-          openApp('messages');
-        },
-      });
-    }, 1100);
-  }
-
-  // Milestone 2 (>= 58%): Restore another fragment & trigger subtle glitch
-  if (state.recoveryPercent >= 58 && !state.recoveredMilestones.has('m2')) {
-    state.recoveredMilestones.add('m2');
-    updateRecoveryUi();
-    setTimeout(() => {
-      if (!state.unlocked) return;
-      triggerGlitchBurst(true);
-      const inc = state.conversations.find((c) => c.id === 'inconnu');
-      if (inc) {
-        inc.messages.push({
-          id: 'rec-sms-2',
-          from: 'me',
-          text: "[RESTAURÉ] J'en peux plus… je vais effacer ce téléphone et disparaître ░▒█",
-          time: '14:17',
-        });
-        if (state.activeApp === 'messages') renderApp('messages', els.appContainer, appContext);
-      }
-      showBanner({
-        iconKey: 'alert',
-        iconBg: '#a855f7',
-        app: 'pOS Recovery • 58%',
-        title: 'Dernier message de Rose restauré',
-        text: 'Un fragment écrit juste avant la chute du téléphone vient de réapparaître.',
-        targetApp: 'messages',
-        convId: 'inconnu',
-        onClick: () => {
-          state.activeConversationId = 'inconnu';
-          openApp('messages');
-        },
-      });
-    }, 1200);
-  }
-
-  // Milestone 3 (>= 78%): Harasser realizes someone turned Rose's phone back on!
-  if (state.recoveryPercent >= 78 && !state.recoveredMilestones.has('m3')) {
-    state.recoveredMilestones.add('m3');
-    updateRecoveryUi();
-    triggerHarasserClimax();
-  }
 }
 
 // Whole-phone iridescent soap-bubble glow + subtle glitch + continuous tense melody during Major Choices
@@ -818,13 +796,7 @@ function closeControlCenter(silent = false) {
 }
 
 function getAllMusicTracks() {
-  const custom = (USER_MEDIA.musique || []).map((f, i) => ({
-    id: `user-music-${i}`,
-    title: f.title,
-    artist: 'Musique personnelle',
-    audioSrc: f.src,
-  }));
-  return [...custom, ...MUSIC_TRACKS];
+  return MUSIC_TRACKS;
 }
 
 function syncControlCenterUi() {
@@ -841,10 +813,13 @@ function syncControlCenterUi() {
   els.sbNetLabel.textContent = state.ccAirplane ? 'Avion' : state.ccCellular ? '5G' : state.ccWifi ? 'Wi-Fi' : '';
 
   const tracks = getAllMusicTracks();
-  const track = tracks[(state.musicIndex || 0) % tracks.length] || tracks[0];
+  const track = tracks.length ? tracks[(state.musicIndex || 0) % tracks.length] : null;
   if (track) {
     els.ccMusicTitle.textContent = track.title;
     els.ccMusicArtist.textContent = track.artist;
+  } else {
+    els.ccMusicTitle.textContent = 'Aucune piste';
+    els.ccMusicArtist.textContent = 'Musique';
   }
   els.ccMPlay.innerHTML = svgIcon(state.musicPlaying ? 'pause' : 'play', 20);
   els.ccBrightFill.style.height = `${Math.round(state.brightness * 100)}%`;
@@ -1339,30 +1314,9 @@ function unlockPhone() {
   els.homeScreen.classList.remove('hidden');
   els.homePillHitbox.classList.remove('hidden');
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
-  updateRecoveryUi();
   renderHomeGrid();
   updateCompanionPanel();
-  setTimeout(() => triggerGlitchBurst(true), 420);
-
-  if (!state.clues.has('unlock-ping')) {
-    state.clues.add('unlock-ping');
-    setTimeout(() => {
-      if (!state.unlocked) return;
-      showBanner({
-        iconKey: 'message',
-        iconBg: '#22c55e',
-        app: 'Messages',
-        title: 'Lyza',
-        text: "S'il te plaît réponds-moi, je commence vraiment à avoir peur.",
-        targetApp: 'messages',
-        convId: 'lyza',
-        onClick: () => {
-          state.activeConversationId = 'lyza';
-          openApp('messages');
-        },
-      });
-    }, 2000);
-  }
+  setTimeout(() => triggerGlitchBurst(false), 420);
 }
 
 function lockPhone() {
@@ -2498,6 +2452,9 @@ function handleNavBack() {
   } else if (app === 'bank' && state.bankSelectedTx) {
     state.bankSelectedTx = null;
     steppedBack = true;
+  } else if (app === 'settings' && state.settingsView === 'game') {
+    state.settingsView = 'main';
+    steppedBack = true;
   } else if (app === 'kefa') {
     if (state.kefaProfileHandle) { state.kefaProfileHandle = null; steppedBack = true; }
     else if (state.kefaOpenPostId) { state.kefaOpenPostId = null; steppedBack = true; }
@@ -2696,6 +2653,97 @@ function checkClimaxTrigger() {
   }
 }
 
+function executeCrossConversationTriggers(triggers) {
+  if (!Array.isArray(triggers) || !triggers.length) return;
+  const speedMult = gameSettings.msgSpeed === 'instant' ? 0.15 : gameSettings.msgSpeed === 'fast' ? 0.5 : 1;
+
+  triggers.forEach((tr) => {
+    if (!tr || !tr.cibleConvId) return;
+    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1400) * speedMult));
+    setTimeout(() => {
+      if (!state.unlocked) return;
+      const targetConv = state.conversations.find((c) => c.id === tr.cibleConvId);
+      if (!targetConv) return;
+      const prefix = `sc_${targetConv.id}_`;
+
+      if (tr.type === 'notif_sms') {
+        const now = new Date();
+        const t = tr.heure || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const newMsg = {
+          id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          from: tr.qui === 'appel_manque' ? 'missed_call' : 'them',
+          text: tr.texte || 'Nouveau message',
+          time: t,
+        };
+        targetConv.messages.push(newMsg);
+        targetConv.timeLabel = tr.heure || 'maint.';
+        if (tr.debloquerEtape) {
+          targetConv.ended = false;
+          targetConv.waitingHint = '';
+          targetConv.choiceStage = tr.debloquerEtape.startsWith(prefix) ? tr.debloquerEtape : prefix + tr.debloquerEtape;
+          targetConv.hasNewChoice = true;
+        }
+        if (state.activeApp === 'messages' && state.activeConversationId === targetConv.id) {
+          appendChatMessageDom(els.appContainer, targetConv, newMsg, true);
+          renderChatBottomBarDom(els.appContainer, targetConv, appContext, true);
+        } else {
+          targetConv.unread = (targetConv.unread || 0) + 1;
+          renderHomeGrid();
+          if (state.activeApp === 'messages' && !state.activeConversationId) {
+            renderApp('messages', els.appContainer, appContext);
+          }
+          showBanner({
+            iconKey: tr.qui === 'appel_manque' ? 'phone' : 'message',
+            iconBg: tr.qui === 'appel_manque' ? '#ef4444' : '#22c55e',
+            app: 'Messages',
+            title: targetConv.name,
+            text: newMsg.text,
+            targetApp: 'messages',
+            convId: targetConv.id,
+            onClick: () => {
+              state.activeConversationId = targetConv.id;
+              targetConv.unread = 0;
+              targetConv.hasNewChoice = false;
+              openApp('messages');
+            },
+          });
+        }
+      } else if (tr.type === 'debloquer_discussion') {
+        targetConv.ended = false;
+        targetConv.waitingHint = '';
+        if (tr.etape) {
+          targetConv.choiceStage = tr.etape.startsWith(prefix) ? tr.etape : prefix + tr.etape;
+        }
+        targetConv.hasNewChoice = true;
+        renderHomeGrid();
+        if (state.activeApp === 'messages') {
+          if (state.activeConversationId === targetConv.id) {
+            renderChatBottomBarDom(els.appContainer, targetConv, appContext, true);
+          } else if (!state.activeConversationId) {
+            renderApp('messages', els.appContainer, appContext);
+          }
+        }
+        if (tr.messageNotif) {
+          showBanner({
+            iconKey: 'message',
+            iconBg: '#38bdf8',
+            app: 'Messages • Suite débloquée',
+            title: targetConv.name,
+            text: tr.messageNotif,
+            targetApp: 'messages',
+            convId: targetConv.id,
+            onClick: () => {
+              state.activeConversationId = targetConv.id;
+              targetConv.hasNewChoice = false;
+              openApp('messages');
+            },
+          });
+        }
+      }
+    }, delay);
+  });
+}
+
 function selectDialogueChoice(convId, choiceId) {
   const conv = state.conversations.find((c) => c.id === convId);
   if (!conv || !conv.choiceStage) return;
@@ -2711,6 +2759,7 @@ function selectDialogueChoice(convId, choiceId) {
   conv.messages.push(sentMsg);
   conv.timeLabel = choice.time || 'maint.';
   conv.choiceStage = null;
+  conv.hasNewChoice = false;
 
   if (choice.memoryFlag) state.storyFlags.add(choice.memoryFlag);
   if (choice.choiceTag) state.choicesMade.push(choice.choiceTag);
@@ -2718,84 +2767,125 @@ function selectDialogueChoice(convId, choiceId) {
   if (choice.consequenceNotif || choice.major) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
-  advanceRecovery(12);
+  advanceRecovery(8);
 
-  state.waitingConvId = convId;
-  state.typingConvId = null;
-  updateCompanionPanel();
-  if (state.activeApp === 'messages') {
-    renderApp('messages', els.appContainer, appContext);
-  }
+  const speedMult = gameSettings.msgSpeed === 'instant' ? 0.08 : gameSettings.msgSpeed === 'fast' ? 0.45 : 1;
 
-  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage!
+  // Combine this choice's unique replies + any shared messages belonging to the converged nextStage
   const sharedAfter =
     choice.nextStage && typeof DIALOGUE_STAGE_MESSAGES !== 'undefined' && DIALOGUE_STAGE_MESSAGES[choice.nextStage]
       ? DIALOGUE_STAGE_MESSAGES[choice.nextStage]
       : [];
   const replies = [...(choice.replies || []), ...sharedAfter];
-  const readDelay = choice.readDelay ?? 2800;
 
-  const refreshMessagesIfOpen = () => {
-    if (state.activeApp === 'messages' && state.activeConversationId === convId) {
+  const isViewingThisConv = () => state.activeApp === 'messages' && state.activeConversationId === convId;
+
+  state.waitingConvId = replies.length ? convId : null;
+  state.typingConvId = null;
+  updateCompanionPanel();
+
+  if (isViewingThisConv()) {
+    if (!appendChatMessageDom(els.appContainer, conv, sentMsg, true)) {
+      renderApp('messages', els.appContainer, appContext);
+    } else {
+      renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+    }
+  }
+
+  const finalizeAfterReplies = () => {
+    state.waitingConvId = null;
+    state.typingConvId = null;
+    if (choice.endConversation) {
+      conv.ended = true;
+      conv.choiceStage = null;
+    } else if (choice.waitingConversation) {
+      conv.waitingHint = choice.waitingText || 'En attente de la suite…';
+      conv.choiceStage = null;
+    } else if (choice.nextStage === 'demo_end') {
+      setTimeout(() => showDemoEnding(choice.choiceTag), 1400);
+    } else {
+      conv.choiceStage = choice.nextStage || null;
+    }
+
+    if (isViewingThisConv()) {
+      setChatTypingDom(els.appContainer, conv, false);
+      renderChatBottomBarDom(els.appContainer, conv, appContext, true);
+    } else if (state.activeApp === 'messages' && !state.activeConversationId) {
       renderApp('messages', els.appContainer, appContext);
     }
+    executeCrossConversationTriggers(choice.triggers);
   };
 
+  if (replies.length === 0) {
+    setTimeout(() => {
+      sentMsg.receipt = 'Lu';
+      if (isViewingThisConv()) updateChatReceiptDom(els.appContainer, 'Lu');
+      finalizeAfterReplies();
+    }, Math.max(120, Math.round(900 * speedMult)));
+    return;
+  }
+
+  const readDelay = Math.max(120, Math.round((choice.readDelay ?? 2200) * speedMult));
   let cursor = readDelay;
+
   setTimeout(() => {
     sentMsg.receipt = 'Lu';
     state.waitingConvId = null;
-    if (replies.length > 0 && replies[0].from !== 'missed_call' && replies[0].from !== 'date') {
-      state.typingConvId = convId;
+    const firstIsBubble = replies[0].from !== 'missed_call' && replies[0].from !== 'date';
+    if (firstIsBubble) state.typingConvId = convId;
+    if (isViewingThisConv()) {
+      updateChatReceiptDom(els.appContainer, 'Lu');
+      if (firstIsBubble) setChatTypingDom(els.appContainer, conv, true);
+      renderChatBottomBarDom(els.appContainer, conv, appContext, false);
     }
-    refreshMessagesIfOpen();
   }, readDelay);
 
   replies.forEach((rep, idx) => {
     const isSpecial = rep.from === 'missed_call' || rep.from === 'date';
     if (idx > 0) {
-      cursor += rep.pauseMs ?? 900;
+      cursor += Math.max(90, Math.round((rep.pauseMs ?? 800) * speedMult));
       if (!isSpecial) {
         const startTypingAt = cursor;
         setTimeout(() => {
           state.typingConvId = convId;
-          refreshMessagesIfOpen();
+          if (isViewingThisConv()) {
+            setChatTypingDom(els.appContainer, conv, true);
+            renderChatBottomBarDom(els.appContainer, conv, appContext, false);
+          }
         }, startTypingAt);
       }
     }
 
-    cursor += isSpecial ? 700 : (rep.typingMs ?? 2000);
+    cursor += Math.max(120, Math.round((isSpecial ? 650 : (rep.typingMs ?? 1900)) * speedMult));
     const arriveAt = cursor;
 
     setTimeout(() => {
       const rNow = new Date();
       const rt = rep.time || `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
-      conv.messages.push({
+      const newMsg = {
         id: `rep-${Date.now()}-${idx}`,
         from: rep.from || 'them',
         text: rep.text,
         time: rt,
-      });
+      };
+      conv.messages.push(newMsg);
+      conv.timeLabel = rep.time || 'maint.';
       state.typingConvId = null;
+
       if (rep.from === 'missed_call') sound.playError();
       else if (rep.from !== 'date') sound.playNotification();
 
-      if (idx === replies.length - 1) {
-        if (choice.nextStage === 'demo_end') {
-          setTimeout(() => showDemoEnding(choice.choiceTag), 1600);
-        } else {
-          conv.choiceStage = choice.nextStage || null;
-        }
-      }
-
-      if (state.activeApp === 'messages' && state.activeConversationId === convId) {
-        renderApp('messages', els.appContainer, appContext);
+      if (isViewingThisConv()) {
+        appendChatMessageDom(els.appContainer, conv, newMsg, true);
       } else {
         conv.unread += 1;
         renderHomeGrid();
+        if (state.activeApp === 'messages' && !state.activeConversationId) {
+          renderApp('messages', els.appContainer, appContext);
+        }
         showBanner({
-          iconKey: 'message',
-          iconBg: '#22c55e',
+          iconKey: rep.from === 'missed_call' ? 'phone' : 'message',
+          iconBg: rep.from === 'missed_call' ? '#ef4444' : '#22c55e',
           app: 'Messages',
           title: conv.name,
           text: rep.text,
@@ -2803,9 +2893,16 @@ function selectDialogueChoice(convId, choiceId) {
           convId,
           onClick: () => {
             state.activeConversationId = convId;
+            conv.unread = 0;
             openApp('messages');
           },
         });
+      }
+
+      if (idx === replies.length - 1) {
+        finalizeAfterReplies();
+      } else if (isViewingThisConv()) {
+        renderChatBottomBarDom(els.appContainer, conv, appContext, false);
       }
     }, arriveAt);
   });
@@ -2814,13 +2911,10 @@ function selectDialogueChoice(convId, choiceId) {
 function showDemoEnding(endingChoice) {
   if (state.endingShown) return;
   state.endingShown = true;
-  const catalogCount = Object.keys(CLUE_CATALOG).length;
-  const foundKnown = Object.keys(CLUE_CATALOG).filter((k) => state.clues.has(k)).length;
   els.endingSummary.textContent =
-    "Lucas Morel n'a pas simplement perdu son téléphone après le concert. Quelqu'un sait désormais que vous l'avez entre les mains… La suite de l'histoire dépendra de vos choix.";
+    "Rose n'a pas simplement perdu son téléphone sur le campus. La suite de l'histoire dépendra de vos choix.";
   els.endingStats.innerHTML = `
-    <div><strong>Dernier choix :</strong> ${endingChoice || 'Confrontation'}</div>
-    <div style="margin-top:4px;"><strong>Indices découverts :</strong> ${foundKnown} / ${catalogCount}</div>
+    <div><strong>Dernier choix :</strong> ${endingChoice || 'Fin du chapitre'}</div>
     <div style="margin-top:4px;"><strong>Décisions prises :</strong> ${state.choicesMade.length}</div>
   `;
   els.endingOverlay.classList.remove('hidden');
@@ -2886,6 +2980,8 @@ function resetGame() {
   els.lockScreen.classList.remove('hidden');
   els.introOverlay.classList.remove('hidden');
   applyTheme();
+  applyGameSettings();
+  renderLockScreenNotifs();
   updateNotifHandleCount();
   syncControlCenterUi();
   updateCompanionPanel();
@@ -2909,6 +3005,8 @@ const appContext = {
   closeVirtualKeyboard,
   setMajorChoiceFx,
   showToast,
+  getGameSettings,
+  updateGameSettings,
   setAppCleanup(fn) {
     runAppCleanup();
     activeAppCleanup = fn;
@@ -3161,7 +3259,9 @@ window.addEventListener('keydown', (e) => {
 })();
 
 /* ==================== BOOT ==================== */
+applyGameSettings();
 applyCustomWallpapers();
+renderLockScreenNotifs();
 updateClock();
 setInterval(updateClock, 15000);
 initBattery();

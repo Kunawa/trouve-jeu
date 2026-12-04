@@ -1,5 +1,5 @@
 // Network-First Service Worker: enables native Android/Samsung PWA install while ALWAYS serving the latest updates!
-const CACHE_NAME = 'trouve-pwa-v1';
+const CACHE_NAME = 'rose-is-alive-pwa-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -91,33 +91,186 @@ function shouldShowTimestamp(prev, cur) {
   return true;
 }
 
-/* ==================== 1. MESSAGES (iMessage + Branching Choices) ==================== */
+/* ==================== 1. MESSAGES (Incremental Fluid Animations + Branching Choices) ==================== */
+function getAvailableChoices(conv, ctx) {
+  if (!conv || !conv.choiceStage || conv.ended) return [];
+  const rawChoices = DIALOGUE_CHOICES[conv.choiceStage];
+  if (!Array.isArray(rawChoices)) return [];
+  const flags = ctx.state.storyFlags || new Set();
+  return rawChoices.filter((ch) => {
+    if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
+    if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
+    return true;
+  });
+}
+
+function renderMessageItemHtml(m, prev, next, isLast, conv, animClass = '') {
+  if (m.from === 'date') {
+    return `<div class="chat-date-divider ${animClass}">${esc(m.text)}</div>`;
+  }
+  if (m.from === 'missed_call') {
+    return `
+      <div class="chat-missed-call ${animClass}">
+        <span class="cmc-ico">${svgIcon('phone', 15)}</span>
+        <span class="cmc-info">
+          <span class="cmc-title">${esc(m.text || 'Appel vocal manqué')}</span>
+          ${m.time ? `<span class="cmc-time">${esc(m.time)}</span>` : ''}
+        </span>
+      </div>
+    `;
+  }
+  const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);
+  const sameNext = next && next.from === m.from && !shouldShowTimestamp(m, next);
+  const receiptHtml =
+    isLast && m.from === 'me' && m.receipt
+      ? `<div class="chat-receipt" data-chat-receipt="true">${esc(m.receipt)}</div>`
+      : '';
+  return `
+    ${showTime && m.time ? `<div class="chat-timestamp ${animClass}">${esc(m.time)}</div>` : ''}
+    <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''} ${animClass}" data-msg-id="${esc(m.id || '')}">${esc(m.text)}</div>
+    ${receiptHtml}
+  `;
+}
+
+function buildChatBottomBarHtml(conv, ctx, animIn = false) {
+  const isTyping = ctx.state.typingConvId === conv.id;
+  const isWaitingReply = ctx.state.waitingConvId === conv.id;
+  const choices = getAvailableChoices(conv, ctx);
+  const hasMajorChoice = Boolean(choices.length && choices.some((ch) => ch.major));
+
+  if (isTyping) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
+    return `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
+  }
+  if (isWaitingReply) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
+    return `<div class="chat-readonly-bar">Message envoyé…</div>`;
+  }
+  if (choices.length > 0) {
+    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(hasMajorChoice);
+    return `
+      <div class="choices-dock ${animIn ? 'anim-in' : ''}">
+        ${
+          hasMajorChoice
+            ? `<div class="choice-major-header">Choix important • Conséquences</div>`
+            : `<div class="choices-label">Choisissez votre réponse</div>`
+        }
+        ${choices
+          .map(
+            (ch) => `<button type="button" class="choice-btn ${ch.major ? 'choice-major' : ''}" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
+          )
+          .join('')}
+      </div>
+    `;
+  }
+  if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
+  if (conv.ended) {
+    return `<div class="chat-readonly-bar">Conversation terminée.</div>`;
+  }
+  if (conv.waitingHint) {
+    return `<div class="chat-readonly-bar">${esc(conv.waitingHint)}</div>`;
+  }
+  return `<div class="chat-readonly-bar">Aucune nouvelle réponse disponible pour le moment.</div>`;
+}
+
+export function appendChatMessageDom(container, conv, msg, isAnim = true) {
+  const scrollBox = container.querySelector('#chat-messages');
+  if (!scrollBox) return false;
+  scrollBox.querySelectorAll('[data-chat-receipt]').forEach((r) => r.remove());
+  const typingEl = scrollBox.querySelector('#chat-typing-bubble');
+  if (typingEl) typingEl.remove();
+
+  const idx = conv.messages.length - 1;
+  const prev = idx > 0 ? conv.messages[idx - 1] : null;
+  const animClass = !isAnim
+    ? ''
+    : msg.from === 'me'
+      ? 'anim-send'
+      : msg.from === 'date'
+        ? 'anim-fade'
+        : 'anim-recv';
+  const html = renderMessageItemHtml(msg, prev, null, true, conv, animClass);
+  const temp = document.createElement('div');
+  temp.innerHTML = html;
+  while (temp.firstChild) scrollBox.appendChild(temp.firstChild);
+  scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  return true;
+}
+
+export function updateChatReceiptDom(container, receiptText) {
+  const el = container.querySelector('[data-chat-receipt]');
+  if (el) {
+    el.textContent = receiptText;
+    el.classList.add('anim-fade');
+    return true;
+  }
+  return false;
+}
+
+export function setChatTypingDom(container, conv, isTyping) {
+  const scrollBox = container.querySelector('#chat-messages');
+  if (!scrollBox) return false;
+  const existing = scrollBox.querySelector('#chat-typing-bubble');
+  if (isTyping) {
+    if (!existing) {
+      const bubble = document.createElement('div');
+      bubble.id = 'chat-typing-bubble';
+      bubble.className = 'typing-bubble anim-recv';
+      bubble.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+      scrollBox.appendChild(bubble);
+    }
+    scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  } else if (existing) {
+    existing.remove();
+  }
+  return true;
+}
+
+export function renderChatBottomBarDom(container, conv, ctx, animIn = true) {
+  const slot = container.querySelector('#chat-bottom-slot');
+  if (!slot) return false;
+  slot.innerHTML = buildChatBottomBarHtml(conv, ctx, animIn);
+  slot.querySelectorAll('[data-choice-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ctx.selectDialogueChoice(conv.id, btn.dataset.choiceId);
+    });
+  });
+  const scrollBox = container.querySelector('#chat-messages');
+  if (scrollBox) scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: 'smooth' });
+  return true;
+}
+
 function renderMessagesApp(container, ctx) {
   const activeId = ctx.state.activeConversationId;
   if (!activeId) {
     if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    const items = ctx.state.conversations
-      .map((conv) => {
-        const last = conv.messages[conv.messages.length - 1];
-        return `
-          <button class="msg-list-item" data-conv="${conv.id}">
-            <span class="msg-unread-dot ${conv.unread > 0 ? '' : 'read'}"></span>
-            <div class="msg-avatar" style="background:${conv.avatarColor}">${esc(conv.avatarText)}</div>
-            <div class="msg-meta">
-              <div class="msg-row-top">
-                <span class="msg-name">${esc(conv.name)}</span>
-                <span class="msg-time">${esc(conv.timeLabel)} ›</span>
-              </div>
-              <div class="msg-snip">${esc(last ? last.text : '')}</div>
-            </div>
-          </button>
-        `;
-      })
-      .join('');
+    const items = ctx.state.conversations.length
+      ? ctx.state.conversations
+          .map((conv) => {
+            const last = conv.messages[conv.messages.length - 1];
+            const avail = getAvailableChoices(conv, ctx);
+            const showChoiceBadge = Boolean(conv.hasNewChoice && avail.length > 0);
+            return `
+              <button class="msg-list-item" data-conv="${conv.id}">
+                <span class="msg-unread-dot ${conv.unread > 0 || showChoiceBadge ? '' : 'read'}"></span>
+                <div class="msg-avatar" style="background:${conv.avatarColor}">${esc(conv.avatarText)}</div>
+                <div class="msg-meta">
+                  <div class="msg-row-top">
+                    <span class="msg-name">${esc(conv.name)}</span>
+                    <span class="msg-time">${esc(conv.timeLabel)} ›</span>
+                  </div>
+                  <div class="msg-snip">${esc(last ? last.text : '')}</div>
+                  ${showChoiceBadge ? `<span class="msg-choice-pill">Réponse disponible</span>` : ''}
+                </div>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div style="padding:52px 24px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune conversation pour le moment.<br/><span style="font-size:12px;opacity:0.75;">Créez vos discussions dans l’éditeur de scénario.</span></div>`;
 
     container.innerHTML = `
       <div class="ios-nav">
-        <span style="color:var(--ios-blue-dark);font-size:15px;">Modifier</span>
+        <span style="width:52px"></span>
         <span class="ios-nav-title">Messages</span>
         <span style="width:52px"></span>
       </div>
@@ -132,7 +285,7 @@ function renderMessagesApp(container, ctx) {
         const conv = ctx.state.conversations.find((c) => c.id === id);
         if (conv) {
           conv.unread = 0;
-          if (id === 'k') ctx.discoverClue('clue-k-read');
+          conv.hasNewChoice = false;
         }
         ctx.state.activeConversationId = id;
         ctx.updateBadges();
@@ -143,91 +296,29 @@ function renderMessagesApp(container, ctx) {
   }
 
   const conv = ctx.state.conversations.find((c) => c.id === activeId);
-  if (!conv) return;
+  if (!conv) {
+    ctx.state.activeConversationId = null;
+    renderMessagesApp(container, ctx);
+    return;
+  }
 
   const isTyping = ctx.state.typingConvId === conv.id;
-  const isWaitingReply = ctx.state.waitingConvId === conv.id;
   const bubblesHtml = conv.messages
     .map((m, idx) => {
-      if (m.from === 'date') {
-        return `<div class="chat-date-divider">${esc(m.text)}</div>`;
-      }
-      if (m.from === 'missed_call') {
-        return `
-          <div class="chat-missed-call">
-            <span class="cmc-ico">${svgIcon('phone', 15)}</span>
-            <span class="cmc-info">
-              <span class="cmc-title">${esc(m.text || 'Appel vocal manqué')}</span>
-              ${m.time ? `<span class="cmc-time">${esc(m.time)}</span>` : ''}
-            </span>
-          </div>
-        `;
-      }
       const prev = idx > 0 ? conv.messages[idx - 1] : null;
       const next = idx < conv.messages.length - 1 ? conv.messages[idx + 1] : null;
-      const showTime = prev && prev.from === 'date' ? Boolean(m.time) : shouldShowTimestamp(prev, m);
-      const sameNext = next && next.from === m.from && !shouldShowTimestamp(m, next);
       const isLast = idx === conv.messages.length - 1;
-      const receiptHtml =
-        isLast && m.from === 'me' && m.receipt
-          ? `<div class="chat-receipt">${esc(m.receipt)}</div>`
-          : '';
-      return `
-        ${showTime && m.time ? `<div class="chat-timestamp">${esc(m.time)}</div>` : ''}
-        <div class="bubble ${m.from} ${conv.isSms ? 'sms' : ''} ${sameNext ? 'same-sender-next' : ''}">${esc(m.text)}</div>
-        ${receiptHtml}
-      `;
+      return renderMessageItemHtml(m, prev, next, isLast, conv, '');
     })
     .join('');
 
-  const rawChoices = conv.choiceStage ? DIALOGUE_CHOICES[conv.choiceStage] : null;
-  const flags = ctx.state.storyFlags || new Set();
-  const choices = Array.isArray(rawChoices)
-    ? rawChoices.filter((ch) => {
-        if (ch.requiresFlag && !flags.has(ch.requiresFlag)) return false;
-        if (ch.forbidsFlag && flags.has(ch.forbidsFlag)) return false;
-        return true;
-      })
-    : null;
-  const hasMajorChoice = Boolean(choices && choices.some((ch) => ch.major));
-
-  let bottomBarHtml = '';
-  if (isTyping) {
-    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    bottomBarHtml = `<div class="chat-readonly-bar">${esc(conv.name)} est en train d’écrire…</div>`;
-  } else if (isWaitingReply) {
-    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    bottomBarHtml = `<div class="chat-readonly-bar">Message envoyé…</div>`;
-  } else if (choices && choices.length > 0) {
-    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(hasMajorChoice);
-    bottomBarHtml = `
-      <div class="choices-dock">
-        ${
-          hasMajorChoice
-            ? `<div class="choice-major-header">Choix important • Conséquences</div>`
-            : `<div class="choices-label">Choisissez votre réponse</div>`
-        }
-        ${choices
-          .map(
-            (ch) => `<button class="choice-btn ${ch.major ? 'choice-major' : ''}" data-choice-id="${ch.id}">${esc(ch.text)}</button>`
-          )
-          .join('')}
-      </div>
-    `;
-  } else {
-    if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    bottomBarHtml = `<div class="chat-readonly-bar">${
-      conv.id === 'k'
-        ? 'Aucune réponse disponible pour le moment… Continuez d’explorer le téléphone.'
-        : 'Aucune nouvelle réponse disponible pour le moment.'
-    }</div>`;
-  }
+  const bottomBarHtml = buildChatBottomBarHtml(conv, ctx, false);
 
   container.innerHTML = `
     <div class="ios-nav">
       <button class="ios-back-btn" id="msg-back">‹ Messages</button>
       <div style="text-align:center;">
-        <div style="font-size:14.5px;font-weight:700;">${esc(conv.name)}</div>
+        <div class="chat-contact-name" data-text="${esc(conv.name)}" style="font-size:14.5px;font-weight:700;">${esc(conv.name)}</div>
         <div style="font-size:10.5px;color:var(--ios-text-sec);">${conv.isSms ? 'SMS' : 'pMessage'}</div>
       </div>
       <button type="button" class="ios-back-btn" id="msg-call-quick" title="Appeler">${svgIcon('phone', 18)}</button>
@@ -236,11 +327,11 @@ function renderMessagesApp(container, ctx) {
       ${bubblesHtml}
       ${
         isTyping
-          ? `<div class="typing-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`
+          ? `<div class="typing-bubble" id="chat-typing-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`
           : ''
       }
     </div>
-    ${bottomBarHtml}
+    <div id="chat-bottom-slot">${bottomBarHtml}</div>
   `;
 
   const scrollBox = container.querySelector('#chat-messages');
@@ -296,19 +387,23 @@ function renderPhoneApp(container, ctx) {
     bodyHtml = `
       <h1 class="ios-large-title">Récents</h1>
       <div class="app-scroll">
-        ${ctx.state.callRecents
-          .map(
-            (r) => `
-          <button class="phone-row ${r.type === 'missed' ? 'missed' : ''}" data-call-contact="${r.contactId}">
-            <div>
-              <div class="pr-name">${esc(r.name)}${r.count > 1 ? ` (${r.count})` : ''}</div>
-              <div class="pr-sub">${r.type === 'outgoing' ? '↗ ' : r.type === 'missed' ? '↙ Manqué • ' : '↙ '}${esc(r.sub)}</div>
-            </div>
-            <span class="pr-time">${esc(r.time)}</span>
-          </button>
-        `
-          )
-          .join('')}
+        ${
+          ctx.state.callRecents.length
+            ? ctx.state.callRecents
+                .map(
+                  (r) => `
+                <button class="phone-row ${r.type === 'missed' ? 'missed' : ''}" data-call-contact="${r.contactId}">
+                  <div>
+                    <div class="pr-name">${esc(r.name)}${r.count > 1 ? ` (${r.count})` : ''}</div>
+                    <div class="pr-sub">${r.type === 'outgoing' ? '↗ ' : r.type === 'missed' ? '↙ Manqué • ' : '↙ '}${esc(r.sub)}</div>
+                  </div>
+                  <span class="pr-time">${esc(r.time)}</span>
+                </button>
+              `
+                )
+                .join('')
+            : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun appel récent.</div>`
+        }
       </div>
     `;
   } else if (tab === 'contacts') {
@@ -372,37 +467,32 @@ function renderPhoneApp(container, ctx) {
       </div>
     `;
   } else if (tab === 'voicemail') {
-    const customVms = (USER_MEDIA.boiteVocale || []).map((f, i) => ({
-      id: `user-vm-${i}`,
-      from: f.title,
-      time: 'Audio perso',
-      duration: 'Audio',
-      audioSrc: f.src,
-      transcript: `Fichier audio personnel : ${f.file}`,
-      clueId: null,
-    }));
-    const allVms = [...customVms, ...VOICEMAILS];
+    const allVms = VOICEMAILS;
     bodyHtml = `
       <h1 class="ios-large-title">Messagerie</h1>
       <div class="app-scroll">
-        ${allVms
-          .map(
-            (vm) => `
-          <div class="memo-item">
-            <div class="memo-head">
-              <div>
-                <div class="memo-title">${esc(vm.from)}</div>
-                <div class="memo-sub">${esc(vm.time)} • ${esc(vm.duration)}</div>
-              </div>
-              <button type="button" class="memo-play-btn" data-play-vm="${vm.id}" ${vm.audioSrc ? `data-vm-src="${esc(vm.audioSrc)}"` : ''} aria-label="Lire">${svgIcon('play', 16)}</button>
-            </div>
-            <div class="memo-transcript ${ctx.state.openedVoicemails.has(vm.id) ? '' : 'hidden'}" id="vm-tr-${vm.id}">
-              ${esc(vm.transcript)}
-            </div>
-          </div>
-        `
-          )
-          .join('')}
+        ${
+          allVms.length
+            ? allVms
+                .map(
+                  (vm) => `
+                <div class="memo-item">
+                  <div class="memo-head">
+                    <div>
+                      <div class="memo-title">${esc(vm.from)}</div>
+                      <div class="memo-sub">${esc(vm.time)}${vm.duration ? ` • ${esc(vm.duration)}` : ''}</div>
+                    </div>
+                    <button type="button" class="memo-play-btn" data-play-vm="${vm.id}" ${vm.audioSrc ? `data-vm-src="${esc(vm.audioSrc)}"` : ''} aria-label="Lire">${svgIcon('play', 16)}</button>
+                  </div>
+                  <div class="memo-transcript ${ctx.state.openedVoicemails.has(vm.id) ? '' : 'hidden'}" id="vm-tr-${vm.id}">
+                    ${esc(vm.transcript)}
+                  </div>
+                </div>
+              `
+                )
+                .join('')
+            : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun message vocal.</div>`
+        }
       </div>
     `;
   }
@@ -578,22 +668,11 @@ function renderPhotosApp(container, ctx) {
     return;
   }
 
-  // Merge user-dropped photos AND videos from media/photos/ automatically!
-  const userPhotos = (USER_MEDIA.photos || []).map((f, i) => ({
-    id: `user-photo-${i}`,
-    src: f.src,
-    mediaType: f.mediaType || 'image',
-    title: f.title,
-    date: f.mediaType === 'video' ? 'Vidéo ajoutée' : 'Photo ajoutée',
-    location: 'Dossier media/photos',
-    album: 'Récents',
-    caption: `Fichier personnel : ${f.file}`,
-    clueId: null,
-  }));
-  const allPhotos = [...userPhotos, ...PHOTOS_GALLERY];
-  const album = ctx.state.photosAlbum || 'Toutes';
+  const allPhotos = PHOTOS_GALLERY;
+  const albumNames = ['Toutes', ...Array.from(new Set(allPhotos.map((p) => p.album || 'Récents')))];
+  const album = albumNames.includes(ctx.state.photosAlbum) ? ctx.state.photosAlbum : 'Toutes';
   const filtered =
-    album === 'Toutes' ? allPhotos : allPhotos.filter((p) => p.album === album);
+    album === 'Toutes' ? allPhotos : allPhotos.filter((p) => (p.album || 'Récents') === album);
 
   if (ctx.state.activePhotoId) {
     const photoIdx = filtered.findIndex((p) => p.id === ctx.state.activePhotoId);
@@ -737,32 +816,36 @@ function renderPhotosApp(container, ctx) {
       <button type="button" class="ios-back-btn" id="photos-relock" style="font-size:13px;">${svgIcon('lock', 14)} Verrouiller</button>
     </div>
     <div class="safari-tabs-bar">
-      ${['Toutes', 'Récents', 'Concert', 'Favoris']
+      ${albumNames
         .map(
           (a) =>
-            `<button class="safari-tab-pill ${album === a ? 'active' : ''}" data-album="${a}">${a}</button>`
+            `<button class="safari-tab-pill ${album === a ? 'active' : ''}" data-album="${esc(a)}">${esc(a)}</button>`
         )
         .join('')}
     </div>
     <div class="app-scroll">
-      <div class="photos-grid">
-        ${filtered
-          .map(
-            (p) => `
-          <button type="button" class="photo-thumb" data-photo="${p.id}">
-            ${
-              p.mediaType === 'video'
-                ? `<video src="${p.src}" muted playsinline preload="metadata"></video><span class="photo-video-badge">${svgIcon('play', 10)} VID</span>`
-                : `<img src="${p.src}" alt="${esc(p.title)}" />`
-            }
-            ${p.eerie ? '<span class="photo-eerie-dot" title="Photo récente"></span>' : ''}
-          </button>
-        `
-          )
-          .join('')}
-      </div>
+      ${
+        filtered.length
+          ? `<div class="photos-grid">
+              ${filtered
+                .map(
+                  (p) => `
+                <button type="button" class="photo-thumb" data-photo="${p.id}">
+                  ${
+                    p.mediaType === 'video'
+                      ? `<video src="${p.src}" muted playsinline preload="metadata"></video><span class="photo-video-badge">${svgIcon('play', 10)} VID</span>`
+                      : `<img src="${p.src}" alt="${esc(p.title)}" />`
+                  }
+                  ${p.eerie ? '<span class="photo-eerie-dot" title="Photo récente"></span>' : ''}
+                </button>
+              `
+                )
+                .join('')}
+            </div>`
+          : `<div style="padding:48px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune photo ou vidéo dans cet album.</div>`
+      }
       <div style="text-align:center;padding:16px;font-size:12px;color:var(--ios-text-sec);">
-        ${filtered.length} photos • Synchronisation pCloud en pause
+        ${filtered.length} média${filtered.length > 1 ? 's' : ''} • pCloud
       </div>
     </div>
   `;
@@ -901,14 +984,18 @@ function renderNotesApp(container, ctx) {
     </div>
     <h1 class="ios-large-title">Toutes les notes</h1>
     <div class="app-scroll">
-      ${NOTES_DATA.map(
-        (n) => `
-        <button type="button" class="note-card" data-note="${n.id}">
-          <div class="note-card-title">${n.pinned ? `<span style="color:#ffd60a;">${svgIcon('pin', 14)}</span>` : ''}${esc(n.title)}</div>
-          <div class="note-card-sub"><strong>${esc(n.date)}</strong> — ${esc(n.preview)}</div>
-        </button>
-      `
-      ).join('')}
+      ${
+        NOTES_DATA.length
+          ? NOTES_DATA.map(
+              (n) => `
+              <button type="button" class="note-card" data-note="${n.id}">
+                <div class="note-card-title">${n.pinned ? `<span style="color:#ffd60a;">${svgIcon('pin', 14)}</span>` : ''}${esc(n.title)}</div>
+                <div class="note-card-sub"><strong>${esc(n.date)}</strong>${n.date ? ' — ' : ''}${esc(n.preview)}</div>
+              </button>
+            `
+            ).join('')
+          : `<div style="padding:48px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune note pour le moment.</div>`
+      }
     </div>
   `;
 
@@ -934,19 +1021,7 @@ function renderVoiceMemosApp(container, ctx) {
   let timer = null;
   let elapsed = 0;
 
-  const customMemos = (USER_MEDIA.enregistrements || []).map((f, i) => ({
-    id: `user-memo-${i}`,
-    title: f.title,
-    date: 'Audio ajouté',
-    location: 'media/enregistrements',
-    durationSec: 20,
-    durationLabel: 'Audio',
-    audioSrc: f.src,
-    clueId: null,
-    isClue: false,
-    transcriptSteps: [{ at: 0, text: `Lecture de l’enregistrement personnel : ${f.file}` }],
-  }));
-  const allMemos = [...customMemos, ...VOICE_MEMOS];
+  const allMemos = VOICE_MEMOS;
 
   const stopPlayback = () => {
     if (timer) clearInterval(timer);
@@ -963,7 +1038,9 @@ function renderVoiceMemosApp(container, ctx) {
     </div>
     <h1 class="ios-large-title">Enregistrements</h1>
     <div class="app-scroll">
-      ${allMemos.map((m) => {
+      ${
+        allMemos.length
+          ? allMemos.map((m) => {
         const bars = Array.from({ length: 28 }, (_, i) => {
           const h = 8 + ((i * 19 + (m.isClue ? 7 : 3)) % 26);
           return `<div class="memo-bar" style="height:${h}px" data-bar-idx="${i}"></div>`;
@@ -973,7 +1050,7 @@ function renderVoiceMemosApp(container, ctx) {
             <div class="memo-head">
               <div>
                 <div class="memo-title">${esc(m.title)}</div>
-                <div class="memo-sub">${esc(m.date)} • ${esc(m.location)}</div>
+                <div class="memo-sub">${esc(m.date)}${m.location ? ` • ${esc(m.location)}` : ''}</div>
               </div>
               <span class="memo-sub" id="memo-time-${m.id}">0:00 / ${esc(m.durationLabel)}</span>
             </div>
@@ -981,7 +1058,7 @@ function renderVoiceMemosApp(container, ctx) {
             <div class="memo-controls">
               <button type="button" class="memo-play-btn" data-memo-play="${m.id}" aria-label="Lire">${svgIcon('play', 16)}</button>
               <span style="font-size:12.5px;opacity:0.7;">
-                ${m.audioSrc ? 'Fichier audio personnel' : m.isClue ? 'Enregistrement accidentel détecté — Transcription en direct' : 'Transcription disponible'}
+                ${m.audioSrc ? 'Audio & transcription' : 'Transcription disponible'}
               </span>
             </div>
             <div class="memo-transcript hidden" id="memo-tr-${m.id}">
@@ -994,7 +1071,9 @@ function renderVoiceMemosApp(container, ctx) {
             </div>
           </div>
         `;
-      }).join('')}
+      }).join('')
+          : `<div style="padding:48px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucun enregistrement audio.</div>`
+      }
     </div>
   `;
 
@@ -1063,8 +1142,23 @@ function renderVoiceMemosApp(container, ctx) {
   ctx.setAppCleanup(stopPlayback);
 }
 
-/* ==================== 6. SURFARI (3 Googol Search Tabs + Full Clickable Websites!) ==================== */
+/* ==================== 6. SURFARI (Googol Search Tabs + Clickable Websites) ==================== */
 function renderSafariApp(container, ctx) {
+  if (!GOOGOL_TABS.length) {
+    container.innerHTML = `
+      <div class="ios-nav">
+        <span class="ios-nav-title">Surfari</span>
+        <span style="font-size:12px;color:var(--ios-text-sec);">0 onglet</span>
+      </div>
+      <div class="app-scroll" style="padding:48px 22px;text-align:center;">
+        <div class="googol-logo" style="margin-bottom:14px;">
+          <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">o</span><span style="color:#ea4335">l</span>
+        </div>
+        <div style="opacity:0.6;font-size:13.5px;">Aucun onglet ouvert dans l’historique.</div>
+      </div>
+    `;
+    return;
+  }
   const activeTabId = ctx.state.safariTabId || GOOGOL_TABS[0].id;
   const tab = GOOGOL_TABS.find((t) => t.id === activeTabId) || GOOGOL_TABS[0];
   const openPageId = ctx.state.safariOpenPageId;
@@ -1175,7 +1269,19 @@ function renderSafariApp(container, ctx) {
 
 /* ==================== 7. MAPS (Plans) ==================== */
 function renderMapsApp(container, ctx) {
-  const selectedId = ctx.state.mapPlaceId || 'place-parking';
+  if (!MAP_PLACES.length) {
+    container.innerHTML = `
+      <div class="ios-nav">
+        <span class="ios-nav-title">Plans</span>
+        <span style="font-size:12px;color:#0a84ff;">Historique GPS</span>
+      </div>
+      <div class="app-scroll" style="padding:48px 22px;text-align:center;opacity:0.6;font-size:13.5px;">
+        Aucun lieu enregistré dans l’historique GPS.
+      </div>
+    `;
+    return;
+  }
+  const selectedId = ctx.state.mapPlaceId || MAP_PLACES[0].id;
   const place = MAP_PLACES.find((p) => p.id === selectedId) || MAP_PLACES[0];
   if (place.clueId) ctx.discoverClue(place.clueId);
 
@@ -1219,13 +1325,8 @@ function renderMapsApp(container, ctx) {
 
 /* ==================== 8. CALENDAR ==================== */
 function renderCalendarApp(container, ctx) {
-  const eventsByDay = {
-    18: [{ title: '🎂 Mon Anniversaire (22 ans)', sub: 'Goûter avec Maman & Inès • Dessin cadeau !', color: '#ff375f' }],
-    19: [{ title: '📸 Balances photo — Le Hangar', sub: '19:00 • Avec Clara (Accès backstage)', color: '#bf5af2' }],
-    23: [{ title: '🎵 Concert NEON PULSE', sub: '21:00 • Salle Le Hangar avec Léo', color: '#0a84ff' }],
-    24: [{ title: '🍝 Déjeuner chez Maman', sub: '12:30 • Ne pas oublier les fleurs', color: '#30d158' }],
-  };
-  const selectedDay = ctx.state.calDay || 23;
+  const eventsByDay = {};
+  const selectedDay = ctx.state.calDay || 27;
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const evts = eventsByDay[selectedDay] || [];
 
@@ -1286,16 +1387,19 @@ function renderCalendarApp(container, ctx) {
 
 /* ==================== 9. MUSIC (+ media/musique/) ==================== */
 function renderMusicApp(container, ctx) {
-  const customTracks = (USER_MEDIA.musique || []).map((f, i) => ({
-    id: `user-music-${i}`,
-    title: f.title,
-    artist: 'Musique personnelle',
-    album: 'media/musique',
-    duration: 'Audio',
-    audioSrc: f.src,
-    color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
-  }));
-  const tracks = [...customTracks, ...MUSIC_TRACKS];
+  const tracks = MUSIC_TRACKS;
+  if (!tracks.length) {
+    container.innerHTML = `
+      <div class="ios-nav">
+        <span class="ios-nav-title" style="color:#fa233b;">Musique</span>
+        <span style="font-size:12px;opacity:0.68;">Bibliothèque</span>
+      </div>
+      <div class="app-scroll" style="padding:52px 22px;text-align:center;opacity:0.6;font-size:13.5px;">
+        Aucune musique dans la bibliothèque.
+      </div>
+    `;
+    return;
+  }
   const idx = (ctx.state.musicIndex || 0) % tracks.length;
   const track = tracks[idx];
   const playing = ctx.state.musicPlaying;
@@ -1316,7 +1420,7 @@ function renderMusicApp(container, ctx) {
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title" style="color:#fa233b;">Musique</span>
-      <span style="font-size:12px;opacity:0.68;">Playlist Concert</span>
+      <span style="font-size:12px;opacity:0.68;">Bibliothèque</span>
     </div>
     <div class="app-scroll" style="padding:14px;">
       <div style="background:${track.color};color:#fff;border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);margin-bottom:16px;">
@@ -2947,10 +3051,121 @@ function renderPatateBocalApp(container, ctx) {
   });
 }
 
-/* ==================== 16. SETTINGS (Dark/Light Mode + 100% SVG) ==================== */
+/* ==================== 16. SETTINGS (pOS Recovery inside + Game Settings Sub-screen!) ==================== */
 function renderSettingsApp(container, ctx) {
+  const gs = ctx.getGameSettings ? ctx.getGameSettings() : { volume: sound.volume, sfx: sound.enabled, tensionMelody: true, vibrations: true, glitchLevel: 'high', msgSpeed: 'normal' };
+
+  // Sub-screen: Réglages du jeu (real video-game settings!)
+  if (ctx.state.settingsView === 'game') {
+    container.innerHTML = `
+      <div class="ios-nav">
+        <button type="button" class="ios-back-btn" id="gs-back">‹ Réglages</button>
+        <span class="ios-nav-title">Réglages du jeu</span>
+        <span style="width:52px"></span>
+      </div>
+      <div class="app-scroll">
+        <div style="padding:14px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">AUDIO & IMMERSION</div>
+        <div class="settings-group">
+          <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('speaker', 17)} Volume général</span>
+              <span class="settings-val" id="gs-vol-val">${Math.round((gs.volume ?? 0.85) * 100)}%</span>
+            </div>
+            <input type="range" id="gs-vol-slider" min="0" max="100" value="${Math.round((gs.volume ?? 0.85) * 100)}" style="width:100%;accent-color:#0a84ff;cursor:pointer;" />
+          </div>
+          <div class="settings-row">
+            <span>Sons & bruitages</span>
+            <button type="button" class="ios-switch ${gs.sfx ? 'on' : ''}" id="gs-sfx-sw" aria-label="Sons"></button>
+          </div>
+          <div class="settings-row">
+            <span>Mélodie de tension (choix majeurs)</span>
+            <button type="button" class="ios-switch ${gs.tensionMelody ? 'on' : ''}" id="gs-tension-sw" aria-label="Mélodie de tension"></button>
+          </div>
+          <div class="settings-row">
+            <span>Vibrations</span>
+            <button type="button" class="ios-switch ${gs.vibrations ? 'on' : ''}" id="gs-vib-sw" aria-label="Vibrations"></button>
+          </div>
+        </div>
+
+        <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">CONFORT & EFFETS</div>
+        <div class="settings-group">
+          <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <span>Effets visuels de bug (glitchs)</span>
+            <div class="gs-seg-row">
+              <button type="button" class="gs-seg-btn ${gs.glitchLevel === 'high' ? 'active' : ''}" data-gs-glitch="high">Intense</button>
+              <button type="button" class="gs-seg-btn ${gs.glitchLevel === 'medium' ? 'active' : ''}" data-gs-glitch="medium">Modéré</button>
+              <button type="button" class="gs-seg-btn ${gs.glitchLevel === 'off' ? 'active' : ''}" data-gs-glitch="off">Désactivé</button>
+            </div>
+          </div>
+          <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <span>Vitesse des réponses SMS</span>
+            <div class="gs-seg-row">
+              <button type="button" class="gs-seg-btn ${gs.msgSpeed === 'normal' ? 'active' : ''}" data-gs-speed="normal">Normale</button>
+              <button type="button" class="gs-seg-btn ${gs.msgSpeed === 'fast' ? 'active' : ''}" data-gs-speed="fast">Rapide</button>
+              <button type="button" class="gs-seg-btn ${gs.msgSpeed === 'instant' ? 'active' : ''}" data-gs-speed="instant">Instantanée</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">PARTIE — ROSE IS ALIVE</div>
+        <div class="settings-group">
+          <div class="settings-row">
+            <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la partie</span>
+            <button type="button" class="ios-back-btn" id="gs-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#gs-back')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.state.settingsView = 'main';
+      renderSettingsApp(container, ctx);
+    });
+    container.querySelector('#gs-vol-slider')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10) / 100;
+      const lbl = container.querySelector('#gs-vol-val');
+      if (lbl) lbl.textContent = `${Math.round(v * 100)}%`;
+      ctx.updateGameSettings({ volume: v, sfx: v > 0.02 });
+    });
+    container.querySelector('#gs-sfx-sw')?.addEventListener('click', () => {
+      ctx.updateGameSettings({ sfx: !gs.sfx });
+      renderSettingsApp(container, ctx);
+    });
+    container.querySelector('#gs-tension-sw')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.updateGameSettings({ tensionMelody: !gs.tensionMelody });
+      renderSettingsApp(container, ctx);
+    });
+    container.querySelector('#gs-vib-sw')?.addEventListener('click', () => {
+      sound.playTap();
+      ctx.updateGameSettings({ vibrations: !gs.vibrations });
+      renderSettingsApp(container, ctx);
+    });
+    container.querySelectorAll('[data-gs-glitch]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sound.playTap();
+        ctx.updateGameSettings({ glitchLevel: b.dataset.gsGlitch });
+        renderSettingsApp(container, ctx);
+      });
+    });
+    container.querySelectorAll('[data-gs-speed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sound.playTap();
+        ctx.updateGameSettings({ msgSpeed: b.dataset.gsSpeed });
+        renderSettingsApp(container, ctx);
+      });
+    });
+    container.querySelector('#gs-reset-btn')?.addEventListener('click', () => ctx.resetGame());
+    return;
+  }
+
   const bat = batteryMonitor.getSnapshot();
   const isLight = ctx.state.theme === 'light';
+  const initials = `${String(OWNER_PROFILE.firstName || 'R')[0] || ''}${String(OWNER_PROFILE.lastName || 'M')[0] || ''}`.toUpperCase();
+  const recPct = Math.min(100, Math.round(ctx.state.recoveryPercent || 18));
+  const recCount = ctx.state.recoveredMilestones ? ctx.state.recoveredMilestones.size : 0;
+
   container.innerHTML = `
     <div class="ios-nav">
       <span class="ios-nav-title">Réglages</span>
@@ -2961,12 +3176,28 @@ function renderSettingsApp(container, ctx) {
       <div class="settings-group">
         <div class="settings-row">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="msg-avatar" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;">LM</div>
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#f472b6,#9333ea);color:#fff;">${esc(initials)}</div>
             <div>
               <div style="font-size:16px;font-weight:600;">${esc(OWNER_PROFILE.firstName)} ${esc(OWNER_PROFILE.lastName)}</div>
               <div style="font-size:12px;opacity:0.65;">${esc(OWNER_PROFILE.email)}</div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div style="padding:6px 16px 2px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">SYSTÈME & RÉCUPÉRATION</div>
+      <div class="settings-group" style="padding:12px 14px;" id="set-recovery-card">
+        <div class="rw-top" style="margin-bottom:8px;">
+          <span class="rw-tag"><span class="rw-dot"></span> pOS Recovery • Suppression interrompue</span>
+          <span class="rw-pct">${recPct}%</span>
+        </div>
+        <div class="rw-bar" style="margin-bottom:7px;"><div class="rw-fill" style="width:${recPct}%;"></div></div>
+        <div class="rw-sub" style="opacity:0.75;">
+          ${
+            recPct >= 100
+              ? 'Récupération terminée — Tous les fragments accessibles ont été restaurés.'
+              : `Système endommagé — Fichiers récupérés au fil de votre avancée (${recCount} restaurés).`
+          }
         </div>
       </div>
 
@@ -2977,7 +3208,7 @@ function renderSettingsApp(container, ctx) {
         </div>
         <div class="settings-row">
           <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('wifi', 17)} Wi-Fi</span>
-          <span class="settings-val">${ctx.state.ccWifi ? 'LeHangar_Guest' : 'Désactivé'}</span>
+          <span class="settings-val">${ctx.state.ccWifi ? 'Campus_WiFi' : 'Désactivé'}</span>
         </div>
         <div class="settings-row">
           <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('signal', 17)} Réseau cellulaire</span>
@@ -2986,24 +3217,25 @@ function renderSettingsApp(container, ctx) {
         <div class="settings-row">
           <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('battery', 17)} Batterie</span>
           <span class="settings-val" style="color:${bat.charging ? '#10b981' : 'inherit'};">
-            ${bat.percent}% ${bat.charging ? 'En charge' : ''} (${bat.isReal ? 'réelle' : 'simulée'})
+            ${bat.percent}% ${bat.charging ? 'En charge' : ''}
           </span>
         </div>
       </div>
 
       <div class="settings-group">
         <div class="settings-row">
-          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('speaker', 17)} Sons & bruitages</span>
-          <button type="button" class="ios-switch ${sound.enabled ? 'on' : ''}" id="set-sound-switch"></button>
-        </div>
-        <div class="settings-row">
           <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('lock', 17)} Verrouiller le pPhone</span>
           <button type="button" class="ios-back-btn" id="set-lock-btn" style="font-size:14px;">Verrouiller</button>
         </div>
-        <div class="settings-row">
-          <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la démo</span>
-          <button type="button" class="ios-back-btn" id="set-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
-        </div>
+      </div>
+
+      <div class="settings-group" style="margin-top:16px;margin-bottom:24px;">
+        <button type="button" class="settings-row settings-game-btn" id="set-game-settings-btn">
+          <span style="display:inline-flex;align-items:center;gap:9px;font-weight:700;">
+            ${svgIcon('gamepad', 18)} Réglages du jeu
+          </span>
+          <span style="opacity:0.65;display:inline-flex;align-items:center;gap:4px;">Rose is Alive ${svgIcon('chevronRight', 15)}</span>
+        </button>
       </div>
     </div>
   `;
@@ -3012,10 +3244,10 @@ function renderSettingsApp(container, ctx) {
     ctx.toggleTheme();
     renderSettingsApp(container, ctx);
   });
-  container.querySelector('#set-sound-switch')?.addEventListener('click', () => {
-    ctx.toggleSound();
+  container.querySelector('#set-lock-btn')?.addEventListener('click', () => ctx.lockPhone());
+  container.querySelector('#set-game-settings-btn')?.addEventListener('click', () => {
+    sound.playTap();
+    ctx.state.settingsView = 'game';
     renderSettingsApp(container, ctx);
   });
-  container.querySelector('#set-lock-btn')?.addEventListener('click', () => ctx.lockPhone());
-  container.querySelector('#set-reset-btn')?.addEventListener('click', () => ctx.resetGame());
 }

@@ -14,14 +14,15 @@ export const USER_MEDIA = {
     "codeNotes": "1234",
     "banqueIdentifiant": "48291037",
     "banqueMotDePasse": "739104",
+    "kefaPseudo": "rose_m",
     "proprietaire": {
-      "firstName": "Lucas",
-      "lastName": "Morel",
+      "firstName": "Rose",
+      "lastName": "Moreau",
       "birthday": "18 mai",
-      "email": "l.morel99@pcloud.fr",
+      "email": "rose.moreau@pcloud.fr",
       "phone": "06 78 14 52 90",
-      "venue": "Le Hangar",
-      "concert": "NEON PULSE — Live Tour"
+      "venue": "Campus Nord — BU",
+      "concert": "Université"
     }
   },
   "scenarios": {
@@ -460,11 +461,87 @@ export const USER_MEDIA = {
               "souvenir": "",
               "siSouvenir": "",
               "delaiLecture": 2200,
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Rose ??",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "qui": "autre",
+                  "texte": "T'es où ??",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "debut_2"
+            }
+          ],
+          "debut_1": [
+            {
+              "texte": "Je suis un étudiant de l'UDA, je m'appelle Soren.",
+              "heure": "19:12",
+              "majeur": false,
+              "notificationConsequence": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Qu'est-ce qui me dit que ce n'est pas toi qui a fait du mal à Rose ?",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "debut_1_1"
+            },
+            {
+              "texte": "Je vois pas pourquoi je devrais vous le dire ?",
+              "heure": "19:12",
+              "majeur": false,
+              "notificationConsequence": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
               "reponses": [],
               "suivant": null
             }
           ],
-          "debut_1": []
+          "debut_1_1": [],
+          "debut_1_1_1": [],
+          "debut_2": [
+            {
+              "texte": "J'ai menti je ne suis pas Rose. Désolé pour le faux espoir.",
+              "heure": "",
+              "majeur": false,
+              "notificationConsequence": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Putain mais t'es qui ?",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "commune_suite_commune_1_1"
+            }
+          ],
+          "debut_2_1": [],
+          "commune_suite_commune_1_1": []
+        },
+        "suitesCommunes": [
+          {
+            "id": "commune_suite_commune_1_1",
+            "nom": "Suite commune 1"
+          }
+        ],
+        "messagesCommuns": {
+          "commune_suite_commune_1_1": []
         },
         "_fileKey": "clemence"
       }
@@ -587,5 +664,18 @@ export const USER_MEDIA = {
         "_fileKey": "lyza"
       }
     ]
+  },
+  "apps": {
+    "kefa": null,
+    "notes": null,
+    "photos": null,
+    "dictaphone": null,
+    "surfari": null,
+    "banque": null,
+    "amazoof": null,
+    "voicemails": null,
+    "musique": null,
+    "contacts": null,
+    "plans": null
   }
 };

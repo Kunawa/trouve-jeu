@@ -2922,13 +2922,16 @@ html, body {
   z-index: 0;
 }
 
-/* Torch overlay */
+/* Torch overlay (zero camera permission needed — realistic bright beam!) */
 .torch-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 80;
-  background: radial-gradient(circle at 50% 0%, rgba(255, 252, 232, 0.34), transparent 60%);
+  background:
+    radial-gradient(ellipse 95% 65% at 50% -5%, rgba(255, 253, 240, 0.72) 0%, rgba(255, 249, 224, 0.34) 42%, rgba(255, 255, 255, 0.08) 76%, transparent 100%);
+  box-shadow: inset 0 0 80px rgba(255, 252, 232, 0.35);
+  animation: fadeIn 0.16s ease;
 }
 
 /* ==================== DESKTOP COMPANION PANEL ==================== */
@@ -4714,3 +4717,189 @@ html, body {
 }
 .iphone-screen.light-mode .cmc-title { color: #d70015; }
 .iphone-screen.light-mode .cmc-time { color: rgba(15, 23, 42, 0.58); }
+
+/* ==================== FLUID INCREMENTAL MESSAGES ANIMATIONS ==================== */
+@keyframes bubbleSendIn {
+  0% { opacity: 0; transform: translateY(14px) translateX(10px) scale(0.88); }
+  70% { opacity: 1; transform: translateY(-1px) translateX(0) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+@keyframes bubbleRecvIn {
+  0% { opacity: 0; transform: translateY(14px) translateX(-10px) scale(0.88); }
+  70% { opacity: 1; transform: translateY(-1px) translateX(0) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+@keyframes choicesDockIn {
+  0% { opacity: 0; transform: translateY(18px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.bubble.anim-send {
+  transform-origin: bottom right;
+  animation: bubbleSendIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bubble.anim-recv,
+.chat-missed-call.anim-recv,
+.typing-bubble.anim-recv {
+  transform-origin: bottom left;
+  animation: bubbleRecvIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-fade {
+  animation: fadeIn 0.22s ease both;
+}
+.choices-dock.anim-in {
+  animation: choicesDockIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.msg-choice-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+/* ==================== GAME SETTINGS UI ==================== */
+.settings-game-btn {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.16));
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.settings-game-btn:active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(168, 85, 247, 0.28));
+}
+.gs-seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 3px;
+  border-radius: 10px;
+}
+.gs-seg-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 6px;
+  background: transparent;
+  color: var(--ios-text-sec);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.gs-seg-btn.active {
+  background: #0a84ff;
+  color: #fff;
+}
+.iphone-screen.light-mode .gs-seg-row { background: rgba(15, 23, 42, 0.08); }
+
+/* ==================== TARGETED SOFTWARE GLITCHES (SPIDER-VERSE STEPPED STYLE) ==================== */
+.chat-contact-name {
+  position: relative;
+  display: inline-block;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-contact-name {
+  animation: svNameJitter 2.4s steps(2, end) infinite;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-contact-name::before,
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-contact-name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-contact-name::before {
+  color: #38bdf8;
+  animation: svChromaCyan 2.1s steps(2, end) infinite;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-contact-name::after {
+  color: #f472b6;
+  animation: svChromaPink 2.6s steps(2, end) infinite;
+}
+
+/* Individual chat bubbles doing stepped digital micro-glitches instead of whole-screen blur */
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-messages .bubble:nth-last-child(1),
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-messages .bubble:nth-last-child(2) {
+  animation: svBubbleGlitchA 2.8s steps(2, end) infinite;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .chat-messages .bubble:nth-last-child(3) {
+  animation: svBubbleGlitchB 3.4s steps(2, end) infinite;
+}
+.iphone-screen.major-choice-active:not(.glitch-off) .sb-time {
+  animation: svClockGlitch 3.1s steps(2, end) infinite;
+}
+
+/* Intensity controls from Game Settings */
+.iphone-screen.glitch-off .glitch-fx-layer,
+.iphone-screen.glitch-off.major-choice-active::after {
+  display: none !important;
+}
+.iphone-screen.glitch-medium .glitch-fx-layer {
+  opacity: 0.45 !important;
+}
+.iphone-screen.glitch-medium.major-choice-active .chat-messages .bubble {
+  animation-duration: 5.2s !important;
+}
+
+@keyframes svNameJitter {
+  0%, 78%, 85%, 100% { transform: translate(0, 0) skewX(0deg); }
+  79% { transform: translate(-2px, 0) skewX(-6deg); }
+  81% { transform: translate(3px, -1px) skewX(5deg); }
+  83% { transform: translate(-1px, 1px) skewX(0deg); }
+}
+@keyframes svChromaCyan {
+  0%, 74%, 84%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+  75% { opacity: 0.9; transform: translate(-3px, -1px); clip-path: inset(10% 0 55% 0); }
+  78% { opacity: 0.85; transform: translate(2px, 1px); clip-path: inset(58% 0 12% 0); }
+  81% { opacity: 0.7; transform: translate(-4px, 0); clip-path: inset(25% 0 40% 0); }
+}
+@keyframes svChromaPink {
+  0%, 66%, 76%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+  68% { opacity: 0.9; transform: translate(3px, 1px); clip-path: inset(45% 0 15% 0); }
+  71% { opacity: 0.85; transform: translate(-3px, -1px); clip-path: inset(12% 0 60% 0); }
+  74% { opacity: 0.7; transform: translate(4px, 0); clip-path: inset(65% 0 8% 0); }
+}
+@keyframes svBubbleGlitchA {
+  0%, 82%, 90%, 100% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: none;
+  }
+  83% {
+    transform: translate3d(-4px, 0, 0) skewX(-3deg);
+    box-shadow: 3px 0 0 rgba(56, 189, 248, 0.75), -3px 0 0 rgba(244, 114, 182, 0.75);
+  }
+  86% {
+    transform: translate3d(4px, -1px, 0) skewX(2.5deg);
+    box-shadow: -3px 0 0 rgba(56, 189, 248, 0.75), 3px 0 0 rgba(244, 114, 182, 0.75);
+  }
+  88% {
+    transform: translate3d(-2px, 1px, 0);
+    box-shadow: 2px 0 0 rgba(192, 132, 252, 0.7);
+  }
+}
+@keyframes svBubbleGlitchB {
+  0%, 70%, 78%, 100% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: none;
+  }
+  72% {
+    transform: translate3d(3px, 0, 0) skewX(2deg);
+    box-shadow: -2.5px 0 0 rgba(244, 114, 182, 0.7), 2.5px 0 0 rgba(56, 189, 248, 0.7);
+  }
+  75% {
+    transform: translate3d(-3px, 0, 0) skewX(-2deg);
+    box-shadow: 2.5px 0 0 rgba(56, 189, 248, 0.65);
+  }
+}
+@keyframes svClockGlitch {
+  0%, 84%, 92%, 100% { text-shadow: none; transform: translateX(0); }
+  86% { text-shadow: -2px 0 #38bdf8, 2px 0 #f472b6; transform: translateX(1.5px); }
+  89% { text-shadow: 2px 0 #38bdf8, -2px 0 #f472b6; transform: translateX(-1.5px); }
+}

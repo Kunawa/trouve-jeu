@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#000000" />
-  <title>Trouvé — Téléphone Perdu (Démo)</title>
+  <title>Rose is Alive</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -64,7 +64,7 @@
         <!-- Clean Liquid Glass Status Toast -->
         <div class="system-toast liquid-glass hidden" id="system-toast"></div>
 
-        <!-- Life is Strange / Telltale Consequence Notification Banner -->
+        <!-- Consequence Notification Banner -->
         <div class="consequence-banner liquid-glass hidden" id="consequence-banner" role="status" aria-live="polite">
           <div class="conseq-crest" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -136,8 +136,8 @@
             <!-- Music Mini-Player Liquid Glass Tile -->
             <div class="cc-tile cc-music-box liquid-glass">
               <div class="cc-music-info">
-                <div class="cc-music-title" id="cc-music-title">Midnight Echoes</div>
-                <div class="cc-music-artist" id="cc-music-artist">NEON PULSE</div>
+                <div class="cc-music-title" id="cc-music-title">Aucune piste</div>
+                <div class="cc-music-artist" id="cc-music-artist">Musique</div>
               </div>
               <div class="cc-music-ctrls">
                 <button type="button" class="cc-m-btn" id="cc-m-prev" aria-label="Précédent">
@@ -180,7 +180,7 @@
 
             <!-- Bottom Quick Shortcuts Row (4 Liquid Glass buttons) -->
             <div class="cc-tile cc-bottom-row">
-              <button type="button" class="cc-square-btn liquid-glass" id="cc-torch" title="Lampe torche (Vrai flash)">
+              <button type="button" class="cc-square-btn liquid-glass" id="cc-torch" title="Lampe torche">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 2h10v3l-2 3v14H9V8L7 5V2z"/><path d="M12 11v3"/></svg>
               </button>
               <button type="button" class="cc-square-btn liquid-glass" id="cc-calc" title="Calculette">
@@ -233,29 +233,10 @@
           </div>
 
           <div class="lock-bottom-stack">
-            <div class="lock-notifs" id="lock-notifs">
-              <div class="lock-notif liquid-glass" data-open-passcode="true">
-                <div class="ln-icon ln-msg">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.3 3 11.4c0 2.3 1.2 4.3 3.1 5.7-.2 1.3-.8 2.4-1.6 3.1 1.6.1 3.2-.4 4.4-1.2 1 .3 2 .5 3.1.5 5.1 0 9-3.3 9-7.4S17.1 4 12 4z"/></svg>
-                </div>
-                <div class="ln-content">
-                  <div class="ln-row"><strong>Lyza</strong><span>il y a 11 min</span></div>
-                  <div class="ln-preview">3 nouveaux messages (contenu masqué)</div>
-                </div>
-              </div>
-              <div class="lock-notif liquid-glass" data-open-passcode="true">
-                <div class="ln-icon ln-phone">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 3.8c.4-.4 1-.5 1.5-.2l2.6 1.8c.5.3.7 1 .4 1.5l-1 2a10 10 0 004.8 4.8l2-1c.5-.3 1.2-.1 1.5.4l1.8 2.6c.3.5.2 1.1-.2 1.5l-1.3 1.3c-1.2 1.2-3 1.5-4.5.8-4.4-2.1-8-5.7-10.1-10.1-.7-1.5-.4-3.3.8-4.5l1.7-1.1z"/></svg>
-                </div>
-                <div class="ln-content">
-                  <div class="ln-row"><strong>Maman ❤️</strong><span>il y a 4 min</span></div>
-                  <div class="ln-preview">3 appels manqués</div>
-                </div>
-              </div>
-            </div>
+            <div class="lock-notifs" id="lock-notifs"></div>
 
             <div class="lock-quick-actions">
-              <button type="button" class="lock-circle-btn liquid-glass" id="lock-torch-btn" aria-label="Lampe torche" title="Lampe torche (Vrai flash)">
+              <button type="button" class="lock-circle-btn liquid-glass" id="lock-torch-btn" aria-label="Lampe torche" title="Lampe torche">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10v3l-2 3v14H9V8L7 5V2zm4 9v3h2v-3h-2z"/></svg>
               </button>
 
@@ -349,16 +330,6 @@
           </div>
 
           <div class="home-content" id="home-content">
-            <!-- pOS Recovery Status Widget (damaged phone after interrupted wipe!) -->
-            <div class="recovery-widget liquid-glass" id="recovery-widget" role="button" tabindex="0">
-              <div class="rw-top">
-                <span class="rw-tag"><span class="rw-dot"></span> pOS Recovery • Suppression interrompue</span>
-                <span class="rw-pct" id="rw-pct">18%</span>
-              </div>
-              <div class="rw-bar"><div class="rw-fill" id="rw-fill" style="width:18%;"></div></div>
-              <div class="rw-sub" id="rw-sub">Système endommagé — Fichiers récupérés au compte-gouttes…</div>
-            </div>
-
             <div class="widgets-row">
               <div class="ios-widget widget-weather liquid-glass" data-open-app="weather">
                 <div class="w-city">Campus Nord</div>
@@ -530,7 +501,7 @@
     <aside class="companion-panel liquid-glass" id="companion-panel">
       <div class="cp-header">
         <div>
-          <div class="cp-eyebrow">CHAPITRE 1</div>
+          <div class="cp-eyebrow">ROSE IS ALIVE • CHAPITRE 1</div>
           <h2 class="cp-title">Un téléphone perdu</h2>
         </div>
         <button type="button" class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son" aria-label="Son">

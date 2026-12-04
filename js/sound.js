@@ -4,6 +4,8 @@ class SoundEngine {
     this.ctx = null;
     this.enabled = true;
     this.volume = 0.85;
+    this.tensionEnabled = true;
+    this.vibrateEnabled = true;
     this.ringTimer = null;
     this.ringNodes = [];
     this.musicNodes = null;
@@ -206,7 +208,7 @@ class SoundEngine {
       osc.start(now + offset);
       osc.stop(now + offset + 0.1);
     });
-    if (navigator.vibrate) {
+    if (this.vibrateEnabled && navigator.vibrate) {
       try { navigator.vibrate([40, 50, 40]); } catch (_) {}
     }
   }
@@ -750,7 +752,7 @@ class SoundEngine {
     };
 
     const tick = () => {
-      if (!this._majorLoopTimer) return;
+      if (!this._majorLoopTimer || !this.tensionEnabled) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -928,7 +930,7 @@ class SoundEngine {
       osc.stop(t + 2.35);
     });
 
-    if (navigator.vibrate) {
+    if (this.vibrateEnabled && navigator.vibrate) {
       try { navigator.vibrate([22, 65, 34]); } catch (_) {}
     }
   }

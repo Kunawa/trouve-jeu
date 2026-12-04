@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Trouvé — Téléphone Perdu",
-  "short_name": "Trouvé",
-  "description": "Jeu mobile d'enquête et d'histoire à choix dans un téléphone retrouvé après un concert.",
+  "name": "Rose is Alive",
+  "short_name": "Rose is Alive",
+  "description": "Jeu mobile d'enquête et d'histoire à choix dans un téléphone perdu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -139,8 +139,33 @@ function scanJsonDir(relDir) {
   return items;
 }
 
+function readOptionalJson(relPath, fallback) {
+  const p = path.join(root, relPath);
+  if (!fs.existsSync(p)) return fallback;
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (err) {
+    console.warn(`⚠️ Erreur JSON dans ${relPath} : ${err.message}`);
+    return fallback;
+  }
+}
+
 const customMessageScenarios = scanJsonDir('scenario/messages');
 const customCallScenarios = scanJsonDir('scenario/appels');
+
+const customAppsData = {
+  kefa: readOptionalJson('scenario/kefa.json', null),
+  notes: readOptionalJson('scenario/notes.json', null),
+  photos: readOptionalJson('scenario/photos.json', null),
+  dictaphone: readOptionalJson('scenario/dictaphone.json', null),
+  surfari: readOptionalJson('scenario/surfari.json', null),
+  banque: readOptionalJson('scenario/banque.json', null),
+  amazoof: readOptionalJson('scenario/amazoof.json', null),
+  voicemails: readOptionalJson('scenario/voicemails.json', null),
+  musique: readOptionalJson('scenario/musique.json', null),
+  contacts: readOptionalJson('scenario/contacts.json', null),
+  plans: readOptionalJson('scenario/plans.json', null),
+};
 
 const mediaManifest = {
   photos: scanDir('media/photos', [...IMG_EXTS, ...VID_EXTS]),
@@ -156,6 +181,7 @@ const mediaManifest = {
     messages: customMessageScenarios,
     appels: customCallScenarios,
   },
+  apps: customAppsData,
 };
 
 fs.writeFileSync(
