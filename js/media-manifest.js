@@ -438,8 +438,8 @@ export const USER_MEDIA = {
           "debut": [
             {
               "texte": "Bonsoir, j'ai trouvé ce téléphone par terre près de la BU du campus. Je pense le déposer au commissariat.",
-              "majeur": false,
-              "notificationConsequence": "",
+              "majeur": true,
+              "notificationConsequence": "Cette action aura des conséquences…",
               "souvenir": "",
               "siSouvenir": "",
               "delaiLecture": 2200,
@@ -458,8 +458,8 @@ export const USER_MEDIA = {
             },
             {
               "texte": "Salut, je vais bien plus besoin de t'inquiéter ;)",
-              "majeur": false,
-              "notificationConsequence": "",
+              "majeur": true,
+              "notificationConsequence": "Cette action aura des conséquences…",
               "souvenir": "",
               "siSouvenir": "",
               "delaiLecture": 2200,
@@ -597,6 +597,8 @@ export const USER_MEDIA = {
         "suitesCommunes": [],
         "messagesCommuns": {},
         "etapeNoms": {},
+        "messagesCommunsPos": {},
+        "messagesCommunsNeg": {},
         "_fileKey": "clemence"
       }
     ],
@@ -762,6 +764,6 @@ export const USER_MEDIA = {
     "musique": [],
     "contacts": null,
     "plans": [],
-    "fichiers": null
+    "fichiers": []
   }
 };
