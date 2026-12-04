@@ -211,6 +211,101 @@
       "qui": "moi",
       "texte": "Oui je vais lui bouffer les seins",
       "heure": "9:05"
+    },
+    {
+      "qui": "date",
+      "texte": "Jeudi 2 juillet",
+      "heure": ""
+    },
+    {
+      "qui": "autre",
+      "texte": "On est au resto on t'attend",
+      "heure": "12:34"
+    },
+    {
+      "qui": "moi",
+      "texte": "Comment ça vous m'attendez j'y suis déjà ?",
+      "heure": "12:34"
+    },
+    {
+      "qui": "autre",
+      "texte": "Ok on te voit, t'es dans le mauvais resto mdrrr",
+      "heure": "12:34"
+    },
+    {
+      "qui": "autre",
+      "texte": "On a dit celui d'EN FACE de O'Pizza 😂",
+      "heure": "12:34"
+    },
+    {
+      "qui": "moi",
+      "texte": "Ah",
+      "heure": "12:34"
+    },
+    {
+      "qui": "moi",
+      "texte": "Bon tant mieux y'avait un mec trop chelou qui me fixait",
+      "heure": "12:35"
+    },
+    {
+      "qui": "date",
+      "texte": "samedi 11 juillet",
+      "heure": ""
+    },
+    {
+      "qui": "moi",
+      "texte": "Avec Clem et Laura on est chaud d'aller au cinéma voir \"L'Homme de Toile\", tu viens ? La séance est à 18:25 à Ciné'Alpes comme d'hab",
+      "heure": "17:02"
+    },
+    {
+      "qui": "autre",
+      "texte": "Yesss prenez moi des places je vais arriver vers 18:30, avec les pubs je devrais rien rater",
+      "heure": "17:08"
+    },
+    {
+      "qui": "moi",
+      "texte": "👍",
+      "heure": "17:08"
+    },
+    {
+      "qui": "date",
+      "texte": "Dimanche 12 juillet",
+      "heure": ""
+    },
+    {
+      "qui": "moi",
+      "texte": "Je repense au gars que j'ai vu à O'Pizza qui me fixait bizarrement",
+      "heure": "15:12"
+    },
+    {
+      "qui": "autre",
+      "texte": "Laisse tomber Rose, c'est un vieux mec y'en a partout tu le sais",
+      "heure": "15:12"
+    },
+    {
+      "qui": "moi",
+      "texte": "Oui mais le problème c'est qu'il me disait quelque chose 😕",
+      "heure": "15:13"
+    },
+    {
+      "qui": "moi",
+      "texte": "Je crois que je le connais, mais j'suis vraiment pas sûre de l'info",
+      "heure": "15:13"
+    },
+    {
+      "qui": "autre",
+      "texte": "Passe à autre chose",
+      "heure": "15:13"
+    },
+    {
+      "qui": "moi",
+      "texte": "Ok",
+      "heure": "15:13"
+    },
+    {
+      "qui": "date",
+      "texte": "Mercredi 26 août",
+      "heure": ""
     }
   ],
   "etapeDepart": "debut",
