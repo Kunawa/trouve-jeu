@@ -490,8 +490,8 @@ export const USER_MEDIA = {
               "reponses": [
                 {
                   "qui": "autre",
-                  "texte": "Qu'est-ce qui me dit que ce n'est pas toi qui a fait du mal à Rose ?",
-                  "heure": "",
+                  "texte": "Qu'est-ce qui me dit que tu n'as pas fait du mal à Rose ??",
+                  "heure": "19:13",
                   "tempsEcriture": 1900
                 }
               ],
@@ -505,11 +505,49 @@ export const USER_MEDIA = {
               "souvenir": "",
               "siSouvenir": "",
               "delaiLecture": 2200,
-              "reponses": [],
-              "suivant": null
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "C'est à cause de toi que Rose ne donne plus de nouvelles ?!",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "commune_suite_commune_2_bodr"
             }
           ],
-          "debut_1_1": [],
+          "debut_1_1": [
+            {
+              "texte": "Je n'ai aucune raison de faire du mal à qui que ce soit. Je vous assure avoir simplement trouver ce téléphone près de la BU.",
+              "heure": "19:13",
+              "majeur": false,
+              "notificationConsequence": "",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": false,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_1_1_1"
+            },
+            {
+              "texte": "Peut-être parce que je compte aller au commissariat ?",
+              "heure": "",
+              "majeur": false,
+              "notificationConsequence": "",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": false,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_1_1_2"
+            }
+          ],
           "debut_1_1_1": [],
           "debut_2": [
             {
@@ -532,16 +570,25 @@ export const USER_MEDIA = {
             }
           ],
           "debut_2_1": [],
-          "commune_suite_commune_1_1": []
+          "commune_suite_commune_1_1": [],
+          "debut_1_1_2": [],
+          "debut_1_2": [],
+          "debut_1_2_1": [],
+          "commune_suite_commune_2_bodr": []
         },
         "suitesCommunes": [
           {
             "id": "commune_suite_commune_1_1",
             "nom": "Suite commune 1"
+          },
+          {
+            "id": "commune_suite_commune_2_bodr",
+            "nom": "Suite commune 2"
           }
         ],
         "messagesCommuns": {
-          "commune_suite_commune_1_1": []
+          "commune_suite_commune_1_1": [],
+          "commune_suite_commune_2_bodr": []
         },
         "_fileKey": "clemence"
       }
@@ -666,16 +713,28 @@ export const USER_MEDIA = {
     ]
   },
   "apps": {
-    "kefa": null,
-    "notes": null,
-    "photos": null,
-    "dictaphone": null,
-    "surfari": null,
-    "banque": null,
-    "amazoof": null,
-    "voicemails": null,
-    "musique": null,
+    "kefa": {
+      "profils": {},
+      "publications": [],
+      "dms": []
+    },
+    "notes": [],
+    "photos": [],
+    "dictaphone": [],
+    "surfari": [],
+    "banque": {
+      "solde": "1 248,60 €",
+      "carte": "4912",
+      "iban": "FR76 •••• 9042",
+      "transactions": []
+    },
+    "amazoof": {
+      "commandes": [],
+      "catalogue": []
+    },
+    "voicemails": [],
+    "musique": [],
     "contacts": null,
-    "plans": null
+    "plans": []
   }
 };
