@@ -533,8 +533,15 @@ export const USER_MEDIA = {
               "finConversation": false,
               "enAttente": false,
               "declencheurs": [],
-              "reponses": [],
-              "suivant": "debut_1_1_1"
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Ok, je vais faire mes recherches sur toi. Garde le téléphone de Rose pour le moment.",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "debut_1_1_2"
             },
             {
               "texte": "Je vous ai dit que j'allais le rendre au commissariat !",
@@ -548,7 +555,32 @@ export const USER_MEDIA = {
               "finConversation": false,
               "enAttente": false,
               "declencheurs": [],
-              "reponses": [],
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Non...",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "qui": "autre",
+                  "texte": "Garde le téléphone",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "qui": "autre",
+                  "texte": "Je ne fais pas confiance à la police. Je vais faire mes recherches sur toi Soren.",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "qui": "autre",
+                  "texte": "Je ne te fais pas confiance non plus, mais si tu n'as vraiment rien fait à Rose, il faut utiliser le téléphone pour retrouver Rose le plus vite possible",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
               "suivant": "debut_1_1_2"
             }
           ],
@@ -570,7 +602,8 @@ export const USER_MEDIA = {
                   "tempsEcriture": 1900
                 }
               ],
-              "suivant": "debut_1"
+              "suivant": "debut_1",
+              "reaction": "enerve"
             },
             {
               "texte": "Je révise tranquillement 😁📝",
@@ -584,15 +617,62 @@ export const USER_MEDIA = {
               "finConversation": false,
               "enAttente": false,
               "declencheurs": [],
-              "reponses": [],
-              "suivant": "debut_2_2"
+              "reponses": [
+                {
+                  "qui": "autre",
+                  "texte": "Tu n'es pas Rose",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                },
+                {
+                  "qui": "autre",
+                  "texte": "DIS MOI T'ES QUI !",
+                  "heure": "",
+                  "tempsEcriture": 1900
+                }
+              ],
+              "suivant": "debut_1"
             }
           ],
           "debut_2_1": [],
-          "debut_1_1_2": [],
+          "debut_1_1_2": [
+            {
+              "texte": "Ok je comprends, je ferais tout pour aider.",
+              "heure": "",
+              "majeur": false,
+              "notificationConsequence": "",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": true,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_1_1_2_1",
+              "reaction": "coeur"
+            },
+            {
+              "texte": "D'accord si tu veux, mais j'ai autre chose à faire aussi.",
+              "heure": "",
+              "majeur": false,
+              "notificationConsequence": "",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": true,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_1_1_2_2"
+            }
+          ],
           "debut_1_2": [],
           "debut_1_2_1": [],
-          "debut_2_2": []
+          "debut_2_2": [],
+          "debut_1_1_2_1": [],
+          "debut_1_1_2_2": []
         },
         "suitesCommunes": [],
         "messagesCommuns": {},
@@ -741,7 +821,13 @@ export const USER_MEDIA = {
           "contenu": "Jumbi vient littéralement de chier sur mon clavier, on décale le live de 2h le temps de nettoyer XD",
           "likes": 24294,
           "rekefs": 3943,
-          "reponses": []
+          "reponses": [
+            {
+              "pseudo": "",
+              "date": "",
+              "contenu": ""
+            }
+          ]
         }
       ],
       "dms": []
