@@ -738,6 +738,156 @@ export const USER_MEDIA = {
             "qui": "moi",
             "texte": "Ok bah demande lui elle veut boire quoi mdrrr",
             "heure": "8:28"
+          },
+          {
+            "qui": "date",
+            "texte": "samedi 20 juin",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Salut Lyza tu peux m'envoyer le cours du prof de l'UE Journalisme par mail stp, j'ai plus accès à MyCampus",
+            "heure": "14:06"
+          },
+          {
+            "qui": "moi",
+            "texte": "STP J'AI UN PIC DE MOTIVATION JE DOIS EN PROFITER",
+            "heure": "14:11"
+          },
+          {
+            "qui": "moi",
+            "texte": "IL S'ESTOMPE VIIIITEEEEEEE",
+            "heure": "14:14"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je t'ai envoyé ! Désolé j'aidais mon père sur un truc",
+            "heure": "14:21"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je regarde un film, mais merci !",
+            "heure": "14:21"
+          },
+          {
+            "qui": "autre",
+            "texte": "...",
+            "heure": "14:21"
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": "19:50"
+          },
+          {
+            "qui": "moi",
+            "texte": "?",
+            "heure": "19:59"
+          },
+          {
+            "qui": "moi",
+            "texte": "Quoi j'étais sous la douche",
+            "heure": "20:00"
+          },
+          {
+            "qui": "autre",
+            "texte": "Nouveau gossip c'est une dinguerie",
+            "heure": "20:00"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je t'appelle dans 2min",
+            "heure": "20:01"
+          },
+          {
+            "qui": "date",
+            "texte": "jeudi 25 juin",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Meuf j'suis pas en retard ce matin c'est une folie !!",
+            "heure": "8:01"
+          },
+          {
+            "qui": "moi",
+            "texte": "J'me suis réveillé tôt par miracle, j'entends les oiseaux chanter",
+            "heure": "8:01"
+          },
+          {
+            "qui": "moi",
+            "texte": "La vie est belle 🥰",
+            "heure": "8:01"
+          },
+          {
+            "qui": "moi",
+            "texte": "Préviens le prof que je serai en retard",
+            "heure": "8:29"
+          },
+          {
+            "qui": "autre",
+            "texte": "Mais mdr j'ai failli te croire en plus",
+            "heure": "8:30"
+          },
+          {
+            "qui": "moi",
+            "texte": "Mais c'est à cause du TRAM POUR UNE FOIS QUE J'ARRIVAIS À L'HEURE",
+            "heure": "8:30"
+          },
+          {
+            "qui": "date",
+            "texte": "lundi 29 juin",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "T'es où ?",
+            "heure": "8:41"
+          },
+          {
+            "qui": "moi",
+            "texte": "Comment ça j'suis où ??",
+            "heure": "9:03"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ok meuf super",
+            "heure": "9:03"
+          },
+          {
+            "qui": "moi",
+            "texte": "?? Me dis pas que y'a cours aujourd'hui ??",
+            "heure": "9:04"
+          },
+          {
+            "qui": "autre",
+            "texte": "Bah si on est lundi quoi",
+            "heure": "9:04"
+          },
+          {
+            "qui": "moi",
+            "texte": "C'EST TOUJOURS PAS LES VACANCES ???????????????????????",
+            "heure": "9:04"
+          },
+          {
+            "qui": "autre",
+            "texte": "NON VIENS",
+            "heure": "9:04"
+          },
+          {
+            "qui": "autre",
+            "texte": "Et Clem te dit qu'elle va t'étrangler parce que tu réponds à mes messages et pas aux seins",
+            "heure": "9:05"
+          },
+          {
+            "qui": "autre",
+            "texte": "siens*",
+            "heure": "9:05"
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui je vais lui bouffer les seins",
+            "heure": "9:05"
           }
         ],
         "etapeDepart": "debut",
