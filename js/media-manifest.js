@@ -438,7 +438,7 @@ export const USER_MEDIA = {
           "debut": [
             {
               "texte": "Bonsoir, j'ai trouvé ce téléphone par terre près de la BU du campus. Je pense le déposer au commissariat.",
-              "majeur": true,
+              "majeur": false,
               "notificationConsequence": "Cette action aura des conséquences…",
               "souvenir": "",
               "siSouvenir": "",
@@ -458,7 +458,7 @@ export const USER_MEDIA = {
             },
             {
               "texte": "Salut, je vais bien plus besoin de t'inquiéter ;)",
-              "majeur": true,
+              "majeur": false,
               "notificationConsequence": "Cette action aura des conséquences…",
               "souvenir": "",
               "siSouvenir": "",
