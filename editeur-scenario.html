@@ -198,6 +198,54 @@
     .t-tag.merge { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
     .t-tag.trig { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .t-tag.end { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .t-tag.stage-name { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .t-tag-x {
+      margin-left: 4px; cursor: pointer; font-weight: 900; color: #fca5a5;
+      padding: 0 3px; border-radius: 99px;
+    }
+    .t-tag-x:hover { background: rgba(239, 68, 68, 0.35); color: #fff; }
+    .t-node-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .t-node-head { display: flex; align-items: stretch; gap: 4px; }
+    .t-node-head .t-node { flex: 1; min-width: 0; }
+    .t-mini-acts { display: flex; flex-direction: column; gap: 3px; justify-content: center; }
+    .t-mini-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 11px; font-weight: 800; padding: 0;
+    }
+    .t-mini-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .t-mini-btn.del { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .t-mini-btn.del:hover { background: rgba(239, 68, 68, 0.3); color: #fff; }
+    .t-connect-banner {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      border-radius: 11px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: #f5d0fe;
+    }
+    .t-node.connect-target {
+      border: 1.5px dashed #38bdf8 !important;
+      background: rgba(56, 189, 248, 0.12) !important;
+    }
+    .t-node.connect-target:hover {
+      background: rgba(56, 189, 248, 0.26) !important;
+    }
+    .branch-flow-bar {
+      background: rgba(20, 25, 42, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .bf-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px;
+      background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(192, 132, 252, 0.45); color: #e9d5ff;
+    }
+    .bf-pill.own {
+      background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #cbd5e1;
+    }
     .t-conv-card {
       background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
       border-radius: 13px; padding: 10px 11px; margin-bottom: 6px;
@@ -597,9 +645,34 @@
       </div>
       <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Cochez les choix qui mènent vers cette suite commune :</div>
       <div class="modal-list" id="merge-choices-list"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-        <button type="button" class="btn" id="merge-cancel">Annuler</button>
-        <button type="button" class="btn btn-purple" id="merge-confirm">Relier les choix cochés</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+        <button type="button" class="btn btn-danger" id="merge-delete-suite" style="display:none;">Supprimer cette suite</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn" id="merge-cancel">Annuler</button>
+          <button type="button" class="btn btn-purple" id="merge-confirm">Enregistrer les liens</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Choice Modal -->
+  <div class="modal-backdrop" id="reuse-modal">
+    <div class="modal-card">
+      <div class="panel-head">
+        <strong style="font-size:15px;">Réutiliser un choix existant</strong>
+        <button type="button" class="btn btn-sm" id="reuse-modal-close">✕</button>
+      </div>
+      <div class="field">
+        <label>Comportement de la suite</label>
+        <select id="reuse-mode-select">
+          <option value="linked">Partager la même suite (mène au même scénario)</option>
+          <option value="copy">Copier indépendamment (créer une branche séparée)</option>
+        </select>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Cliquez sur un choix déjà écrit pour l’insérer ici :</div>
+      <div class="modal-list" id="reuse-choices-list"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn" id="reuse-cancel">Fermer</button>
       </div>
     </div>
   </div>
@@ -649,6 +722,7 @@
     let openChoiceOpts = null;
     let editingBubble = null; // { scope: 'old'|'reply'|'shared'|'choice', idx, stage, choiceIdx }
     let treeViewMode = 'current'; // 'current' | 'all'
+    let connectingFrom = null; // { stage, choiceIdx, label } when picking a target in the tree!
     let expandedKefaPost = null;
 
     const $ = (id) => document.getElementById(id);
@@ -709,6 +783,7 @@
       if (!m.etapes[m.etapeDepart]) m.etapes[m.etapeDepart] = [];
       if (!Array.isArray(m.suitesCommunes)) m.suitesCommunes = [];
       if (!m.messagesCommuns || typeof m.messagesCommuns !== 'object') m.messagesCommuns = {};
+      if (!m.etapeNoms || typeof m.etapeNoms !== 'object') m.etapeNoms = {};
       return m;
     }
 
@@ -874,13 +949,109 @@
 
     function getStageLabel(m, stageKey) {
       if (!stageKey) return 'Fin';
-      if (stageKey === m.etapeDepart) return 'Départ';
+      if (stageKey === m.etapeDepart) return (m.etapeNoms && m.etapeNoms[stageKey]) || 'Départ';
       const suite = (m.suitesCommunes || []).find((s) => s.id === stageKey);
       if (suite) return suite.nom;
+      if (m.etapeNoms && m.etapeNoms[stageKey]) return m.etapeNoms[stageKey];
       const entries = getAllChoiceEntries(m);
       const owner = entries.find((e) => e.choice.suivant === stageKey);
       if (owner) return `Suite du Choix ${owner.num}`;
       return stageKey;
+    }
+
+    function getOwnStageKey(stageKey, choiceIdx) {
+      return `${stageKey}_${choiceIdx + 1}`;
+    }
+
+    function isChoiceLinkedElsewhere(m, stageKey, choiceIdx, ch) {
+      if (!ch || !ch.suivant) return false;
+      if (m.suitesCommunes.some((s) => s.id === ch.suivant)) return true;
+      const own = getOwnStageKey(stageKey, choiceIdx);
+      return ch.suivant !== own;
+    }
+
+    function unlinkChoice(m, stageKey, choiceIdx) {
+      const ch = (m.etapes[stageKey] || [])[choiceIdx];
+      if (!ch) return;
+      const own = getOwnStageKey(stageKey, choiceIdx);
+      ch.suivant = own;
+      if (!m.etapes[own]) m.etapes[own] = [];
+      markDirty(m);
+    }
+
+    function deleteSuiteCommune(m, suiteId) {
+      ensureMsgShape(m);
+      // Automatically unlink every choice pointing to this suite commune (preserving all messages!)
+      Object.entries(m.etapes).forEach(([sk, arr]) => {
+        (arr || []).forEach((ch, ci) => {
+          if (ch.suivant === suiteId) {
+            const own = getOwnStageKey(sk, ci);
+            ch.suivant = own;
+            if (!m.etapes[own]) m.etapes[own] = [];
+          }
+        });
+      });
+      m.suitesCommunes = m.suitesCommunes.filter((s) => s.id !== suiteId);
+      delete m.messagesCommuns[suiteId];
+      if (m.etapes[suiteId] && m.etapes[suiteId].length === 0) delete m.etapes[suiteId];
+      if (m.etapeNoms) delete m.etapeNoms[suiteId];
+      if (gamePath.some((s) => s.directStage === suiteId)) gamePath = [];
+      if (connectingFrom) connectingFrom = null;
+      markDirty(m);
+    }
+
+    function openReuseChoiceModal(m, targetStageKey) {
+      ensureMsgShape(m);
+      const entries = getAllChoiceEntries(m);
+      const list = $('reuse-choices-list');
+      list.innerHTML = entries.length
+        ? entries.map((e, i) => `
+            <button type="button" class="modal-check-row" data-reuse-pick="${i}" style="width:100%;text-align:left;color:#fff;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
+                  <span style="color:#7dd3fc;">Choix ${e.num}</span>
+                  <span style="opacity:0.55;font-weight:500;">(${esc(e.parentLabel)})</span>
+                  <span class="t-tag" style="margin-left:auto;">${(e.choice.reponses || []).length} rép.</span>
+                </div>
+                <div style="color:#e2e8f0;font-size:12.5px;margin-top:3px;">« ${esc(e.choice.texte || '…')} »</div>
+                ${e.choice.suivant ? `<div style="color:#d8b4fe;font-size:10.5px;margin-top:3px;">↳ Mène vers : ${esc(getStageLabel(m, e.choice.suivant))}</div>` : ''}
+              </div>
+            </button>
+          `).join('')
+        : `<div style="color:var(--muted);font-size:12.5px;padding:12px;">Écrivez d’abord un premier choix dans la discussion pour pouvoir le réutiliser ailleurs.</div>`;
+
+      const modal = $('reuse-modal');
+      modal.classList.add('open');
+      const close = () => modal.classList.remove('open');
+      $('reuse-modal-close').onclick = close;
+      $('reuse-cancel').onclick = close;
+
+      list.querySelectorAll('[data-reuse-pick]').forEach((btn) => {
+        btn.onclick = () => {
+          const src = entries[parseInt(btn.dataset.reusePick, 10)].choice;
+          const mode = $('reuse-mode-select').value;
+          const clone = JSON.parse(JSON.stringify(src));
+          if (!m.etapes[targetStageKey]) m.etapes[targetStageKey] = [];
+          const ci = m.etapes[targetStageKey].length;
+          if (mode === 'linked') {
+            if (!src.suivant) {
+              const sharedKey = `${entries[parseInt(btn.dataset.reusePick, 10)].stageKey}_${entries[parseInt(btn.dataset.reusePick, 10)].choiceIdx + 1}`;
+              src.suivant = sharedKey;
+              if (!m.etapes[sharedKey]) m.etapes[sharedKey] = [];
+            }
+            clone.suivant = src.suivant;
+          } else {
+            const ownKey = getOwnStageKey(targetStageKey, ci);
+            clone.suivant = ownKey;
+            if (!m.etapes[ownKey]) m.etapes[ownKey] = [];
+          }
+          m.etapes[targetStageKey].push(clone);
+          markDirty(m);
+          close();
+          renderStage();
+          toast(mode === 'linked' ? 'Choix réutilisé (relié à la même suite) !' : 'Choix copié indépendamment !');
+        };
+      });
     }
 
     function getActiveConsequenceNotes(m) {
@@ -925,33 +1096,40 @@
       gamePath = [{ directStage: targetStage, label: getStageLabel(m, targetStage) }];
     }
 
-    function openMergeModal(m) {
+    function openMergeModal(m, preselectSuiteId = null) {
       ensureMsgShape(m);
       const sel = $('merge-target-select');
+      const delBtn = $('merge-delete-suite');
       sel.innerHTML = `<option value="__new__">+ Créer une nouvelle suite commune</option>` +
-        m.suitesCommunes.map((s) => `<option value="${esc(s.id)}">Relier à : ${esc(s.nom)}</option>`).join('');
-
-      const toggleNewName = () => {
-        $('merge-new-name-wrap').style.display = sel.value === '__new__' ? 'flex' : 'none';
-      };
-      sel.onchange = toggleNewName;
-      toggleNewName();
-      $('merge-new-name').value = `Suite commune ${m.suitesCommunes.length + 1}`;
+        m.suitesCommunes.map((s) => `<option value="${esc(s.id)}">Suite : ${esc(s.nom)}</option>`).join('');
+      if (preselectSuiteId && m.suitesCommunes.some((s) => s.id === preselectSuiteId)) {
+        sel.value = preselectSuiteId;
+      }
 
       const entries = getAllChoiceEntries(m);
       const list = $('merge-choices-list');
-      list.innerHTML = entries.length
-        ? entries.map((e, i) => `
-            <label class="modal-check-row">
-              <input type="checkbox" data-merge-idx="${i}" ${sel.value !== '__new__' && e.choice.suivant === sel.value ? 'checked' : ''} />
-              <div style="flex:1;min-width:0;">
-                <div style="font-weight:700;">Choix ${e.num} <span style="opacity:0.55;font-weight:500;">(${esc(e.parentLabel)})</span></div>
-                <div style="color:#cbd5e1;font-size:12px;margin-top:2px;">« ${esc(e.choice.texte || '…')} »</div>
-                ${e.choice.noteConsequenceEditeur ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:2px;">★ ${esc(e.choice.noteConsequenceEditeur)}</div>` : ''}
-              </div>
-            </label>
-          `).join('')
-        : `<div style="color:var(--muted);font-size:12.5px;padding:12px;">Ajoutez d’abord des choix de réponse dans « Discussion de jeu ».</div>`;
+
+      const renderCheckboxes = () => {
+        const curTarget = sel.value;
+        $('merge-new-name-wrap').style.display = curTarget === '__new__' ? 'flex' : 'none';
+        delBtn.style.display = curTarget === '__new__' ? 'none' : 'inline-flex';
+        list.innerHTML = entries.length
+          ? entries.map((e, i) => `
+              <label class="modal-check-row">
+                <input type="checkbox" data-merge-idx="${i}" ${curTarget !== '__new__' && e.choice.suivant === curTarget ? 'checked' : ''} />
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;">Choix ${e.num} <span style="opacity:0.55;font-weight:500;">(${esc(e.parentLabel)})</span></div>
+                  <div style="color:#cbd5e1;font-size:12px;margin-top:2px;">« ${esc(e.choice.texte || '…')} »</div>
+                  ${e.choice.noteConsequenceEditeur ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:2px;">★ ${esc(e.choice.noteConsequenceEditeur)}</div>` : ''}
+                </div>
+              </label>
+            `).join('')
+          : `<div style="color:var(--muted);font-size:12.5px;padding:12px;">Ajoutez d’abord des choix de réponse dans « Discussion de jeu ».</div>`;
+      };
+
+      sel.onchange = renderCheckboxes;
+      $('merge-new-name').value = `Suite commune ${m.suitesCommunes.length + 1}`;
+      renderCheckboxes();
 
       const modal = $('merge-modal');
       modal.classList.add('open');
@@ -959,26 +1137,44 @@
       const close = () => modal.classList.remove('open');
       $('merge-modal-close').onclick = close;
       $('merge-cancel').onclick = close;
+      delBtn.onclick = () => {
+        const targetId = sel.value;
+        const suite = m.suitesCommunes.find((s) => s.id === targetId);
+        if (!suite) return;
+        if (!confirm(`Supprimer « ${suite.nom} » et délier tous ses choix ? (Aucun message n'est perdu)`)) return;
+        deleteSuiteCommune(m, targetId);
+        close();
+        renderStage();
+        toast(`Suite « ${suite.nom} » supprimée et choix déliés.`);
+      };
       $('merge-confirm').onclick = () => {
-        const checked = Array.from(list.querySelectorAll('[data-merge-idx]:checked')).map((cb) => entries[parseInt(cb.dataset.mergeIdx, 10)]);
-        if (!checked.length) { toast('Cochez au moins un choix.', true); return; }
+        const checkedSet = new Set(Array.from(list.querySelectorAll('[data-merge-idx]:checked')).map((cb) => parseInt(cb.dataset.mergeIdx, 10)));
         let targetId = sel.value;
         if (targetId === '__new__') {
+          if (!checkedSet.size) { toast('Cochez au moins un choix.', true); return; }
           const name = $('merge-new-name').value.trim() || `Suite commune ${m.suitesCommunes.length + 1}`;
           targetId = `commune_${slugify(name)}_${Date.now().toString(36).slice(-4)}`;
           m.suitesCommunes.push({ id: targetId, nom: name });
           if (!m.etapes[targetId]) m.etapes[targetId] = [];
           if (!m.messagesCommuns[targetId]) m.messagesCommuns[targetId] = [];
         }
-        checked.forEach((e) => {
-          e.choice.suivant = targetId;
+        let linkedCount = 0;
+        let unlinkedCount = 0;
+        entries.forEach((e, i) => {
+          if (checkedSet.has(i)) {
+            e.choice.suivant = targetId;
+            linkedCount += 1;
+          } else if (e.choice.suivant === targetId) {
+            unlinkChoice(m, e.stageKey, e.choiceIdx);
+            unlinkedCount += 1;
+          }
         });
         markDirty(m);
         close();
         msgMode = 'game';
         navigateToStage(m, targetId);
         renderStage();
-        toast(`${checked.length} choix relié(s) à la suite commune.`);
+        toast(unlinkedCount ? `${linkedCount} lié(s), ${unlinkedCount} délié(s).` : `${linkedCount} choix relié(s) à la suite commune.`);
       };
     }
 
@@ -1028,6 +1224,7 @@
       const entries = getAllChoiceEntries(activeM);
       const numByRef = new Map(entries.map((e) => [`${e.stageKey}::${e.choiceIdx}`, e.num]));
       const renderedStages = new Set();
+      const isConnecting = Boolean(connectingFrom);
 
       function buildBranch(stageKey, depth = 0) {
         if (!stageKey || depth > 12) return '';
@@ -1036,29 +1233,46 @@
         return choices.map((ch, ci) => {
           const num = numByRef.get(`${stageKey}::${ci}`) || '?';
           const suiteTarget = (activeM.suitesCommunes || []).find((s) => s.id === ch.suivant);
-          const isCur = ch.suivant && ch.suivant === curStage;
+          const linkedElsewhere = isChoiceLinkedElsewhere(activeM, stageKey, ci, ch);
+          const targetLabel = ch.suivant ? getStageLabel(activeM, ch.suivant) : '';
+          const stageCustomName = ch.suivant && activeM.etapeNoms && activeM.etapeNoms[ch.suivant] ? activeM.etapeNoms[ch.suivant] : '';
+          const isCur = ch.suivant && ch.suivant === curStage && !isConnecting;
           const trigs = ch.declencheurs || [];
-          const hasSub = ch.suivant && !suiteTarget && (activeM.etapes[ch.suivant] || []).length > 0 && !renderedStages.has(ch.suivant);
+          const hasSub = ch.suivant && !linkedElsewhere && (activeM.etapes[ch.suivant] || []).length > 0 && !renderedStages.has(ch.suivant);
           if (hasSub) renderedStages.add(ch.suivant);
+          const isSelfConnect = isConnecting && connectingFrom.stage === stageKey && connectingFrom.choiceIdx === ci;
+          const canConnectHere = isConnecting && !isSelfConnect;
+          const connectStageId = ch.suivant || getOwnStageKey(stageKey, ci);
           return `
-            <div>
-              <button type="button" class="t-node ${isCur ? 'active' : ''} ${ch.majeur ? 'major' : ''} ${ch.finConversation ? 'end' : ''}" data-tree-enter-stage="${esc(stageKey)}" data-tree-enter-idx="${ci}">
-                <div class="t-top">
-                  <span style="color:#7dd3fc;">Choix ${num}</span>
-                  <span class="t-txt">${esc(ch.texte || '…')}</span>
-                </div>
-                <div class="t-badges">
-                  ${(ch.reponses || []).length ? `<span class="t-tag">${ch.reponses.length} rép.</span>` : ''}
-                  ${ch.majeur ? `<span class="t-tag" style="background:rgba(244,114,182,0.22);color:#fbcfe8;">Majeur</span>` : ''}
-                  ${ch.noteConsequenceEditeur ? `<span class="t-tag conseq">★ ${esc(ch.noteConsequenceEditeur)}</span>` : ''}
-                  ${suiteTarget ? `<span class="t-tag merge">↳ ${esc(suiteTarget.nom)}</span>` : ''}
-                  ${ch.finConversation ? `<span class="t-tag end">Fin discussion</span>` : ch.enAttente ? `<span class="t-tag">En attente</span>` : ''}
-                  ${trigs.map((tr) => {
-                    const tc = appData.messages.find((x) => x.id === tr.cibleConvId);
-                    return `<span class="t-tag trig">→ ${tr.type === 'notif_sms' ? 'Notif' : 'Débloque'} ${esc(tc ? tc.nom : tr.cibleConvId)}</span>`;
-                  }).join('')}
-                </div>
-              </button>
+            <div class="t-node-wrap">
+              <div class="t-node-head">
+                <button type="button"
+                  class="t-node ${isCur ? 'active' : ''} ${ch.majeur ? 'major' : ''} ${ch.finConversation ? 'end' : ''} ${canConnectHere ? 'connect-target' : ''}"
+                  ${canConnectHere ? `data-tree-connect-to="${esc(connectStageId)}"` : `data-tree-enter-stage="${esc(stageKey)}" data-tree-enter-idx="${ci}"`}>
+                  <div class="t-top">
+                    <span style="color:#7dd3fc;">Choix ${num}</span>
+                    <span class="t-txt">${esc(ch.texte || '…')}</span>
+                    ${canConnectHere ? `<span class="t-tag trig" style="margin-left:auto;flex-shrink:0;">→ Retomber ici</span>` : ''}
+                  </div>
+                  <div class="t-badges">
+                    ${(ch.reponses || []).length ? `<span class="t-tag">${ch.reponses.length} rép.</span>` : ''}
+                    ${stageCustomName && !linkedElsewhere ? `<span class="t-tag stage-name">Étape : ${esc(stageCustomName)}</span>` : ''}
+                    ${ch.majeur ? `<span class="t-tag" style="background:rgba(244,114,182,0.22);color:#fbcfe8;">Majeur</span>` : ''}
+                    ${ch.noteConsequenceEditeur ? `<span class="t-tag conseq">★ ${esc(ch.noteConsequenceEditeur)}</span>` : ''}
+                    ${linkedElsewhere ? `<span class="t-tag merge">↳ ${esc(suiteTarget ? suiteTarget.nom : targetLabel)}<span class="t-tag-x" data-tree-unlink="${esc(stageKey)}:${ci}" title="Délier ce choix">×</span></span>` : ''}
+                    ${ch.finConversation ? `<span class="t-tag end">Fin discussion</span>` : ch.enAttente ? `<span class="t-tag">En attente</span>` : ''}
+                    ${trigs.map((tr) => {
+                      const tc = appData.messages.find((x) => x.id === tr.cibleConvId);
+                      return `<span class="t-tag trig">→ ${tr.type === 'notif_sms' ? 'Notif' : 'Débloque'} ${esc(tc ? tc.nom : tr.cibleConvId)}</span>`;
+                    }).join('')}
+                  </div>
+                </button>
+                ${!isConnecting ? `
+                  <div class="t-mini-acts">
+                    <button type="button" class="t-mini-btn" data-tree-start-connect="${esc(stageKey)}:${ci}" title="Faire retomber ce choix sur une autre étape">↳</button>
+                  </div>
+                ` : ''}
+              </div>
               ${hasSub ? `<div class="t-branch">${buildBranch(ch.suivant, depth + 1)}</div>` : ''}
             </div>
           `;
@@ -1066,9 +1280,22 @@
       }
 
       const startIsCur = curStage === activeM.etapeDepart;
-      let html = `
-        <button type="button" class="t-node ${startIsCur ? 'active' : ''}" data-tree-goto-stage="${esc(activeM.etapeDepart)}">
-          <div class="t-top"><span>Départ de la discussion</span><span class="t-tag">${(activeM.etapes[activeM.etapeDepart] || []).length} choix</span></div>
+      let html = '';
+      if (isConnecting) {
+        html += `
+          <div class="t-connect-banner">
+            <span>Cliquez sur l’étape ou le choix où « ${esc(connectingFrom.label)} » doit retomber</span>
+            <button type="button" class="btn btn-sm" id="tree-cancel-connect">Annuler</button>
+          </div>
+        `;
+      }
+      html += `
+        <button type="button" class="t-node ${startIsCur ? 'active' : ''} ${isConnecting ? 'connect-target' : ''}" ${isConnecting ? `data-tree-connect-to="${esc(activeM.etapeDepart)}"` : `data-tree-goto-stage="${esc(activeM.etapeDepart)}"`}>
+          <div class="t-top">
+            <span>${esc(getStageLabel(activeM, activeM.etapeDepart))}</span>
+            <span class="t-tag">${(activeM.etapes[activeM.etapeDepart] || []).length} choix</span>
+            ${isConnecting ? `<span class="t-tag trig" style="margin-left:auto;">→ Retomber ici</span>` : ''}
+          </div>
         </button>
         <div class="t-branch">${buildBranch(activeM.etapeDepart, 0)}</div>
       `;
@@ -1077,16 +1304,29 @@
         html += `<div style="font-size:10.5px;font-weight:800;color:#d8b4fe;text-transform:uppercase;letter-spacing:0.6px;margin-top:10px;">Suites communes</div>`;
         activeM.suitesCommunes.forEach((s) => {
           const linkedNums = entries.filter((e) => e.choice.suivant === s.id).map((e) => `C${e.num}`);
-          const isCur = curStage === s.id;
+          const isCur = curStage === s.id && !isConnecting;
           const subHtml = buildBranch(s.id, 0);
           html += `
-            <div>
-              <button type="button" class="t-node suite ${isCur ? 'active' : ''}" data-tree-goto-stage="${esc(s.id)}">
-                <div class="t-top"><span>↳ ${esc(s.nom)}</span><span class="t-tag merge">${(activeM.etapes[s.id] || []).length} choix</span></div>
-                <div class="t-badges">
-                  ${linkedNums.length ? `<span class="t-tag">Relié depuis : ${linkedNums.join(', ')}</span>` : `<span class="t-tag">Aucun choix relié</span>`}
-                </div>
-              </button>
+            <div class="t-node-wrap">
+              <div class="t-node-head">
+                <button type="button" class="t-node suite ${isCur ? 'active' : ''} ${isConnecting ? 'connect-target' : ''}" ${isConnecting ? `data-tree-connect-to="${esc(s.id)}"` : `data-tree-goto-stage="${esc(s.id)}"`}>
+                  <div class="t-top">
+                    <span>↳ ${esc(s.nom)}</span>
+                    <span class="t-tag merge">${(activeM.etapes[s.id] || []).length} choix</span>
+                    ${isConnecting ? `<span class="t-tag trig" style="margin-left:auto;">→ Retomber ici</span>` : ''}
+                  </div>
+                  <div class="t-badges">
+                    ${linkedNums.length ? `<span class="t-tag">Relié depuis : ${linkedNums.join(', ')}</span>` : `<span class="t-tag">Aucun choix relié</span>`}
+                  </div>
+                </button>
+                ${!isConnecting ? `
+                  <div class="t-mini-acts">
+                    <button type="button" class="t-mini-btn" data-suite-manage="${esc(s.id)}" title="Cocher / décocher les choix reliés">☑</button>
+                    <button type="button" class="t-mini-btn" data-suite-rename="${esc(s.id)}" title="Renommer">✎</button>
+                    <button type="button" class="t-mini-btn del" data-suite-del="${esc(s.id)}" title="Supprimer cette suite commune">×</button>
+                  </div>
+                ` : ''}
+              </div>
               ${subHtml ? `<div class="t-branch">${subHtml}</div>` : ''}
             </div>
           `;
@@ -1237,12 +1477,15 @@
         };
 
         const otherConvs = appData.messages.filter((x) => x.id !== m.id);
+        const curStageName = (m.etapeNoms && m.etapeNoms[curStageKey]) || (curSuite ? curSuite.nom : '');
+        const activeLinkedElsewhere = lastStep && activeChoiceObj && isChoiceLinkedElsewhere(m, lastStep.stage, lastStep.choiceIdx, activeChoiceObj);
 
         phoneBody = `
           ${activeConseqNotes.length ? `<div class="ed-conseq-ribbon">★ Conséquence (éditeur) : ${activeConseqNotes.map((n) => `<span>${esc(n)}</span>`).join(' • ')}</div>` : ''}
           <div class="crumb-bar">
             <button type="button" class="crumb ${gamePath.length === 0 ? 'cur' : ''}" data-crumb="-1">Départ</button>
             ${gamePath.map((st, idx) => `<span class="crumb-sep">›</span><button type="button" class="crumb ${idx === gamePath.length - 1 ? 'cur' : ''}" data-crumb="${idx}">${esc(st.label)}</button>`).join('')}
+            <button type="button" class="crumb" id="btn-name-stage" style="margin-left:auto;background:rgba(34,197,94,0.18);color:#86efac;" title="Donner un nom repère à cette étape (ex : Les négociations)">✎ ${curStageName ? esc(curStageName) : 'Nommer étape'}</button>
           </div>
           <div class="chat-stream" id="chat-stream">
             ${trailBubbles.join('') || `<div style="margin:auto;text-align:center;color:var(--muted);font-size:12.5px;">Ajoutez les choix du joueur ci-dessous.</div>`}
@@ -1266,14 +1509,32 @@
             </div>
           ` : ''}
 
+          ${lastStep && activeChoiceObj ? `
+            <div class="branch-flow-bar">
+              ${activeLinkedElsewhere ? `
+                <span class="bf-pill">↳ Rejoint : ${esc(getStageLabel(m, activeChoiceObj.suivant))}</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-sm btn-blue" id="bf-connect">Changer</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="bf-unlink">Délier</button>
+                </div>
+              ` : `
+                <span class="bf-pill own">Suite propre</span>
+                <button type="button" class="btn btn-sm btn-purple" id="bf-connect">↳ Rejoindre une étape dans l’arbre</button>
+              `}
+            </div>
+          ` : ''}
+
           <div class="choices-zone">
             <div class="cz-top">
               <span class="cz-label">Choix du joueur (${curChoices.length})</span>
-              <button type="button" class="btn btn-sm btn-purple" id="btn-open-merge">+ Suite commune</button>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-sm" id="btn-reuse-choice" title="Insérer un choix déjà écrit ailleurs">♻ Réutiliser</button>
+                <button type="button" class="btn btn-sm btn-purple" id="btn-open-merge">+ Suite commune</button>
+              </div>
             </div>
             ${curChoices.map((ch, ci) => {
               const isOpen = openChoiceOpts === `${curStageKey}:${ci}`;
-              const isSuiteLinked = m.suitesCommunes.some((s) => s.id === ch.suivant);
+              const isLinked = isChoiceLinkedElsewhere(m, curStageKey, ci, ch);
               const trigs = ch.declencheurs || [];
               return `
                 <div class="choice-pill ${ch.majeur ? 'major' : ''}">
@@ -1289,7 +1550,7 @@
                     ${ch.heure ? `<span class="choice-tag">${esc(ch.heure)}</span>` : ''}
                     ${ch.majeur ? `<span class="choice-tag maj">Majeur</span>` : ''}
                     ${ch.noteConsequenceEditeur ? `<span class="choice-tag ed">★ ${esc(ch.noteConsequenceEditeur)}</span>` : ''}
-                    ${isSuiteLinked ? `<span class="choice-tag mem">↳ ${esc(getStageLabel(m, ch.suivant))}</span>` : ''}
+                    ${isLinked ? `<span class="choice-tag mem">↳ ${esc(getStageLabel(m, ch.suivant))}<span class="t-tag-x" data-tree-unlink="${esc(curStageKey)}:${ci}" title="Délier">×</span></span>` : ''}
                     ${ch.finConversation ? `<span class="choice-tag end">Fin</span>` : ch.enAttente ? `<span class="choice-tag">En attente</span>` : ''}
                     ${trigs.length ? `<span class="choice-tag trig">${trigs.length} déclencheur(s)</span>` : ''}
                   </div>
@@ -1446,9 +1707,74 @@
       };
 
       // Wire Right Tree panel
-      $('tt-cur').onclick = () => { treeViewMode = 'current'; saveDraft(); renderStage(); };
-      $('tt-all').onclick = () => { treeViewMode = 'all'; saveDraft(); renderStage(); };
+      $('tt-cur').onclick = () => { treeViewMode = 'current'; connectingFrom = null; saveDraft(); renderStage(); };
+      $('tt-all').onclick = () => { treeViewMode = 'all'; connectingFrom = null; saveDraft(); renderStage(); };
       $('tree-merge-btn').onclick = () => openMergeModal(m);
+
+      $('tree-cancel-connect')?.addEventListener('click', () => { connectingFrom = null; renderStage(); });
+
+      stage.querySelectorAll('[data-tree-start-connect]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const [sk, ciStr] = b.dataset.treeStartConnect.split(':');
+          const ci = parseInt(ciStr, 10);
+          const ch = (m.etapes[sk] || [])[ci];
+          connectingFrom = { stage: sk, choiceIdx: ci, label: (ch?.texte || 'Ce choix').slice(0, 26) };
+          treeViewMode = 'current';
+          renderStage();
+        };
+      });
+
+      stage.querySelectorAll('[data-tree-connect-to]').forEach((b) => {
+        b.onclick = () => {
+          if (!connectingFrom) return;
+          const targetStage = b.dataset.treeConnectTo;
+          const srcCh = (m.etapes[connectingFrom.stage] || [])[connectingFrom.choiceIdx];
+          if (srcCh && targetStage) {
+            if (!m.etapes[targetStage]) m.etapes[targetStage] = [];
+            srcCh.suivant = targetStage;
+            markDirty(m);
+            toast(`Relié vers : ${getStageLabel(m, targetStage)}`);
+          }
+          connectingFrom = null;
+          msgMode = 'game';
+          renderStage();
+        };
+      });
+
+      stage.querySelectorAll('[data-tree-unlink]').forEach((el) => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const [sk, ciStr] = el.dataset.treeUnlink.split(':');
+          unlinkChoice(m, sk, parseInt(ciStr, 10));
+          toast('Choix délié ! Il a retrouvé sa propre suite.');
+          renderStage();
+        };
+      });
+
+      stage.querySelectorAll('[data-suite-manage]').forEach((b) => {
+        b.onclick = (e) => { e.stopPropagation(); openMergeModal(m, b.dataset.suiteManage); };
+      });
+      stage.querySelectorAll('[data-suite-rename]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const s = m.suitesCommunes.find((x) => x.id === b.dataset.suiteRename);
+          if (!s) return;
+          const next = prompt('Nouveau nom de cette suite commune :', s.nom);
+          if (next !== null && next.trim()) { s.nom = next.trim(); markDirty(m); renderStage(); }
+        };
+      });
+      stage.querySelectorAll('[data-suite-del]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const s = m.suitesCommunes.find((x) => x.id === b.dataset.suiteDel);
+          if (!s) return;
+          if (!confirm(`Supprimer « ${s.nom} » et délier ses choix ? (Aucun message n'est supprimé)`)) return;
+          deleteSuiteCommune(m, s.id);
+          toast(`Suite « ${s.nom} » supprimée.`);
+          renderStage();
+        };
+      });
 
       stage.querySelectorAll('[data-tree-goto-stage]').forEach((b) => {
         b.onclick = () => {
@@ -1617,6 +1943,34 @@
         $('reply-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendReply(); });
 
         $('btn-open-merge')?.addEventListener('click', () => openMergeModal(m));
+        $('btn-reuse-choice')?.addEventListener('click', () => openReuseChoiceModal(m, curStageKey));
+        $('btn-name-stage')?.addEventListener('click', () => {
+          const curName = (m.etapeNoms && m.etapeNoms[curStageKey]) || (curSuite ? curSuite.nom : '');
+          const next = prompt('Nom repère de cette étape (ex : Les négociations) :', curName);
+          if (next === null) return;
+          if (curSuite) {
+            if (next.trim()) curSuite.nom = next.trim();
+          } else {
+            if (!m.etapeNoms) m.etapeNoms = {};
+            if (next.trim()) m.etapeNoms[curStageKey] = next.trim();
+            else delete m.etapeNoms[curStageKey];
+          }
+          markDirty(m);
+          renderStage();
+        });
+        $('bf-connect')?.addEventListener('click', () => {
+          if (!lastStep || !activeChoiceObj) return;
+          connectingFrom = { stage: lastStep.stage, choiceIdx: lastStep.choiceIdx, label: (activeChoiceObj.texte || 'Ce choix').slice(0, 26) };
+          treeViewMode = 'current';
+          renderStage();
+          toast('Cliquez dans l’arbre à droite sur l’étape à rejoindre !');
+        });
+        $('bf-unlink')?.addEventListener('click', () => {
+          if (!lastStep) return;
+          unlinkChoice(m, lastStep.stage, lastStep.choiceIdx);
+          toast('Choix délié !');
+          renderStage();
+        });
 
         const addChoice = () => {
           const inp = $('choice-input');
