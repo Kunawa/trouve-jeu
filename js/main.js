@@ -2,6 +2,7 @@
 import {
   PASSCODE_PHONE,
   EMERGENCY_CONTACTS,
+  CONTACTS,
   INITIAL_CALL_RECENTS,
   INITIAL_CONVERSATIONS,
   DIALOGUE_CHOICES,
@@ -10,6 +11,7 @@ import {
   DIALOGUE_STAGE_MESSAGES_NEG,
   MUSIC_TRACKS,
   CLUE_CATALOG,
+  ensureKefaProfile,
 } from './story.js';
 import { HOME_APPS, DOCK_APPS } from './icons.js';
 import {
@@ -215,6 +217,9 @@ function createInitialState() {
     kefaProfileHandle: null,
     kefaDmId: null,
     kefaOpenPostId: null,
+    kefaComposeOpen: false,
+    dynamicKefaPosts: [],
+    publishedKefaChoiceIds: new Set(),
     kefaUserComments: {},
     kefaCommentedPosts: new Set(),
     kefaLikes: new Set(),
@@ -2706,13 +2711,81 @@ function executeCrossConversationTriggers(triggers) {
       showConsequenceBanner(tr.texte || 'Cette action aura des conséquences…');
       return;
     }
+
+    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1600) * speedMult));
+
+    // Trigger a live incoming 5s phone call from ANY contact!
+    if (tr.type === 'appel_entrant') {
+      setTimeout(() => {
+        if (!state.unlocked) return;
+        const cid = tr.appelContactId || tr.cibleConvId;
+        const contact = CONTACTS.find((c) => c.id === cid) || CONTACTS.find((c) => c.answerBehavior === 'interactive');
+        if (!contact) return;
+        sound.playNotification();
+        showBanner({
+          iconKey: 'phone',
+          iconBg: '#22c55e',
+          app: 'Téléphone • Appel entrant',
+          title: contact.name,
+          text: tr.messageNotif || 'Appuyez pour décrocher…',
+          targetApp: 'phone',
+          onClick: () => startCall(contact),
+        });
+        if (tr.lancerDirect) {
+          setTimeout(() => { if (state.unlocked) startCall(contact); }, 1100);
+        }
+      }, delay);
+      return;
+    }
+
+    // Spawn a brand-new Kefa post + Kefa notification!
+    if (tr.type === 'publier_kefa') {
+      setTimeout(() => {
+        if (!state.unlocked) return;
+        const handle = String(tr.pseudo || 'anonyme').replace(/^@+/, '').trim() || 'anonyme';
+        const prof = ensureKefaProfile(handle);
+        const newPost = {
+          id: `kdyn_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          author: handle,
+          time: tr.date || 'à l’instant',
+          text: tr.contenu || tr.texte || 'Nouvelle publication',
+          likes: 0,
+          rekefs: 0,
+          replies: 0,
+          clueId: null,
+          consequencesLike: [],
+          consequencesRekef: [],
+        };
+        if (!Array.isArray(state.dynamicKefaPosts)) state.dynamicKefaPosts = [];
+        state.dynamicKefaPosts.unshift(newPost);
+        sound.playNotification();
+        if (state.activeApp === 'kefa') renderApp('kefa', els.appContainer, appContext);
+        showBanner({
+          iconKey: 'kefa',
+          iconBg: '#0ea5e9',
+          app: 'Kefa',
+          title: `@${prof.handle}`,
+          text: newPost.text,
+          targetApp: 'kefa',
+          onClick: () => {
+            state.kefaTab = 'feed';
+            state.kefaOpenPostId = newPost.id;
+            openApp('kefa');
+          },
+        });
+        triggerAutoSave(true);
+      }, delay);
+      return;
+    }
+
     if (!tr.cibleConvId) return;
-    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1400) * speedMult));
     setTimeout(() => {
       if (!state.unlocked) return;
       const targetConv = state.conversations.find((c) => c.id === tr.cibleConvId);
       if (!targetConv) return;
       const prefix = `sc_${targetConv.id}_`;
+      // Automatically reveal hidden conversations once triggered!
+      targetConv.hidden = false;
 
       if (tr.type === 'notif_sms') {
         const now = new Date();
@@ -2756,12 +2829,12 @@ function executeCrossConversationTriggers(triggers) {
             },
           });
         }
+        triggerAutoSave(true);
       } else if (tr.type === 'debloquer_discussion') {
         targetConv.ended = false;
         targetConv.waitingHint = '';
-        if (tr.etape) {
-          targetConv.choiceStage = tr.etape.startsWith(prefix) ? tr.etape : prefix + tr.etape;
-        }
+        const targetStage = tr.etape || 'debut';
+        targetConv.choiceStage = targetStage.startsWith(prefix) ? targetStage : prefix + targetStage;
         targetConv.hasNewChoice = true;
         renderHomeGrid();
         if (state.activeApp === 'messages') {
@@ -2775,7 +2848,7 @@ function executeCrossConversationTriggers(triggers) {
           showBanner({
             iconKey: 'message',
             iconBg: '#38bdf8',
-            app: 'Messages • Suite débloquée',
+            app: 'Messages • Nouvelle discussion',
             title: targetConv.name,
             text: tr.messageNotif,
             targetApp: 'messages',
@@ -2787,6 +2860,7 @@ function executeCrossConversationTriggers(triggers) {
             },
           });
         }
+        triggerAutoSave(true);
       }
     }, delay);
   });
@@ -3412,6 +3486,7 @@ function serializeStateForSave() {
       relationships: clone(state.relationships || {}),
       choicesMade: clone(state.choicesMade || []),
       recoveryPercent: state.recoveryPercent || 18,
+      dynamicKefaPosts: clone(state.dynamicKefaPosts || []),
       kefaUserComments: clone(state.kefaUserComments || {}),
       alarms: clone(state.alarms || []),
       flappyBest: state.flappyBest,
@@ -3428,6 +3503,7 @@ function serializeStateForSave() {
         playedMajorStages: Array.from(state.playedMajorStages || []),
         recoveredMilestones: Array.from(state.recoveredMilestones || []),
         kefaCommentedPosts: Array.from(state.kefaCommentedPosts || []),
+        publishedKefaChoiceIds: Array.from(state.publishedKefaChoiceIds || []),
         kefaLikes: Array.from(state.kefaLikes || []),
         kefaRekefs: Array.from(state.kefaRekefs || []),
         readKefaDms: Array.from(state.readKefaDms || []),
@@ -3485,6 +3561,7 @@ function applySavedSlotToGame(slotIdx) {
   fresh.relationships = clone(d.relationships || {});
   fresh.choicesMade = clone(d.choicesMade || []);
   fresh.recoveryPercent = typeof d.recoveryPercent === 'number' ? d.recoveryPercent : 18;
+  fresh.dynamicKefaPosts = Array.isArray(d.dynamicKefaPosts) ? clone(d.dynamicKefaPosts) : [];
   fresh.kefaUserComments = clone(d.kefaUserComments || {});
   if (Array.isArray(d.alarms) && d.alarms.length) fresh.alarms = clone(d.alarms);
   if (typeof d.flappyBest === 'number') fresh.flappyBest = d.flappyBest;
@@ -3515,7 +3592,7 @@ function applySavedSlotToGame(slotIdx) {
   const sets = d.sets || {};
   const setKeys = [
     'clues', 'storyFlags', 'triggeredActions', 'openedVoicemails',
-    'playedMajorStages', 'recoveredMilestones', 'kefaCommentedPosts',
+    'playedMajorStages', 'recoveredMilestones', 'kefaCommentedPosts', 'publishedKefaChoiceIds',
     'kefaLikes', 'kefaRekefs', 'readKefaDms',
   ];
   setKeys.forEach((k) => {
@@ -3650,12 +3727,13 @@ function finishBootToMenu() {
   if (!bootActive) return;
   bootActive = false;
   clearTimeout(bootStageTimer);
+  // Reveal Console Menu BEHIND boot layer BEFORE fading boot layer out -> ZERO flash of phone screen!
+  openConsoleMenu(false);
   els.gameBootLayer?.classList.add('is-closing');
   setTimeout(() => {
     els.gameBootLayer?.classList.add('hidden');
     els.gameBootLayer?.classList.remove('is-closing');
-    openConsoleMenu(false);
-  }, 520);
+  }, 660);
 }
 
 // Unlock Web Audio cleanly if browser blocked autoplay during Araknide Studios ident
@@ -4162,10 +4240,10 @@ function openConsoleSubpanel(tab) {
       <div class="cm-credits-box">
         <div class="cm-cred-studio">ARAKNIDE STUDIOS</div>
         <div class="cm-cred-row"><small>Création & Scénario</small><strong>Araknide Studios</strong></div>
-        <div class="cm-cred-row"><small>Expérience Narrative</small><strong>Rose is Alive — Chapitre 1</strong></div>
+        <div class="cm-cred-row"><small>Expérience Narrative</small><strong>Every Thorn — Chapitre 1</strong></div>
         <div class="cm-cred-row"><small>Moteur & Design Sonore</small><strong>pOS Interactive Engine</strong></div>
         <div style="font-size:11.5px;color:rgba(148,163,184,0.75);line-height:1.5;margin-top:4px;">
-          Merci de jouer à Rose is Alive. Chaque message, chaque silence et chaque choix tisse votre propre vérité.
+          Merci de jouer à Every Thorn. Chaque message, chaque silence et chaque choix tisse votre propre vérité.
         </div>
       </div>
     `;

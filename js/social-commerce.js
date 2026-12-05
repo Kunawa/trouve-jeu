@@ -11,6 +11,7 @@ import {
   KEFA_DMS,
   KEFA_COMMENTS,
   KEFA_COMMENT_CHOICES,
+  KEFA_PLAYER_POST_CHOICES,
   POIRESTORE_APPS,
   OWNER_PROFILE,
   ensureKefaProfile,
@@ -85,6 +86,9 @@ export function renderBankApp(container, ctx) {
 
   if (selectedTx) {
     if (selectedTx.clueId) ctx.discoverClue(selectedTx.clueId);
+    if (selectedTx.consequences && selectedTx.consequences.length && ctx.triggerActionConsequences) {
+      ctx.triggerActionConsequences(`bank_tx_${selectedTx.id}`, selectedTx.consequences);
+    }
     container.innerHTML = `
       <div class="ios-nav">
         <button type="button" class="ios-back-btn" id="bank-tx-back" style="color:#10b981;">${svgIcon('chevronLeft', 18)} Compte</button>
@@ -179,6 +183,21 @@ function getOwnerKefaHandle() {
   return keys[0] || 'rose_m';
 }
 
+function getAllKefaPosts(ctx) {
+  const dyn = Array.isArray(ctx.state.dynamicKefaPosts) ? ctx.state.dynamicKefaPosts : [];
+  return [...dyn, ...KEFA_POSTS];
+}
+
+function getAvailablePlayerPostChoices(ctx) {
+  const flags = ctx.state.storyFlags || new Set();
+  const done = ctx.state.publishedKefaChoiceIds || new Set();
+  return KEFA_PLAYER_POST_CHOICES.filter((cp) => {
+    if (!cp.text || done.has(cp.id)) return false;
+    if (cp.requiresFlag && !flags.has(cp.requiresFlag)) return false;
+    return true;
+  });
+}
+
 export function renderKefaApp(container, ctx) {
   const ownerHandle = getOwnerKefaHandle();
   const ownerProf = ensureKefaProfile(ownerHandle, `${OWNER_PROFILE.firstName} ${OWNER_PROFILE.lastName}`.trim());
@@ -186,11 +205,13 @@ export function renderKefaApp(container, ctx) {
   const profileHandle = ctx.state.kefaProfileHandle;
   const activeDmId = ctx.state.kefaDmId;
   const openPostId = ctx.state.kefaOpenPostId;
+  const allPosts = getAllKefaPosts(ctx);
+  const availPlayerPosts = getAvailablePlayerPostChoices(ctx);
 
   // 1) Profile View (clickable from ANY post, comment, or DM!)
   if (profileHandle) {
     const p = ensureKefaProfile(profileHandle);
-    const posts = KEFA_POSTS.filter((post) => post.author === profileHandle);
+    const posts = allPosts.filter((post) => post.author === profileHandle);
     container.innerHTML = `
       <div class="ios-nav">
         <button type="button" class="ios-back-btn" id="kefa-prof-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Retour</button>
@@ -233,7 +254,7 @@ export function renderKefaApp(container, ctx) {
 
   // 2) Post Detail View
   if (openPostId) {
-    const post = KEFA_POSTS.find((p) => p.id === openPostId);
+    const post = allPosts.find((p) => p.id === openPostId);
     if (post) {
       const prof = ensureKefaProfile(post.author);
       const baseComments = KEFA_COMMENTS[post.id] || [];
@@ -406,12 +427,33 @@ export function renderKefaApp(container, ctx) {
       <div class="ios-nav">
         <button type="button" class="kefa-avatar" data-open-kefa-profile="${ownerHandle}" style="width:30px;height:30px;font-size:13px;background:${ownerProf.avatarColor};">${escSC(ownerProf.avatarText)}</button>
         <span class="ios-nav-title" style="color:#38bdf8;font-weight:900;font-size:18px;">Kefa</span>
-        <span style="font-size:11px;opacity:0.65;">@${escSC(ownerHandle)}</span>
+        ${
+          availPlayerPosts.length
+            ? `<button type="button" id="kefa-compose-btn" style="border:none;background:#0ea5e9;color:#fff;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:99px;cursor:pointer;">+ Keffer</button>`
+            : `<span style="font-size:11px;opacity:0.65;">@${escSC(ownerHandle)}</span>`
+        }
       </div>
+      ${
+        ctx.state.kefaComposeOpen && availPlayerPosts.length
+          ? `
+            <div style="padding:12px 14px;background:rgba(14,165,233,0.12);border-bottom:1px solid rgba(56,189,248,0.28);display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11.5px;font-weight:800;color:#7dd3fc;">PUBLIER EN TANT QUE @${escSC(ownerHandle)}</span>
+                <button type="button" id="kefa-compose-close" style="border:none;background:none;color:rgba(255,255,255,0.65);font-size:12px;cursor:pointer;">Fermer</button>
+              </div>
+              ${availPlayerPosts
+                .map(
+                  (cp) => `<button type="button" class="choice-btn" data-kefa-pub-choice="${cp.id}">${escSC(cp.text)}</button>`
+                )
+                .join('')}
+            </div>
+          `
+          : ''
+      }
       <div class="app-scroll">
         ${
-          KEFA_POSTS.length
-            ? KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')
+          allPosts.length
+            ? allPosts.map((post) => renderKefaPostHtml(post, ctx)).join('')
             : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune publication pour le moment.</div>`
         }
       </div>
@@ -474,6 +516,47 @@ export function renderKefaApp(container, ctx) {
       const id = b.dataset.kefaDm;
       ctx.state.readKefaDms.add(id);
       ctx.state.kefaDmId = id;
+      renderKefaApp(container, ctx);
+    });
+  });
+
+  container.querySelector('#kefa-compose-btn')?.addEventListener('click', () => {
+    sound.playTap();
+    ctx.state.kefaComposeOpen = !ctx.state.kefaComposeOpen;
+    renderKefaApp(container, ctx);
+  });
+  container.querySelector('#kefa-compose-close')?.addEventListener('click', () => {
+    sound.playTap();
+    ctx.state.kefaComposeOpen = false;
+    renderKefaApp(container, ctx);
+  });
+  container.querySelectorAll('[data-kefa-pub-choice]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const cp = availPlayerPosts.find((c) => c.id === b.dataset.kefaPubChoice);
+      if (!cp) return;
+      sound.playSend();
+      if (!ctx.state.publishedKefaChoiceIds) ctx.state.publishedKefaChoiceIds = new Set();
+      ctx.state.publishedKefaChoiceIds.add(cp.id);
+      ctx.state.kefaComposeOpen = false;
+      if (!Array.isArray(ctx.state.dynamicKefaPosts)) ctx.state.dynamicKefaPosts = [];
+      ctx.state.dynamicKefaPosts.unshift({
+        id: `kuser_${Date.now()}`,
+        author: ownerHandle,
+        time: 'à l’instant',
+        text: cp.text,
+        likes: 0,
+        rekefs: 0,
+        replies: 0,
+        clueId: null,
+        consequencesLike: [],
+        consequencesRekef: [],
+      });
+      if (cp.memoryFlag) ctx.state.storyFlags.add(cp.memoryFlag);
+      if (cp.choiceTag) ctx.state.choicesMade.push(cp.choiceTag);
+      if (cp.consequences && cp.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`kefa_post_${cp.id}`, cp.consequences);
+      }
+      if (ctx.triggerAutoSave) ctx.triggerAutoSave(true);
       renderKefaApp(container, ctx);
     });
   });
@@ -545,7 +628,7 @@ function wireKefaPostEvents(container, ctx) {
         ctx.state.kefaLikes.delete(id);
       } else {
         ctx.state.kefaLikes.add(id);
-        const post = KEFA_POSTS.find((p) => p.id === id);
+        const post = getAllKefaPosts(ctx).find((p) => p.id === id);
         if (post && post.consequencesLike && post.consequencesLike.length && ctx.triggerActionConsequences) {
           ctx.triggerActionConsequences(`kefa_like_${id}`, post.consequencesLike);
         }
@@ -562,7 +645,7 @@ function wireKefaPostEvents(container, ctx) {
         ctx.state.kefaRekefs.delete(id);
       } else {
         ctx.state.kefaRekefs.add(id);
-        const post = KEFA_POSTS.find((p) => p.id === id);
+        const post = getAllKefaPosts(ctx).find((p) => p.id === id);
         if (post && post.consequencesRekef && post.consequencesRekef.length && ctx.triggerActionConsequences) {
           ctx.triggerActionConsequences(`kefa_rekef_${id}`, post.consequencesRekef);
         }
@@ -597,6 +680,9 @@ export function renderAmazoofApp(container, ctx) {
         AMAZOOF_ORDERS.length
           ? AMAZOOF_ORDERS.map((ord) => {
               if (ord.clueId) ctx.discoverClue(ord.clueId);
+              if (ord.consequences && ord.consequences.length && ctx.triggerActionConsequences) {
+                ctx.triggerActionConsequences(`amazoof_ord_${ord.id}`, ord.consequences);
+              }
               return `
                 <div class="az-card">
                   <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.7;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">

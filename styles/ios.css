@@ -5455,88 +5455,156 @@ html, body {
   font-weight: 500;
 }
 
-/* Stage 3: Symbols & Auto-Save Legend */
+/* Stage 3: Frameless Animated Symbols Legend & Auto-Save */
 .boot-symbols-wrap {
-  max-width: 960px;
+  max-width: 680px;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
 }
-.boot-sym-grid {
+.boot-sym-list {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
-  text-align: left;
-}
-.boot-sym-card {
-  padding: 20px 18px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
-.boot-sym-ico {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: inline-flex;
+.boot-sym-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(10px);
+}
+.boot-sym-row:last-child {
+  border-bottom: none;
+}
+.boot-stage.active .boot-sym-row {
+  animation: symRowIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.boot-stage.active .boot-sym-row:nth-child(1) { animation-delay: 0.28s; }
+.boot-stage.active .boot-sym-row:nth-child(2) { animation-delay: 0.44s; }
+.boot-stage.active .boot-sym-row:nth-child(3) { animation-delay: 0.6s; }
+.boot-stage.active .boot-sym-row:nth-child(4) { animation-delay: 0.78s; }
+@keyframes symRowIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.boot-sym-anim {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 4px;
 }
-.boot-sym-ico.ico-prism {
-  color: #f5d0fe;
-  background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(192,132,252,0.34), rgba(244,114,182,0.28));
-  border: 1px solid rgba(245, 208, 254, 0.4);
-  box-shadow: 0 0 18px rgba(192, 132, 252, 0.35);
+.boot-sym-anim svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.boot-sym-ico.ico-rel {
-  color: #fda4af;
-  background: linear-gradient(135deg, rgba(244,63,94,0.24), rgba(251,146,60,0.2));
-  border: 1px solid rgba(253, 164, 175, 0.34);
+
+/* Living butterfly wing flutter */
+.sym-butterfly svg {
+  filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.55));
 }
-.boot-sym-ico.ico-clue {
-  color: #7dd3fc;
-  background: linear-gradient(135deg, rgba(14,165,233,0.24), rgba(99,102,241,0.22));
-  border: 1px solid rgba(125, 211, 252, 0.34);
+.bf-wing-l {
+  transform-origin: 28px 28px;
+  animation: bfFlapL 2.4s ease-in-out infinite;
+}
+.bf-wing-r {
+  transform-origin: 28px 28px;
+  animation: bfFlapR 2.4s ease-in-out infinite;
+}
+@keyframes bfFlapL {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  50% { transform: scaleX(0.58) rotate(-5deg); }
+}
+@keyframes bfFlapR {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  50% { transform: scaleX(0.58) rotate(5deg); }
+}
+
+/* Living heartbeat pulse */
+.sym-heart .heart-shape {
+  transform-origin: 28px 28px;
+  animation: symHeartBeat 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.5));
+}
+.sym-heart .heart-ripple {
+  transform-origin: 28px 28px;
+  animation: symRippleOut 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes symHeartBeat {
+  0%, 100% { transform: scale(1); }
+  16% { transform: scale(1.14); }
+  32% { transform: scale(0.98); }
+  48% { transform: scale(1.09); }
+  66% { transform: scale(1); }
+}
+@keyframes symRippleOut {
+  0% { transform: scale(0.7); opacity: 0.7; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+/* Living fragment/signal rings */
+.sym-signal .sig-r1 {
+  transform-origin: 28px 28px;
+  animation: symRippleOut 2.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.sym-signal .sig-r2 {
+  transform-origin: 28px 28px;
+  animation: symRippleOut 2.3s cubic-bezier(0.16, 1, 0.3, 1) 1.15s infinite;
+}
+.sym-signal polygon {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+
+.boot-sym-text {
+  flex: 1;
+  min-width: 0;
 }
 .boot-sym-title {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: #ffffff;
-  letter-spacing: 0.02em;
+  margin-bottom: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
 }
-.boot-sym-sample {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #c084fc;
-  letter-spacing: 0.03em;
+.boot-sym-title.as-accent {
+  color: #7dd3fc;
+}
+.boot-sym-quote {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #d8b4fe;
+  font-style: italic;
 }
 .boot-sym-desc {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.55;
-  color: rgba(203, 213, 225, 0.84);
+  color: rgba(203, 213, 225, 0.78);
+}
+.boot-sym-autosave {
+  padding-top: 24px;
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
+  margin-top: 4px;
+}
+.boot-sym-autosave .autosave-spinner {
+  width: 56px;
+  height: 56px;
 }
 
-.boot-autosave-strip {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(192, 132, 252, 0.08), rgba(15, 23, 42, 0.72));
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  text-align: left;
-}
 .autosave-spinner {
   position: relative;
   width: 48px;
@@ -6205,20 +6273,19 @@ html, body {
   color: #f8fafc;
 }
 
-/* Console Footer */
+/* Console Footer (Transparent, Frameless — Pure Araknide Studios Watermark) */
 .cm-footer {
   position: relative;
   z-index: 3;
-  padding: 14px clamp(20px, 5vw, 68px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(4, 6, 13, 0.72);
-  backdrop-filter: blur(14px);
+  padding: 16px clamp(26px, 6vw, 84px) 22px;
+  border-top: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-size: 11.5px;
-  color: rgba(148, 163, 184, 0.86);
+  font-size: 11px;
+  color: rgba(148, 163, 184, 0.65);
 }
 .cm-foot-left,
 .cm-foot-right {
@@ -6228,9 +6295,9 @@ html, body {
   flex-wrap: wrap;
 }
 .cm-foot-mark {
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  color: rgba(248, 250, 252, 0.88);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: rgba(248, 250, 252, 0.56);
 }
 .cm-foot-slot {
   color: #7dd3fc;
@@ -6309,16 +6376,14 @@ html, body {
 
 /* Responsive Console Adjustments (Portrait phones & Z Fold folded) */
 @media (max-width: 860px) {
-  .boot-sym-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .boot-sym-row {
+    gap: 16px;
+    padding: 14px 2px;
   }
-  .boot-sym-card {
-    padding: 14px;
-  }
-  .boot-autosave-strip {
-    padding: 13px 14px;
-    gap: 12px;
+  .boot-sym-anim,
+  .boot-sym-autosave .autosave-spinner {
+    width: 44px;
+    height: 44px;
   }
   .cm-shell {
     flex-direction: column;

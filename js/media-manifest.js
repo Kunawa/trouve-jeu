@@ -1321,7 +1321,13 @@ export const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []
@@ -1341,7 +1347,23 @@ export const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "date",
+            "texte": "lundi 21 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "T'es où",
+            "heure": "6:57"
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []
@@ -1361,7 +1383,13 @@ export const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []

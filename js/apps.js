@@ -358,8 +358,9 @@ function renderMessagesApp(container, ctx) {
   const activeId = ctx.state.activeConversationId;
   if (!activeId) {
     if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    const items = ctx.state.conversations.length
-      ? ctx.state.conversations
+    const visibleConvs = ctx.state.conversations.filter((c) => !c.hidden);
+    const items = visibleConvs.length
+      ? visibleConvs
           .map((conv) => {
             const last = conv.messages[conv.messages.length - 1];
             const avail = getAvailableChoices(conv, ctx);
@@ -1412,6 +1413,9 @@ function renderSafariApp(container, ctx) {
 
   if (openRes) {
     if (openRes.clueId) ctx.discoverClue(openRes.clueId);
+    if (openRes.consequences && openRes.consequences.length && ctx.triggerActionConsequences) {
+      ctx.triggerActionConsequences(`surfari_page_${openRes.id}`, openRes.consequences);
+    }
     const accent =
       openRes.pageTheme === 'news'
         ? '#f59e0b'

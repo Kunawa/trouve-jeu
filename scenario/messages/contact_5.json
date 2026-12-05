@@ -6,7 +6,13 @@
   "nonLus": 1,
   "heure": "Maintenant",
   "estSms": false,
-  "messagesInitiaux": [],
+  "messagesInitiaux": [
+    {
+      "qui": "appel_manque",
+      "texte": "Appel vocal manqué",
+      "heure": ""
+    }
+  ],
   "etapeDepart": "debut",
   "etapes": {
     "debut": []

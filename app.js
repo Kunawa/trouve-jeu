@@ -1399,7 +1399,13 @@ const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []
@@ -1419,7 +1425,23 @@ const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "date",
+            "texte": "lundi 21 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "T'es où",
+            "heure": "6:57"
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []
@@ -1439,7 +1461,13 @@ const USER_MEDIA = {
         "nonLus": 1,
         "heure": "Maintenant",
         "estSms": false,
-        "messagesInitiaux": [],
+        "messagesInitiaux": [
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          }
+        ],
         "etapeDepart": "debut",
         "etapes": {
           "debut": []
@@ -3063,6 +3091,7 @@ const KEFA_POSTS = [];
 const KEFA_DMS = [];
 const KEFA_COMMENTS = {};
 const KEFA_COMMENT_CHOICES = {};
+const KEFA_PLAYER_POST_CHOICES = [];
 const MAP_PLACES = [];
 const MUSIC_TRACKS = [];
 const CLUE_CATALOG = {};
@@ -3223,17 +3252,23 @@ function ensureKefaProfile(rawHandle, displayName = '') {
       });
     }
 
-    const startStage = sc.etapeDepart ? stagePrefix + sc.etapeDepart : null;
+    const startStage = sc.attendreDeclencheur || sc.cacheAuDepart
+      ? null
+      : sc.etapeDepart
+        ? stagePrefix + sc.etapeDepart
+        : null;
     const convObj = {
       id: convId,
       name: sc.nom || convId,
       avatarText: sc.avatarLettre || String(sc.nom || '?').charAt(0).toUpperCase(),
       avatarColor: sc.avatarCouleur || 'linear-gradient(135deg, #0ea5e9, #6366f1)',
-      unread: Number(sc.nonLus) || 0,
+      unread: sc.cacheAuDepart ? 0 : (Number(sc.nonLus) || 0),
       timeLabel: sc.heure || 'Maintenant',
       isSms: Boolean(sc.estSms),
+      hidden: Boolean(sc.cacheAuDepart),
+      defaultStartStage: sc.etapeDepart ? stagePrefix + sc.etapeDepart : `${stagePrefix}debut`,
       ended: false,
-      waitingHint: '',
+      waitingHint: sc.attendreDeclencheur ? (sc.texteAttente || 'En attente de la suite…') : '',
       hasNewChoice: false,
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
@@ -3359,6 +3394,17 @@ function ensureKefaProfile(rawHandle, displayName = '') {
           };
         });
       }
+    });
+    const playerPostChoices = Array.isArray(_apps.kefa.choixPublications) ? _apps.kefa.choixPublications : [];
+    playerPostChoices.forEach((cp, ci) => {
+      KEFA_PLAYER_POST_CHOICES.push({
+        id: cp.id || `kpp_${ci}`,
+        text: cp.texte || cp.text || '',
+        requiresFlag: cp.siSouvenir || '',
+        memoryFlag: cp.souvenir || '',
+        choiceTag: cp.tagChoix || cp.souvenir || '',
+        consequences: Array.isArray(cp.consequences) ? cp.consequences : [],
+      });
     });
     const dms = Array.isArray(_apps.kefa.dms) ? _apps.kefa.dms : [];
     dms.forEach((d, idx) => {
@@ -3497,6 +3543,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
           pageBrand: r.marque || r.site || 'SITE WEB',
           pageHeading: r.titrePage || r.titre || r.title || '',
           pageMeta: r.meta || '',
+          consequences: Array.isArray(r.consequences) ? r.consequences : [],
           pageBody: Array.isArray(r.paragraphes)
             ? r.paragraphes
             : String(r.contenu || r.extrait || '')
@@ -3522,6 +3569,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
           amount: Number(tx.montant ?? tx.amount) || 0,
           ref: tx.libelle || tx.ref || '',
           clueId: tx.indice || null,
+          consequences: Array.isArray(tx.consequences) ? tx.consequences : [],
         });
       });
     }
@@ -3537,6 +3585,7 @@ function ensureKefaProfile(rawHandle, displayName = '') {
         status: o.statut || o.status || 'Livré',
         total: Number(o.total) || 0,
         clueId: o.indice || null,
+        consequences: Array.isArray(o.consequences) ? o.consequences : [],
         items: (o.articles || o.items || []).map((it) => ({
           name: it.nom || it.name || 'Article',
           price: Number(it.prix ?? it.price) || 0,
@@ -4072,6 +4121,9 @@ function renderBankApp(container, ctx) {
 
   if (selectedTx) {
     if (selectedTx.clueId) ctx.discoverClue(selectedTx.clueId);
+    if (selectedTx.consequences && selectedTx.consequences.length && ctx.triggerActionConsequences) {
+      ctx.triggerActionConsequences(`bank_tx_${selectedTx.id}`, selectedTx.consequences);
+    }
     container.innerHTML = `
       <div class="ios-nav">
         <button type="button" class="ios-back-btn" id="bank-tx-back" style="color:#10b981;">${svgIcon('chevronLeft', 18)} Compte</button>
@@ -4166,6 +4218,21 @@ function getOwnerKefaHandle() {
   return keys[0] || 'rose_m';
 }
 
+function getAllKefaPosts(ctx) {
+  const dyn = Array.isArray(ctx.state.dynamicKefaPosts) ? ctx.state.dynamicKefaPosts : [];
+  return [...dyn, ...KEFA_POSTS];
+}
+
+function getAvailablePlayerPostChoices(ctx) {
+  const flags = ctx.state.storyFlags || new Set();
+  const done = ctx.state.publishedKefaChoiceIds || new Set();
+  return KEFA_PLAYER_POST_CHOICES.filter((cp) => {
+    if (!cp.text || done.has(cp.id)) return false;
+    if (cp.requiresFlag && !flags.has(cp.requiresFlag)) return false;
+    return true;
+  });
+}
+
 function renderKefaApp(container, ctx) {
   const ownerHandle = getOwnerKefaHandle();
   const ownerProf = ensureKefaProfile(ownerHandle, `${OWNER_PROFILE.firstName} ${OWNER_PROFILE.lastName}`.trim());
@@ -4173,11 +4240,13 @@ function renderKefaApp(container, ctx) {
   const profileHandle = ctx.state.kefaProfileHandle;
   const activeDmId = ctx.state.kefaDmId;
   const openPostId = ctx.state.kefaOpenPostId;
+  const allPosts = getAllKefaPosts(ctx);
+  const availPlayerPosts = getAvailablePlayerPostChoices(ctx);
 
   // 1) Profile View (clickable from ANY post, comment, or DM!)
   if (profileHandle) {
     const p = ensureKefaProfile(profileHandle);
-    const posts = KEFA_POSTS.filter((post) => post.author === profileHandle);
+    const posts = allPosts.filter((post) => post.author === profileHandle);
     container.innerHTML = `
       <div class="ios-nav">
         <button type="button" class="ios-back-btn" id="kefa-prof-back" style="color:#38bdf8;">${svgIcon('chevronLeft', 18)} Retour</button>
@@ -4220,7 +4289,7 @@ function renderKefaApp(container, ctx) {
 
   // 2) Post Detail View
   if (openPostId) {
-    const post = KEFA_POSTS.find((p) => p.id === openPostId);
+    const post = allPosts.find((p) => p.id === openPostId);
     if (post) {
       const prof = ensureKefaProfile(post.author);
       const baseComments = KEFA_COMMENTS[post.id] || [];
@@ -4393,12 +4462,33 @@ function renderKefaApp(container, ctx) {
       <div class="ios-nav">
         <button type="button" class="kefa-avatar" data-open-kefa-profile="${ownerHandle}" style="width:30px;height:30px;font-size:13px;background:${ownerProf.avatarColor};">${escSC(ownerProf.avatarText)}</button>
         <span class="ios-nav-title" style="color:#38bdf8;font-weight:900;font-size:18px;">Kefa</span>
-        <span style="font-size:11px;opacity:0.65;">@${escSC(ownerHandle)}</span>
+        ${
+          availPlayerPosts.length
+            ? `<button type="button" id="kefa-compose-btn" style="border:none;background:#0ea5e9;color:#fff;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:99px;cursor:pointer;">+ Keffer</button>`
+            : `<span style="font-size:11px;opacity:0.65;">@${escSC(ownerHandle)}</span>`
+        }
       </div>
+      ${
+        ctx.state.kefaComposeOpen && availPlayerPosts.length
+          ? `
+            <div style="padding:12px 14px;background:rgba(14,165,233,0.12);border-bottom:1px solid rgba(56,189,248,0.28);display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11.5px;font-weight:800;color:#7dd3fc;">PUBLIER EN TANT QUE @${escSC(ownerHandle)}</span>
+                <button type="button" id="kefa-compose-close" style="border:none;background:none;color:rgba(255,255,255,0.65);font-size:12px;cursor:pointer;">Fermer</button>
+              </div>
+              ${availPlayerPosts
+                .map(
+                  (cp) => `<button type="button" class="choice-btn" data-kefa-pub-choice="${cp.id}">${escSC(cp.text)}</button>`
+                )
+                .join('')}
+            </div>
+          `
+          : ''
+      }
       <div class="app-scroll">
         ${
-          KEFA_POSTS.length
-            ? KEFA_POSTS.map((post) => renderKefaPostHtml(post, ctx)).join('')
+          allPosts.length
+            ? allPosts.map((post) => renderKefaPostHtml(post, ctx)).join('')
             : `<div style="padding:46px 22px;text-align:center;opacity:0.6;font-size:13.5px;">Aucune publication pour le moment.</div>`
         }
       </div>
@@ -4461,6 +4551,47 @@ function renderKefaApp(container, ctx) {
       const id = b.dataset.kefaDm;
       ctx.state.readKefaDms.add(id);
       ctx.state.kefaDmId = id;
+      renderKefaApp(container, ctx);
+    });
+  });
+
+  container.querySelector('#kefa-compose-btn')?.addEventListener('click', () => {
+    sound.playTap();
+    ctx.state.kefaComposeOpen = !ctx.state.kefaComposeOpen;
+    renderKefaApp(container, ctx);
+  });
+  container.querySelector('#kefa-compose-close')?.addEventListener('click', () => {
+    sound.playTap();
+    ctx.state.kefaComposeOpen = false;
+    renderKefaApp(container, ctx);
+  });
+  container.querySelectorAll('[data-kefa-pub-choice]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const cp = availPlayerPosts.find((c) => c.id === b.dataset.kefaPubChoice);
+      if (!cp) return;
+      sound.playSend();
+      if (!ctx.state.publishedKefaChoiceIds) ctx.state.publishedKefaChoiceIds = new Set();
+      ctx.state.publishedKefaChoiceIds.add(cp.id);
+      ctx.state.kefaComposeOpen = false;
+      if (!Array.isArray(ctx.state.dynamicKefaPosts)) ctx.state.dynamicKefaPosts = [];
+      ctx.state.dynamicKefaPosts.unshift({
+        id: `kuser_${Date.now()}`,
+        author: ownerHandle,
+        time: 'à l’instant',
+        text: cp.text,
+        likes: 0,
+        rekefs: 0,
+        replies: 0,
+        clueId: null,
+        consequencesLike: [],
+        consequencesRekef: [],
+      });
+      if (cp.memoryFlag) ctx.state.storyFlags.add(cp.memoryFlag);
+      if (cp.choiceTag) ctx.state.choicesMade.push(cp.choiceTag);
+      if (cp.consequences && cp.consequences.length && ctx.triggerActionConsequences) {
+        ctx.triggerActionConsequences(`kefa_post_${cp.id}`, cp.consequences);
+      }
+      if (ctx.triggerAutoSave) ctx.triggerAutoSave(true);
       renderKefaApp(container, ctx);
     });
   });
@@ -4532,7 +4663,7 @@ function wireKefaPostEvents(container, ctx) {
         ctx.state.kefaLikes.delete(id);
       } else {
         ctx.state.kefaLikes.add(id);
-        const post = KEFA_POSTS.find((p) => p.id === id);
+        const post = getAllKefaPosts(ctx).find((p) => p.id === id);
         if (post && post.consequencesLike && post.consequencesLike.length && ctx.triggerActionConsequences) {
           ctx.triggerActionConsequences(`kefa_like_${id}`, post.consequencesLike);
         }
@@ -4549,7 +4680,7 @@ function wireKefaPostEvents(container, ctx) {
         ctx.state.kefaRekefs.delete(id);
       } else {
         ctx.state.kefaRekefs.add(id);
-        const post = KEFA_POSTS.find((p) => p.id === id);
+        const post = getAllKefaPosts(ctx).find((p) => p.id === id);
         if (post && post.consequencesRekef && post.consequencesRekef.length && ctx.triggerActionConsequences) {
           ctx.triggerActionConsequences(`kefa_rekef_${id}`, post.consequencesRekef);
         }
@@ -4584,6 +4715,9 @@ function renderAmazoofApp(container, ctx) {
         AMAZOOF_ORDERS.length
           ? AMAZOOF_ORDERS.map((ord) => {
               if (ord.clueId) ctx.discoverClue(ord.clueId);
+              if (ord.consequences && ord.consequences.length && ctx.triggerActionConsequences) {
+                ctx.triggerActionConsequences(`amazoof_ord_${ord.id}`, ord.consequences);
+              }
               return `
                 <div class="az-card">
                   <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.7;border-bottom:0.5px solid var(--ios-sep-dark);padding-bottom:6px;margin-bottom:8px;">
@@ -5985,8 +6119,9 @@ function renderMessagesApp(container, ctx) {
   const activeId = ctx.state.activeConversationId;
   if (!activeId) {
     if (ctx.setMajorChoiceFx) ctx.setMajorChoiceFx(false);
-    const items = ctx.state.conversations.length
-      ? ctx.state.conversations
+    const visibleConvs = ctx.state.conversations.filter((c) => !c.hidden);
+    const items = visibleConvs.length
+      ? visibleConvs
           .map((conv) => {
             const last = conv.messages[conv.messages.length - 1];
             const avail = getAvailableChoices(conv, ctx);
@@ -7039,6 +7174,9 @@ function renderSafariApp(container, ctx) {
 
   if (openRes) {
     if (openRes.clueId) ctx.discoverClue(openRes.clueId);
+    if (openRes.consequences && openRes.consequences.length && ctx.triggerActionConsequences) {
+      ctx.triggerActionConsequences(`surfari_page_${openRes.id}`, openRes.consequences);
+    }
     const accent =
       openRes.pageTheme === 'news'
         ? '#f59e0b'
@@ -9333,6 +9471,9 @@ function createInitialState() {
     kefaProfileHandle: null,
     kefaDmId: null,
     kefaOpenPostId: null,
+    kefaComposeOpen: false,
+    dynamicKefaPosts: [],
+    publishedKefaChoiceIds: new Set(),
     kefaUserComments: {},
     kefaCommentedPosts: new Set(),
     kefaLikes: new Set(),
@@ -11824,13 +11965,81 @@ function executeCrossConversationTriggers(triggers) {
       showConsequenceBanner(tr.texte || 'Cette action aura des conséquences…');
       return;
     }
+
+    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1600) * speedMult));
+
+    // Trigger a live incoming 5s phone call from ANY contact!
+    if (tr.type === 'appel_entrant') {
+      setTimeout(() => {
+        if (!state.unlocked) return;
+        const cid = tr.appelContactId || tr.cibleConvId;
+        const contact = CONTACTS.find((c) => c.id === cid) || CONTACTS.find((c) => c.answerBehavior === 'interactive');
+        if (!contact) return;
+        sound.playNotification();
+        showBanner({
+          iconKey: 'phone',
+          iconBg: '#22c55e',
+          app: 'Téléphone • Appel entrant',
+          title: contact.name,
+          text: tr.messageNotif || 'Appuyez pour décrocher…',
+          targetApp: 'phone',
+          onClick: () => startCall(contact),
+        });
+        if (tr.lancerDirect) {
+          setTimeout(() => { if (state.unlocked) startCall(contact); }, 1100);
+        }
+      }, delay);
+      return;
+    }
+
+    // Spawn a brand-new Kefa post + Kefa notification!
+    if (tr.type === 'publier_kefa') {
+      setTimeout(() => {
+        if (!state.unlocked) return;
+        const handle = String(tr.pseudo || 'anonyme').replace(/^@+/, '').trim() || 'anonyme';
+        const prof = ensureKefaProfile(handle);
+        const newPost = {
+          id: `kdyn_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          author: handle,
+          time: tr.date || 'à l’instant',
+          text: tr.contenu || tr.texte || 'Nouvelle publication',
+          likes: 0,
+          rekefs: 0,
+          replies: 0,
+          clueId: null,
+          consequencesLike: [],
+          consequencesRekef: [],
+        };
+        if (!Array.isArray(state.dynamicKefaPosts)) state.dynamicKefaPosts = [];
+        state.dynamicKefaPosts.unshift(newPost);
+        sound.playNotification();
+        if (state.activeApp === 'kefa') renderApp('kefa', els.appContainer, appContext);
+        showBanner({
+          iconKey: 'kefa',
+          iconBg: '#0ea5e9',
+          app: 'Kefa',
+          title: `@${prof.handle}`,
+          text: newPost.text,
+          targetApp: 'kefa',
+          onClick: () => {
+            state.kefaTab = 'feed';
+            state.kefaOpenPostId = newPost.id;
+            openApp('kefa');
+          },
+        });
+        triggerAutoSave(true);
+      }, delay);
+      return;
+    }
+
     if (!tr.cibleConvId) return;
-    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1400) * speedMult));
     setTimeout(() => {
       if (!state.unlocked) return;
       const targetConv = state.conversations.find((c) => c.id === tr.cibleConvId);
       if (!targetConv) return;
       const prefix = `sc_${targetConv.id}_`;
+      // Automatically reveal hidden conversations once triggered!
+      targetConv.hidden = false;
 
       if (tr.type === 'notif_sms') {
         const now = new Date();
@@ -11874,12 +12083,12 @@ function executeCrossConversationTriggers(triggers) {
             },
           });
         }
+        triggerAutoSave(true);
       } else if (tr.type === 'debloquer_discussion') {
         targetConv.ended = false;
         targetConv.waitingHint = '';
-        if (tr.etape) {
-          targetConv.choiceStage = tr.etape.startsWith(prefix) ? tr.etape : prefix + tr.etape;
-        }
+        const targetStage = tr.etape || 'debut';
+        targetConv.choiceStage = targetStage.startsWith(prefix) ? targetStage : prefix + targetStage;
         targetConv.hasNewChoice = true;
         renderHomeGrid();
         if (state.activeApp === 'messages') {
@@ -11893,7 +12102,7 @@ function executeCrossConversationTriggers(triggers) {
           showBanner({
             iconKey: 'message',
             iconBg: '#38bdf8',
-            app: 'Messages • Suite débloquée',
+            app: 'Messages • Nouvelle discussion',
             title: targetConv.name,
             text: tr.messageNotif,
             targetApp: 'messages',
@@ -11905,6 +12114,7 @@ function executeCrossConversationTriggers(triggers) {
             },
           });
         }
+        triggerAutoSave(true);
       }
     }, delay);
   });
@@ -12530,6 +12740,7 @@ function serializeStateForSave() {
       relationships: clone(state.relationships || {}),
       choicesMade: clone(state.choicesMade || []),
       recoveryPercent: state.recoveryPercent || 18,
+      dynamicKefaPosts: clone(state.dynamicKefaPosts || []),
       kefaUserComments: clone(state.kefaUserComments || {}),
       alarms: clone(state.alarms || []),
       flappyBest: state.flappyBest,
@@ -12546,6 +12757,7 @@ function serializeStateForSave() {
         playedMajorStages: Array.from(state.playedMajorStages || []),
         recoveredMilestones: Array.from(state.recoveredMilestones || []),
         kefaCommentedPosts: Array.from(state.kefaCommentedPosts || []),
+        publishedKefaChoiceIds: Array.from(state.publishedKefaChoiceIds || []),
         kefaLikes: Array.from(state.kefaLikes || []),
         kefaRekefs: Array.from(state.kefaRekefs || []),
         readKefaDms: Array.from(state.readKefaDms || []),
@@ -12603,6 +12815,7 @@ function applySavedSlotToGame(slotIdx) {
   fresh.relationships = clone(d.relationships || {});
   fresh.choicesMade = clone(d.choicesMade || []);
   fresh.recoveryPercent = typeof d.recoveryPercent === 'number' ? d.recoveryPercent : 18;
+  fresh.dynamicKefaPosts = Array.isArray(d.dynamicKefaPosts) ? clone(d.dynamicKefaPosts) : [];
   fresh.kefaUserComments = clone(d.kefaUserComments || {});
   if (Array.isArray(d.alarms) && d.alarms.length) fresh.alarms = clone(d.alarms);
   if (typeof d.flappyBest === 'number') fresh.flappyBest = d.flappyBest;
@@ -12633,7 +12846,7 @@ function applySavedSlotToGame(slotIdx) {
   const sets = d.sets || {};
   const setKeys = [
     'clues', 'storyFlags', 'triggeredActions', 'openedVoicemails',
-    'playedMajorStages', 'recoveredMilestones', 'kefaCommentedPosts',
+    'playedMajorStages', 'recoveredMilestones', 'kefaCommentedPosts', 'publishedKefaChoiceIds',
     'kefaLikes', 'kefaRekefs', 'readKefaDms',
   ];
   setKeys.forEach((k) => {
@@ -12768,12 +12981,13 @@ function finishBootToMenu() {
   if (!bootActive) return;
   bootActive = false;
   clearTimeout(bootStageTimer);
+  // Reveal Console Menu BEHIND boot layer BEFORE fading boot layer out -> ZERO flash of phone screen!
+  openConsoleMenu(false);
   els.gameBootLayer?.classList.add('is-closing');
   setTimeout(() => {
     els.gameBootLayer?.classList.add('hidden');
     els.gameBootLayer?.classList.remove('is-closing');
-    openConsoleMenu(false);
-  }, 520);
+  }, 660);
 }
 
 // Unlock Web Audio cleanly if browser blocked autoplay during Araknide Studios ident
@@ -13280,10 +13494,10 @@ function openConsoleSubpanel(tab) {
       <div class="cm-credits-box">
         <div class="cm-cred-studio">ARAKNIDE STUDIOS</div>
         <div class="cm-cred-row"><small>Création & Scénario</small><strong>Araknide Studios</strong></div>
-        <div class="cm-cred-row"><small>Expérience Narrative</small><strong>Rose is Alive — Chapitre 1</strong></div>
+        <div class="cm-cred-row"><small>Expérience Narrative</small><strong>Every Thorn — Chapitre 1</strong></div>
         <div class="cm-cred-row"><small>Moteur & Design Sonore</small><strong>pOS Interactive Engine</strong></div>
         <div style="font-size:11.5px;color:rgba(148,163,184,0.75);line-height:1.5;margin-top:4px;">
-          Merci de jouer à Rose is Alive. Chaque message, chaque silence et chaque choix tisse votre propre vérité.
+          Merci de jouer à Every Thorn. Chaque message, chaque silence et chaque choix tisse votre propre vérité.
         </div>
       </div>
     `;

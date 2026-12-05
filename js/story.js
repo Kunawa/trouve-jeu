@@ -68,6 +68,7 @@ export const KEFA_POSTS = [];
 export const KEFA_DMS = [];
 export const KEFA_COMMENTS = {};
 export const KEFA_COMMENT_CHOICES = {};
+export const KEFA_PLAYER_POST_CHOICES = [];
 export const MAP_PLACES = [];
 export const MUSIC_TRACKS = [];
 export const CLUE_CATALOG = {};
@@ -228,17 +229,23 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
       });
     }
 
-    const startStage = sc.etapeDepart ? stagePrefix + sc.etapeDepart : null;
+    const startStage = sc.attendreDeclencheur || sc.cacheAuDepart
+      ? null
+      : sc.etapeDepart
+        ? stagePrefix + sc.etapeDepart
+        : null;
     const convObj = {
       id: convId,
       name: sc.nom || convId,
       avatarText: sc.avatarLettre || String(sc.nom || '?').charAt(0).toUpperCase(),
       avatarColor: sc.avatarCouleur || 'linear-gradient(135deg, #0ea5e9, #6366f1)',
-      unread: Number(sc.nonLus) || 0,
+      unread: sc.cacheAuDepart ? 0 : (Number(sc.nonLus) || 0),
       timeLabel: sc.heure || 'Maintenant',
       isSms: Boolean(sc.estSms),
+      hidden: Boolean(sc.cacheAuDepart),
+      defaultStartStage: sc.etapeDepart ? stagePrefix + sc.etapeDepart : `${stagePrefix}debut`,
       ended: false,
-      waitingHint: '',
+      waitingHint: sc.attendreDeclencheur ? (sc.texteAttente || 'En attente de la suite…') : '',
       hasNewChoice: false,
       messages: (sc.messagesInitiaux || []).map((m, mi) => ({
         id: `${convId}_m${mi}`,
@@ -364,6 +371,17 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
           };
         });
       }
+    });
+    const playerPostChoices = Array.isArray(_apps.kefa.choixPublications) ? _apps.kefa.choixPublications : [];
+    playerPostChoices.forEach((cp, ci) => {
+      KEFA_PLAYER_POST_CHOICES.push({
+        id: cp.id || `kpp_${ci}`,
+        text: cp.texte || cp.text || '',
+        requiresFlag: cp.siSouvenir || '',
+        memoryFlag: cp.souvenir || '',
+        choiceTag: cp.tagChoix || cp.souvenir || '',
+        consequences: Array.isArray(cp.consequences) ? cp.consequences : [],
+      });
     });
     const dms = Array.isArray(_apps.kefa.dms) ? _apps.kefa.dms : [];
     dms.forEach((d, idx) => {
@@ -502,6 +520,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
           pageBrand: r.marque || r.site || 'SITE WEB',
           pageHeading: r.titrePage || r.titre || r.title || '',
           pageMeta: r.meta || '',
+          consequences: Array.isArray(r.consequences) ? r.consequences : [],
           pageBody: Array.isArray(r.paragraphes)
             ? r.paragraphes
             : String(r.contenu || r.extrait || '')
@@ -527,6 +546,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
           amount: Number(tx.montant ?? tx.amount) || 0,
           ref: tx.libelle || tx.ref || '',
           clueId: tx.indice || null,
+          consequences: Array.isArray(tx.consequences) ? tx.consequences : [],
         });
       });
     }
@@ -542,6 +562,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
         status: o.statut || o.status || 'Livré',
         total: Number(o.total) || 0,
         clueId: o.indice || null,
+        consequences: Array.isArray(o.consequences) ? o.consequences : [],
         items: (o.articles || o.items || []).map((it) => ({
           name: it.nom || it.name || 'Article',
           price: Number(it.prix ?? it.price) || 0,
