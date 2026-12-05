@@ -5,10 +5,12 @@ class SoundEngine {
     this.enabled = true;
     this.volume = 0.85;
     this.tensionEnabled = true;
+    this.menuMusicEnabled = true;
     this.vibrateEnabled = true;
     this.ringTimer = null;
     this.ringNodes = [];
     this.musicNodes = null;
+    this._menuAmb = null;
     this.memoTimer = null;
     this._majorLoopTimer = null;
     this._majorLoopStep = 0;
@@ -19,11 +21,17 @@ class SoundEngine {
     this.enabled = this.volume > 0.02;
     if (this._activeVoice) this._activeVoice.volume = this.volume;
     if (this._customAudio) this._customAudio.volume = this.volume;
+    if (this._menuAmb && this._menuAmb.master && this.ctx) {
+      try {
+        this._menuAmb.master.gain.setTargetAtTime(0.16 * this.volume, this.ctx.currentTime, 0.12);
+      } catch (_) {}
+    }
     if (!this.enabled) {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
       this.stopMajorChoiceLoop();
+      this.stopMenuAmbience();
     }
   }
 
@@ -80,6 +88,7 @@ class SoundEngine {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
+      this.stopMenuAmbience();
     }
   }
 
@@ -979,6 +988,305 @@ class SoundEngine {
         try { navigator.vibrate(14); } catch (_) {}
       }
     }
+  }
+
+  /* ==================== ARAKNIDE STUDIOS INTRO & CONSOLE MENU AUDIO ==================== */
+
+  // Cinematic 4.2s Araknide Studios ident: spider-silk plucks + damaged-phone signal pulse + dark glass chord
+  playAraknideIntro() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    // 1) Deep cinematic sub-bass swell (rising shadow)
+    const sub = ctx.createOscillator();
+    const subF = ctx.createBiquadFilter();
+    const subG = ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(55, now);
+    sub.frequency.exponentialRampToValueAtTime(36.71, now + 2.4); // D1
+    subF.type = 'lowpass';
+    subF.frequency.setValueAtTime(85, now);
+    subF.frequency.exponentialRampToValueAtTime(240, now + 1.8);
+    subF.frequency.exponentialRampToValueAtTime(70, now + 4.0);
+    subG.gain.setValueAtTime(0.0001, now);
+    subG.gain.linearRampToValueAtTime(0.16 * vol, now + 1.5);
+    subG.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+    sub.connect(subF);
+    subF.connect(subG);
+    subG.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 4.15);
+
+    // 2) Delicate spider-web silk thread plucks (8 crystalline harmonics spinning the web)
+    const silkNotes = [587.33, 698.46, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+    silkNotes.forEach((freq, i) => {
+      const t = now + 0.28 + i * 0.145;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.004, t + 0.18);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((0.068 - i * 0.003) * vol, t + 0.009);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.7);
+    });
+
+    // 3) Brief cracked-phone digital glitch crackle + double heartbeat pulse at 1.68s
+    const gStart = now + 1.66;
+    const bufLen = Math.floor(ctx.sampleRate * 0.18);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.sin((i / bufLen) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * (i % 19 < 7 ? 0.9 : 0.25);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1950, gStart);
+    bp.Q.value = 3.2;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.11 * vol, gStart);
+    ng.gain.exponentialRampToValueAtTime(0.0001, gStart + 0.19);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(gStart);
+
+    // 4) Iconic Araknide Studios signature impact & resonant Dm9 glass chord at 1.92s
+    const hitT = now + 1.92;
+    const impact = ctx.createOscillator();
+    const impG = ctx.createGain();
+    impact.type = 'sine';
+    impact.frequency.setValueAtTime(115, hitT);
+    impact.frequency.exponentialRampToValueAtTime(34, hitT + 0.55);
+    impG.gain.setValueAtTime(0.24 * vol, hitT);
+    impG.gain.exponentialRampToValueAtTime(0.0001, hitT + 0.62);
+    impact.connect(impG);
+    impG.connect(ctx.destination);
+    impact.start(hitT);
+    impact.stop(hitT + 0.65);
+
+    const chord = [146.83, 220.0, 261.63, 329.63, 523.25, 659.25];
+    chord.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      const t = hitT + idx * 0.032;
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(1800, t);
+      flt.frequency.exponentialRampToValueAtTime(420, t + 2.3);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((idx < 2 ? 0.065 : 0.052) * vol, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 2.45);
+    });
+
+    if (this.vibrateEnabled && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+      try { navigator.vibrate([18, 90, 32]); } catch (_) {}
+    }
+  }
+
+  // Soft cinematic breath / glass transition between boot screens
+  playBootTransition() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    [293.66, 440.0].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.07;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.055 * vol, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+    });
+  }
+
+  // Crisp AAA console menu focus tick
+  playMenuHover() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.028);
+    g.gain.setValueAtTime(0.045 * vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.036);
+  }
+
+  // Satisfying deep console confirm pulse
+  playMenuConfirm() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    const sub = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(145, now);
+    sub.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+    sg.gain.setValueAtTime(0.14 * vol, now);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+    sub.connect(sg);
+    sg.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.2);
+
+    [440, 659.25].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.055;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.075 * vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  // Soft descending console back sound
+  playMenuBack() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    [420, 290].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.05;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.055 * vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    });
+  }
+
+  // Atmospheric dark thriller main menu soundtrack (breathing minor pad + sparse fragile notes)
+  startMenuAmbience() {
+    if (!this.enabled || !this.menuMusicEnabled || this._menuAmb) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.16 * vol, now + 2.2);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(340, now);
+    filter.Q.value = 1.2;
+    filter.connect(master);
+    master.connect(ctx.destination);
+
+    // Slow breathing filter LFO
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.09, now);
+    lfoG.gain.setValueAtTime(140, now);
+    lfo.connect(lfoG);
+    lfoG.connect(filter.frequency);
+    lfo.start(now);
+
+    // Warm dark pad oscillators (Dm9: D2, A2, F3, E3)
+    const padFreqs = [73.42, 110.0, 174.61, 164.81];
+    const oscs = padFreqs.map((f, idx) => {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.type = idx < 2 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(f, now);
+      o.detune.setValueAtTime((idx - 1.5) * 4.5, now);
+      og.gain.setValueAtTime(idx < 2 ? 0.18 : 0.12, now);
+      o.connect(og);
+      og.connect(filter);
+      o.start(now);
+      return o;
+    });
+
+    // Sparse haunting piano-bell motif every 3.2s
+    const motif = [587.33, 523.25, 440.0, 659.25, 349.23, 523.25, 440.0, 329.63];
+    let step = 0;
+    const noteTimer = setInterval(() => {
+      if (!this.enabled || !this.menuMusicEnabled || !this._menuAmb) {
+        this.stopMenuAmbience();
+        return;
+      }
+      const c = this.ctx;
+      if (!c || c.state !== 'running') return;
+      const t = c.currentTime;
+      const f = motif[step % motif.length];
+      step += 1;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.042 * (this.volume || 0.85), t + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + 2.7);
+    }, 3100);
+
+    this._menuAmb = { master, oscs, lfo, noteTimer };
+  }
+
+  stopMenuAmbience() {
+    if (!this._menuAmb) return;
+    const amb = this._menuAmb;
+    this._menuAmb = null;
+    if (amb.noteTimer) clearInterval(amb.noteTimer);
+    try {
+      if (this.ctx && amb.master) {
+        const now = this.ctx.currentTime;
+        amb.master.gain.cancelScheduledValues(now);
+        amb.master.gain.setValueAtTime(Math.max(0.0001, amb.master.gain.value), now);
+        amb.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+      }
+      setTimeout(() => {
+        try { amb.lfo.stop(); } catch (_) {}
+        (amb.oscs || []).forEach((o) => { try { o.stop(); } catch (_) {} });
+      }, 650);
+    } catch (_) {}
   }
 }
 

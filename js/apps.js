@@ -3356,6 +3356,10 @@ function renderSettingsApp(container, ctx) {
         <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">PARTIE — ROSE IS ALIVE</div>
         <div class="settings-group">
           <div class="settings-row">
+            <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('gamepad', 17)} Retour au menu principal</span>
+            <button type="button" class="ios-back-btn" id="gs-main-menu-btn" style="font-size:14px;">Menu</button>
+          </div>
+          <div class="settings-row">
             <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la partie</span>
             <button type="button" class="ios-back-btn" id="gs-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
           </div>
@@ -3401,6 +3405,10 @@ function renderSettingsApp(container, ctx) {
         ctx.updateGameSettings({ msgSpeed: b.dataset.gsSpeed });
         renderSettingsApp(container, ctx);
       });
+    });
+    container.querySelector('#gs-main-menu-btn')?.addEventListener('click', () => {
+      sound.playMenuBack();
+      if (ctx.openConsoleMenu) ctx.openConsoleMenu(true);
     });
     container.querySelector('#gs-reset-btn')?.addEventListener('click', () => ctx.resetGame());
     return;

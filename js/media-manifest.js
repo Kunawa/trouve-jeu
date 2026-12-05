@@ -983,6 +983,21 @@ export const USER_MEDIA = {
             "qui": "date",
             "texte": "Mercredi 26 août",
             "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Je t'ai envoyé une publication sur Kefa vas voir c'est trop drôle hahaha",
+            "heure": "13:29"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je te l'avais déjà envoyé...",
+            "heure": "13:29"
+          },
+          {
+            "qui": "date",
+            "texte": "mardi 1 septembre",
+            "heure": ""
           }
         ],
         "etapeDepart": "debut",

@@ -1061,6 +1061,21 @@ const USER_MEDIA = {
             "qui": "date",
             "texte": "Mercredi 26 août",
             "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Je t'ai envoyé une publication sur Kefa vas voir c'est trop drôle hahaha",
+            "heure": "13:29"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je te l'avais déjà envoyé...",
+            "heure": "13:29"
+          },
+          {
+            "qui": "date",
+            "texte": "mardi 1 septembre",
+            "heure": ""
           }
         ],
         "etapeDepart": "debut",
@@ -1256,10 +1271,12 @@ class SoundEngine {
     this.enabled = true;
     this.volume = 0.85;
     this.tensionEnabled = true;
+    this.menuMusicEnabled = true;
     this.vibrateEnabled = true;
     this.ringTimer = null;
     this.ringNodes = [];
     this.musicNodes = null;
+    this._menuAmb = null;
     this.memoTimer = null;
     this._majorLoopTimer = null;
     this._majorLoopStep = 0;
@@ -1270,11 +1287,17 @@ class SoundEngine {
     this.enabled = this.volume > 0.02;
     if (this._activeVoice) this._activeVoice.volume = this.volume;
     if (this._customAudio) this._customAudio.volume = this.volume;
+    if (this._menuAmb && this._menuAmb.master && this.ctx) {
+      try {
+        this._menuAmb.master.gain.setTargetAtTime(0.16 * this.volume, this.ctx.currentTime, 0.12);
+      } catch (_) {}
+    }
     if (!this.enabled) {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
       this.stopMajorChoiceLoop();
+      this.stopMenuAmbience();
     }
   }
 
@@ -1331,6 +1354,7 @@ class SoundEngine {
       this.stopRingback();
       this.stopMusic();
       this.stopMemoAudio();
+      this.stopMenuAmbience();
     }
   }
 
@@ -2230,6 +2254,305 @@ class SoundEngine {
         try { navigator.vibrate(14); } catch (_) {}
       }
     }
+  }
+
+  /* ==================== ARAKNIDE STUDIOS INTRO & CONSOLE MENU AUDIO ==================== */
+
+  // Cinematic 4.2s Araknide Studios ident: spider-silk plucks + damaged-phone signal pulse + dark glass chord
+  playAraknideIntro() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    // 1) Deep cinematic sub-bass swell (rising shadow)
+    const sub = ctx.createOscillator();
+    const subF = ctx.createBiquadFilter();
+    const subG = ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(55, now);
+    sub.frequency.exponentialRampToValueAtTime(36.71, now + 2.4); // D1
+    subF.type = 'lowpass';
+    subF.frequency.setValueAtTime(85, now);
+    subF.frequency.exponentialRampToValueAtTime(240, now + 1.8);
+    subF.frequency.exponentialRampToValueAtTime(70, now + 4.0);
+    subG.gain.setValueAtTime(0.0001, now);
+    subG.gain.linearRampToValueAtTime(0.16 * vol, now + 1.5);
+    subG.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+    sub.connect(subF);
+    subF.connect(subG);
+    subG.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 4.15);
+
+    // 2) Delicate spider-web silk thread plucks (8 crystalline harmonics spinning the web)
+    const silkNotes = [587.33, 698.46, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+    silkNotes.forEach((freq, i) => {
+      const t = now + 0.28 + i * 0.145;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.004, t + 0.18);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((0.068 - i * 0.003) * vol, t + 0.009);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.7);
+    });
+
+    // 3) Brief cracked-phone digital glitch crackle + double heartbeat pulse at 1.68s
+    const gStart = now + 1.66;
+    const bufLen = Math.floor(ctx.sampleRate * 0.18);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.sin((i / bufLen) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * (i % 19 < 7 ? 0.9 : 0.25);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1950, gStart);
+    bp.Q.value = 3.2;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.11 * vol, gStart);
+    ng.gain.exponentialRampToValueAtTime(0.0001, gStart + 0.19);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(gStart);
+
+    // 4) Iconic Araknide Studios signature impact & resonant Dm9 glass chord at 1.92s
+    const hitT = now + 1.92;
+    const impact = ctx.createOscillator();
+    const impG = ctx.createGain();
+    impact.type = 'sine';
+    impact.frequency.setValueAtTime(115, hitT);
+    impact.frequency.exponentialRampToValueAtTime(34, hitT + 0.55);
+    impG.gain.setValueAtTime(0.24 * vol, hitT);
+    impG.gain.exponentialRampToValueAtTime(0.0001, hitT + 0.62);
+    impact.connect(impG);
+    impG.connect(ctx.destination);
+    impact.start(hitT);
+    impact.stop(hitT + 0.65);
+
+    const chord = [146.83, 220.0, 261.63, 329.63, 523.25, 659.25];
+    chord.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      const t = hitT + idx * 0.032;
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(1800, t);
+      flt.frequency.exponentialRampToValueAtTime(420, t + 2.3);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime((idx < 2 ? 0.065 : 0.052) * vol, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 2.45);
+    });
+
+    if (this.vibrateEnabled && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+      try { navigator.vibrate([18, 90, 32]); } catch (_) {}
+    }
+  }
+
+  // Soft cinematic breath / glass transition between boot screens
+  playBootTransition() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    [293.66, 440.0].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.07;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.055 * vol, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+    });
+  }
+
+  // Crisp AAA console menu focus tick
+  playMenuHover() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.028);
+    g.gain.setValueAtTime(0.045 * vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.036);
+  }
+
+  // Satisfying deep console confirm pulse
+  playMenuConfirm() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    const sub = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(145, now);
+    sub.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+    sg.gain.setValueAtTime(0.14 * vol, now);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+    sub.connect(sg);
+    sg.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.2);
+
+    [440, 659.25].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.055;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.075 * vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  // Soft descending console back sound
+  playMenuBack() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+    [420, 290].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = now + i * 0.05;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.055 * vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    });
+  }
+
+  // Atmospheric dark thriller main menu soundtrack (breathing minor pad + sparse fragile notes)
+  startMenuAmbience() {
+    if (!this.enabled || !this.menuMusicEnabled || this._menuAmb) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = this.volume || 0.85;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.16 * vol, now + 2.2);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(340, now);
+    filter.Q.value = 1.2;
+    filter.connect(master);
+    master.connect(ctx.destination);
+
+    // Slow breathing filter LFO
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.09, now);
+    lfoG.gain.setValueAtTime(140, now);
+    lfo.connect(lfoG);
+    lfoG.connect(filter.frequency);
+    lfo.start(now);
+
+    // Warm dark pad oscillators (Dm9: D2, A2, F3, E3)
+    const padFreqs = [73.42, 110.0, 174.61, 164.81];
+    const oscs = padFreqs.map((f, idx) => {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.type = idx < 2 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(f, now);
+      o.detune.setValueAtTime((idx - 1.5) * 4.5, now);
+      og.gain.setValueAtTime(idx < 2 ? 0.18 : 0.12, now);
+      o.connect(og);
+      og.connect(filter);
+      o.start(now);
+      return o;
+    });
+
+    // Sparse haunting piano-bell motif every 3.2s
+    const motif = [587.33, 523.25, 440.0, 659.25, 349.23, 523.25, 440.0, 329.63];
+    let step = 0;
+    const noteTimer = setInterval(() => {
+      if (!this.enabled || !this.menuMusicEnabled || !this._menuAmb) {
+        this.stopMenuAmbience();
+        return;
+      }
+      const c = this.ctx;
+      if (!c || c.state !== 'running') return;
+      const t = c.currentTime;
+      const f = motif[step % motif.length];
+      step += 1;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.042 * (this.volume || 0.85), t + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + 2.7);
+    }, 3100);
+
+    this._menuAmb = { master, oscs, lfo, noteTimer };
+  }
+
+  stopMenuAmbience() {
+    if (!this._menuAmb) return;
+    const amb = this._menuAmb;
+    this._menuAmb = null;
+    if (amb.noteTimer) clearInterval(amb.noteTimer);
+    try {
+      if (this.ctx && amb.master) {
+        const now = this.ctx.currentTime;
+        amb.master.gain.cancelScheduledValues(now);
+        amb.master.gain.setValueAtTime(Math.max(0.0001, amb.master.gain.value), now);
+        amb.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+      }
+      setTimeout(() => {
+        try { amb.lfo.stop(); } catch (_) {}
+        (amb.oscs || []).forEach((o) => { try { o.stop(); } catch (_) {} });
+      }, 650);
+    } catch (_) {}
   }
 }
 
@@ -8286,6 +8609,10 @@ function renderSettingsApp(container, ctx) {
         <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">PARTIE — ROSE IS ALIVE</div>
         <div class="settings-group">
           <div class="settings-row">
+            <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('gamepad', 17)} Retour au menu principal</span>
+            <button type="button" class="ios-back-btn" id="gs-main-menu-btn" style="font-size:14px;">Menu</button>
+          </div>
+          <div class="settings-row">
             <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('refresh', 17)} Recommencer la partie</span>
             <button type="button" class="ios-back-btn" id="gs-reset-btn" style="font-size:14px;color:#ff453a;">Réinitialiser</button>
           </div>
@@ -8331,6 +8658,10 @@ function renderSettingsApp(container, ctx) {
         ctx.updateGameSettings({ msgSpeed: b.dataset.gsSpeed });
         renderSettingsApp(container, ctx);
       });
+    });
+    container.querySelector('#gs-main-menu-btn')?.addEventListener('click', () => {
+      sound.playMenuBack();
+      if (ctx.openConsoleMenu) ctx.openConsoleMenu(true);
     });
     container.querySelector('#gs-reset-btn')?.addEventListener('click', () => ctx.resetGame());
     return;
@@ -8445,6 +8776,7 @@ function loadGameSettings() {
   const def = {
     volume: 0.85,
     sfx: true,
+    menuMusic: true,
     tensionMelody: true,
     vibrations: true,
     glitchLevel: 'high', // 'high' | 'medium' | 'off'
@@ -8464,9 +8796,11 @@ let gameSettings = loadGameSettings();
 function applyGameSettings() {
   sound.volume = typeof gameSettings.volume === 'number' ? gameSettings.volume : 0.85;
   sound.enabled = Boolean(gameSettings.sfx && sound.volume > 0.02);
+  sound.menuMusicEnabled = Boolean(gameSettings.menuMusic);
   sound.tensionEnabled = Boolean(gameSettings.tensionMelody);
   sound.vibrateEnabled = Boolean(gameSettings.vibrations);
   if (!sound.tensionEnabled) sound.stopMajorChoiceLoop();
+  if (!sound.enabled || !sound.menuMusicEnabled) sound.stopMenuAmbience();
   if (typeof els !== 'undefined' && els.iphoneScreen) {
     els.iphoneScreen.classList.remove('glitch-off', 'glitch-medium', 'glitch-high');
     els.iphoneScreen.classList.add(`glitch-${gameSettings.glitchLevel || 'high'}`);
@@ -8766,8 +9100,21 @@ const els = {
   ccBrightFill: $('cc-bright-fill'),
   ccVolSlider: $('cc-vol-slider'),
   ccVolFill: $('cc-vol-fill'),
-  introOverlay: $('intro-overlay'),
-  introStartBtn: $('intro-start-btn'),
+  autosaveHud: $('autosave-hud'),
+  gameBootLayer: $('game-boot-layer'),
+  bootStudio: $('boot-studio'),
+  bootDisclaimer: $('boot-disclaimer'),
+  bootSymbols: $('boot-symbols'),
+  bootDots: $('boot-dots'),
+  bootNextBtn: $('boot-next-btn'),
+  bootNextLabel: $('boot-next-label'),
+  consoleMenu: $('console-menu'),
+  cmBgCanvas: $('cm-bg-canvas'),
+  cmNavList: $('cm-nav-list'),
+  cmShowcase: $('cm-showcase'),
+  cmSubpanel: $('cm-subpanel'),
+  cmFootSlot: $('cm-foot-slot'),
+  cmAudioBtn: $('cm-audio-btn'),
   consequenceBanner: $('consequence-banner'),
   conseqText: $('conseq-text'),
   lockScreen: $('lock-screen'),
@@ -8846,9 +9193,11 @@ const els = {
   endingSummary: $('ending-summary'),
   endingStats: $('ending-stats'),
   endingContinueBtn: $('ending-continue-btn'),
+  endingMenuBtn: $('ending-menu-btn'),
   endingResetBtn: $('ending-reset-btn'),
   hwPowerBtn: $('hw-power-btn'),
   cpSoundBtn: $('cp-sound-btn'),
+  cpMenuBtn: $('cp-menu-btn'),
   cpFoldBtn: $('cp-fold-btn'),
   cpThemeBtn: $('cp-theme-btn'),
   cpClueCount: $('cp-clue-count'),
@@ -9736,6 +10085,7 @@ function unlockPhone() {
   showToast(`<span style="color:#30d158">${svgIcon('unlock', 14)}</span><span>Déverrouillé</span>`, false, 1500);
   renderHomeGrid();
   updateCompanionPanel();
+  triggerAutoSave(true);
   setTimeout(() => triggerGlitchBurst(false), 420);
 }
 
@@ -11024,6 +11374,7 @@ function discoverClue(clueId) {
   advanceRecovery(14);
   updateCompanionPanel();
   checkClimaxTrigger();
+  triggerAutoSave(true);
 }
 
 function triggerHarasserClimax() {
@@ -11192,6 +11543,7 @@ function triggerActionConsequences(actionKey, consequences) {
     state.triggeredActions.add(actionKey);
   }
   executeCrossConversationTriggers(consequences);
+  triggerAutoSave(true);
 }
 
 function recordRelationshipReaction(convId, reaction) {
@@ -11298,6 +11650,7 @@ function selectDialogueChoice(convId, choiceId) {
       renderApp('messages', els.appContainer, appContext);
     }
     executeCrossConversationTriggers(choice.triggers);
+    triggerAutoSave(true);
   };
 
   if (replies.length === 0) {
@@ -11461,11 +11814,12 @@ function toggleSound() {
   updateCompanionSoundIcon();
 }
 
-function resetGame() {
+function resetGame(saveAfter = true) {
   sound.stopRingback();
   sound.stopMusic();
   sound.stopMemoAudio();
   sound.stopCustomAudio();
+  sound.stopMajorChoiceLoop();
   runAppCleanup();
   if (state.torchOn) toggleRealTorch();
   try { localStorage.removeItem(LAYOUT_KEY); } catch (_) {}
@@ -11487,13 +11841,13 @@ function resetGame() {
   els.passcodeSheet.classList.add('hidden');
   els.emergencySheet.classList.add('hidden');
   els.lockScreen.classList.remove('hidden');
-  els.introOverlay.classList.remove('hidden');
   applyTheme();
   applyGameSettings();
   renderLockScreenNotifs();
   updateNotifHandleCount();
   syncControlCenterUi();
   updateCompanionPanel();
+  if (saveAfter) triggerAutoSave(false);
 }
 
 const appContext = {
@@ -11517,6 +11871,8 @@ const appContext = {
   triggerActionConsequences,
   getGameSettings,
   updateGameSettings,
+  openConsoleMenu: (saveFirst = true) => openConsoleMenu(saveFirst),
+  triggerAutoSave,
   setAppCleanup(fn) {
     runAppCleanup();
     activeAppCleanup = fn;
@@ -11524,14 +11880,6 @@ const appContext = {
 };
 
 /* ==================== EVENT WIRING ==================== */
-els.introStartBtn.addEventListener('click', () => {
-  hideAnimated(els.introOverlay, 240);
-  try {
-    sound.ensureContext();
-    sound.playTap();
-  } catch (_) {}
-  setTimeout(triggerFaceIdAttempt, 320);
-});
 
 els.pcKeypad.querySelectorAll('[data-digit]').forEach((btn) => {
   btn.addEventListener('pointerdown', (e) => {
@@ -11709,6 +12057,10 @@ els.hwPowerBtn.addEventListener('click', () => {
 });
 
 els.cpSoundBtn.addEventListener('click', toggleSound);
+els.cpMenuBtn?.addEventListener('click', () => {
+  sound.playMenuBack();
+  openConsoleMenu(true);
+});
 els.cpFoldBtn?.addEventListener('click', () => {
   const nextTarget = currentFoldP >= 0.5 ? 0 : 1;
   animateFoldTransition(nextTarget, true);
@@ -11722,14 +12074,932 @@ els.cpLockBtn.addEventListener('click', () => {
   if (state.unlocked) lockPhone();
   else triggerFaceIdAttempt();
 });
-els.cpResetBtn.addEventListener('click', resetGame);
+els.cpResetBtn.addEventListener('click', () => resetGame(true));
 els.endingContinueBtn.addEventListener('click', () => {
   sound.playTap();
   hideAnimated(els.endingOverlay, 240);
 });
-els.endingResetBtn.addEventListener('click', resetGame);
+els.endingMenuBtn?.addEventListener('click', () => {
+  sound.playMenuBack();
+  openConsoleMenu(true);
+});
+els.endingResetBtn.addEventListener('click', () => resetGame(true));
+
+/* ==================== MULTI-SLOT SAVE & AUTO-SAVE ENGINE ==================== */
+const SAVES_KEY = 'rose_is_alive_saves_v1';
+const SAVE_SLOT_COUNT = 3;
+let autoSaveTimer = null;
+let autoSaveHudTimer = null;
+
+function readSaveStore() {
+  const def = { activeSlot: 0, slots: [null, null, null] };
+  try {
+    const raw = localStorage.getItem(SAVES_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    const slots = Array.isArray(parsed.slots) ? parsed.slots.slice(0, SAVE_SLOT_COUNT) : [];
+    while (slots.length < SAVE_SLOT_COUNT) slots.push(null);
+    return {
+      activeSlot: typeof parsed.activeSlot === 'number' && parsed.activeSlot >= 0 && parsed.activeSlot < SAVE_SLOT_COUNT ? parsed.activeSlot : 0,
+      slots,
+    };
+  } catch (_) {
+    return def;
+  }
+}
+
+function writeSaveStore(store) {
+  try {
+    localStorage.setItem(SAVES_KEY, JSON.stringify(store));
+  } catch (_) {}
+}
+
+let saveStore = readSaveStore();
+
+function hasAnySave() {
+  return saveStore.slots.some((s) => Boolean(s));
+}
+
+function getResumeSlotIndex() {
+  if (saveStore.slots[saveStore.activeSlot]) return saveStore.activeSlot;
+  let bestIdx = -1;
+  let bestTs = -1;
+  saveStore.slots.forEach((s, i) => {
+    if (s && (s.updatedAt || 0) > bestTs) {
+      bestTs = s.updatedAt || 0;
+      bestIdx = i;
+    }
+  });
+  return bestIdx;
+}
+
+function serializeStateForSave() {
+  const cluesCount = state.clues ? state.clues.size : 0;
+  const choicesCount = Array.isArray(state.choicesMade) ? state.choicesMade.length : 0;
+  return {
+    version: 1,
+    updatedAt: Date.now(),
+    chapter: 'Chapitre 1 — Un téléphone perdu',
+    cluesCount,
+    choicesCount,
+    recoveryPercent: Math.round(state.recoveryPercent || 18),
+    unlocked: Boolean(state.unlocked),
+    data: {
+      unlocked: Boolean(state.unlocked),
+      theme: state.theme || 'dark',
+      photosUnlocked: Boolean(state.photosUnlocked),
+      notesUnlocked: Boolean(state.notesUnlocked),
+      bankLoggedIn: Boolean(state.bankLoggedIn),
+      conversations: clone(state.conversations),
+      callRecents: clone(state.callRecents),
+      notifications: clone(state.notifications),
+      relationships: clone(state.relationships || {}),
+      choicesMade: clone(state.choicesMade || []),
+      recoveryPercent: state.recoveryPercent || 18,
+      kefaUserComments: clone(state.kefaUserComments || {}),
+      alarms: clone(state.alarms || []),
+      flappyBest: state.flappyBest,
+      patateBocalBest: state.patateBocalBest,
+      stickLevel: state.stickLevel,
+      groinBest: state.groinBest,
+      climaxTriggered: Boolean(state.climaxTriggered),
+      endingShown: Boolean(state.endingShown),
+      sets: {
+        clues: Array.from(state.clues || []),
+        storyFlags: Array.from(state.storyFlags || []),
+        triggeredActions: Array.from(state.triggeredActions || []),
+        openedVoicemails: Array.from(state.openedVoicemails || []),
+        playedMajorStages: Array.from(state.playedMajorStages || []),
+        recoveredMilestones: Array.from(state.recoveredMilestones || []),
+        kefaCommentedPosts: Array.from(state.kefaCommentedPosts || []),
+        kefaLikes: Array.from(state.kefaLikes || []),
+        kefaRekefs: Array.from(state.kefaRekefs || []),
+        readKefaDms: Array.from(state.readKefaDms || []),
+      },
+    },
+  };
+}
+
+function showAutoSaveHud() {
+  if (!els.autosaveHud) return;
+  if (els.consoleMenu && !els.consoleMenu.classList.contains('hidden')) return;
+  if (els.gameBootLayer && !els.gameBootLayer.classList.contains('hidden')) return;
+  els.autosaveHud.classList.remove('hidden');
+  clearTimeout(autoSaveHudTimer);
+  autoSaveHudTimer = setTimeout(() => {
+    els.autosaveHud?.classList.add('hidden');
+  }, 1650);
+}
+
+function commitSaveToActiveSlot(showIndicator = true) {
+  saveStore.slots[saveStore.activeSlot] = serializeStateForSave();
+  writeSaveStore(saveStore);
+  if (showIndicator) showAutoSaveHud();
+}
+
+function triggerAutoSave(showIndicator = true) {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    commitSaveToActiveSlot(showIndicator);
+  }, 200);
+}
+
+function applySavedSlotToGame(slotIdx) {
+  const slot = saveStore.slots[slotIdx];
+  if (!slot || !slot.data) return false;
+  saveStore.activeSlot = slotIdx;
+  writeSaveStore(saveStore);
+
+  sound.stopRingback();
+  sound.stopMusic();
+  sound.stopMemoAudio();
+  sound.stopCustomAudio();
+  sound.stopMajorChoiceLoop();
+  runAppCleanup();
+  if (state.torchOn) toggleRealTorch();
+  if (lockoutInterval) { clearInterval(lockoutInterval); lockoutInterval = null; }
+
+  const fresh = createInitialState();
+  const d = slot.data;
+  fresh.unlocked = Boolean(d.unlocked);
+  fresh.theme = d.theme || 'dark';
+  fresh.photosUnlocked = Boolean(d.photosUnlocked);
+  fresh.notesUnlocked = Boolean(d.notesUnlocked);
+  fresh.bankLoggedIn = Boolean(d.bankLoggedIn);
+  fresh.relationships = clone(d.relationships || {});
+  fresh.choicesMade = clone(d.choicesMade || []);
+  fresh.recoveryPercent = typeof d.recoveryPercent === 'number' ? d.recoveryPercent : 18;
+  fresh.kefaUserComments = clone(d.kefaUserComments || {});
+  if (Array.isArray(d.alarms) && d.alarms.length) fresh.alarms = clone(d.alarms);
+  if (typeof d.flappyBest === 'number') fresh.flappyBest = d.flappyBest;
+  if (typeof d.patateBocalBest === 'number') fresh.patateBocalBest = d.patateBocalBest;
+  if (typeof d.stickLevel === 'number') fresh.stickLevel = d.stickLevel;
+  if (typeof d.groinBest === 'number') fresh.groinBest = d.groinBest;
+  fresh.climaxTriggered = Boolean(d.climaxTriggered);
+  fresh.endingShown = Boolean(d.endingShown);
+
+  // Merge saved conversations while keeping any newly authored contacts from scenario files
+  if (Array.isArray(d.conversations)) {
+    const byId = new Map(d.conversations.map((c) => [c.id, clone(c)]));
+    const merged = [];
+    fresh.conversations.forEach((initConv) => {
+      if (byId.has(initConv.id)) {
+        merged.push(byId.get(initConv.id));
+        byId.delete(initConv.id);
+      } else {
+        merged.push(initConv);
+      }
+    });
+    byId.forEach((c) => merged.push(c));
+    fresh.conversations = merged;
+  }
+  if (Array.isArray(d.callRecents)) fresh.callRecents = clone(d.callRecents);
+  if (Array.isArray(d.notifications)) fresh.notifications = clone(d.notifications);
+
+  const sets = d.sets || {};
+  const setKeys = [
+    'clues', 'storyFlags', 'triggeredActions', 'openedVoicemails',
+    'playedMajorStages', 'recoveredMilestones', 'kefaCommentedPosts',
+    'kefaLikes', 'kefaRekefs', 'readKefaDms',
+  ];
+  setKeys.forEach((k) => {
+    if (Array.isArray(sets[k])) fresh[k] = new Set(sets[k]);
+  });
+
+  state = fresh;
+  phonePasscodeInput = '';
+  els.brightnessVeil.style.opacity = '0';
+  els.endingOverlay.classList.add('hidden');
+  els.callScreen.classList.add('hidden');
+  els.notifCenter.classList.add('hidden');
+  els.controlCenter.classList.add('hidden');
+  els.recentsView.classList.add('hidden');
+  els.virtualKeyboard.classList.add('hidden');
+  els.folderModal.classList.add('hidden');
+  els.homeEditBar.classList.add('hidden');
+  els.appViewport.classList.add('hidden');
+  els.passcodeSheet.classList.add('hidden');
+  els.emergencySheet.classList.add('hidden');
+
+  if (state.unlocked) {
+    els.lockScreen.classList.add('hidden');
+    els.homeScreen.classList.remove('hidden');
+    els.homePillHitbox.classList.remove('hidden');
+  } else {
+    els.homeScreen.classList.add('hidden');
+    els.homePillHitbox.classList.add('hidden');
+    els.lockScreen.classList.remove('hidden');
+  }
+
+  applyTheme();
+  applyGameSettings();
+  renderLockScreenNotifs();
+  updateNotifHandleCount();
+  syncControlCenterUi();
+  renderHomeGrid();
+  updateCompanionPanel();
+  return true;
+}
+
+function formatSaveDate(ts) {
+  if (!ts) return '';
+  try {
+    const d = new Date(ts);
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) +
+      ' • ' +
+      d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  } catch (_) {
+    return '';
+  }
+}
+
+/* ==================== CINEMATIC BOOT SEQUENCE (ARAKNIDE STUDIOS) ==================== */
+let bootStageIdx = 0;
+let bootStageTimer = null;
+let bootActive = false;
+let bootStudioAudioPlayed = false;
+
+const BOOT_STAGE_DURATIONS = [4700, 5200, 6600];
+const BOOT_NEXT_LABELS = ['Passer', 'Suivant', 'Menu principal'];
+
+function showBootStage(idx) {
+  bootStageIdx = idx;
+  clearTimeout(bootStageTimer);
+
+  const stages = [els.bootStudio, els.bootDisclaimer, els.bootSymbols];
+  stages.forEach((sec, i) => {
+    if (!sec) return;
+    sec.classList.toggle('active', i === idx);
+  });
+
+  if (els.bootDots) {
+    els.bootDots.querySelectorAll('.b-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+      d.classList.toggle('done', i < idx);
+    });
+  }
+  if (els.bootNextLabel) {
+    els.bootNextLabel.textContent = BOOT_NEXT_LABELS[idx] || 'Suivant';
+  }
+
+  if (idx === 0) {
+    bootStudioAudioPlayed = false;
+    try {
+      const ctx = sound.ensureContext();
+      if (ctx && ctx.state === 'running') {
+        bootStudioAudioPlayed = true;
+        sound.playAraknideIntro();
+      }
+    } catch (_) {}
+  } else {
+    try { sound.playBootTransition(); } catch (_) {}
+  }
+
+  bootStageTimer = setTimeout(() => {
+    if (!bootActive) return;
+    if (bootStageIdx < 2) showBootStage(bootStageIdx + 1);
+    else finishBootToMenu();
+  }, BOOT_STAGE_DURATIONS[idx] || 5000);
+}
+
+function startBootSequence() {
+  if (!els.gameBootLayer) {
+    openConsoleMenu(false);
+    return;
+  }
+  stopConsoleMenuBg();
+  sound.stopMenuAmbience();
+  els.consoleMenu?.classList.add('hidden');
+  els.gameBootLayer.classList.remove('hidden', 'is-closing');
+  bootActive = true;
+
+  // Reset CSS animations cleanly on replay
+  [els.bootStudio, els.bootDisclaimer, els.bootSymbols].forEach((s) => s?.classList.remove('active'));
+  void els.gameBootLayer.offsetWidth;
+  showBootStage(0);
+}
+
+function advanceBootStage() {
+  if (!bootActive) return;
+  sound.ensureContext();
+  if (bootStageIdx < 2) {
+    showBootStage(bootStageIdx + 1);
+  } else {
+    sound.playMenuConfirm();
+    finishBootToMenu();
+  }
+}
+
+function finishBootToMenu() {
+  if (!bootActive) return;
+  bootActive = false;
+  clearTimeout(bootStageTimer);
+  els.gameBootLayer?.classList.add('is-closing');
+  setTimeout(() => {
+    els.gameBootLayer?.classList.add('hidden');
+    els.gameBootLayer?.classList.remove('is-closing');
+    openConsoleMenu(false);
+  }, 520);
+}
+
+// Unlock Web Audio cleanly if browser blocked autoplay during Araknide Studios ident
+els.gameBootLayer?.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#boot-next-btn')) return;
+  try {
+    sound.ensureContext();
+    if (bootStageIdx === 0 && !bootStudioAudioPlayed) {
+      bootStudioAudioPlayed = true;
+      sound.playAraknideIntro();
+    }
+  } catch (_) {}
+});
+
+els.bootNextBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  advanceBootStage();
+});
+
+/* ==================== AAA CONSOLE MAIN MENU ==================== */
+let cmBgRaf = null;
+let cmMenuOpen = false;
+let cmSubpanelTab = null; // null | 'load' | 'chapters' | 'options' | 'credits'
+let cmFocusedIdx = 0;
+
+function startConsoleMenuBg() {
+  const canvas = els.cmBgCanvas;
+  if (!canvas || cmBgRaf) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  canvas._onResize = resize;
+  window.addEventListener('resize', resize);
+
+  // Atmospheric drifting twilight motes + subtle diagonal rain streaks + translucent web nodes
+  const motes = Array.from({ length: 54 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: -0.14 - Math.random() * 0.3,
+    r: 0.9 + Math.random() * 2.1,
+    alpha: 0.16 + Math.random() * 0.45,
+    hue: Math.random() < 0.45 ? '125,211,252' : Math.random() < 0.75 ? '192,132,252' : '244,114,182',
+  }));
+  const rain = Array.from({ length: 34 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    len: 28 + Math.random() * 44,
+    speed: 4.5 + Math.random() * 5.2,
+    alpha: 0.04 + Math.random() * 0.08,
+  }));
+
+  const loop = () => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle luminous silk connections between nearby motes
+    for (let i = 0; i < motes.length; i++) {
+      const a = motes[i];
+      a.x += a.vx;
+      a.y += a.vy;
+      if (a.y < -12) { a.y = H + 12; a.x = Math.random() * W; }
+      if (a.x < -12) a.x = W + 12;
+      if (a.x > W + 12) a.x = -12;
+
+      for (let j = i + 1; j < motes.length; j++) {
+        const b = motes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = dx * dx + dy * dy;
+        if (dist < 14500) {
+          const lineA = (1 - dist / 14500) * 0.095;
+          ctx.strokeStyle = `rgba(186, 230, 253, ${lineA.toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = `rgba(${a.hue}, ${a.alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle nocturnal campus rain streaks
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.08)';
+    ctx.lineWidth = 1;
+    rain.forEach((r) => {
+      r.x -= r.speed * 0.16;
+      r.y += r.speed;
+      if (r.y > H + 50) { r.y = -40; r.x = Math.random() * (W + 140); }
+      ctx.globalAlpha = r.alpha;
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - r.len * 0.16, r.y + r.len);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    cmBgRaf = requestAnimationFrame(loop);
+  };
+  cmBgRaf = requestAnimationFrame(loop);
+}
+
+function stopConsoleMenuBg() {
+  if (cmBgRaf) {
+    cancelAnimationFrame(cmBgRaf);
+    cmBgRaf = null;
+  }
+  if (els.cmBgCanvas && els.cmBgCanvas._onResize) {
+    window.removeEventListener('resize', els.cmBgCanvas._onResize);
+    els.cmBgCanvas._onResize = null;
+  }
+}
+
+function updateConsoleMenuAudioIcon() {
+  if (!els.cmAudioBtn) return;
+  const on = Boolean(sound.enabled && sound.menuMusicEnabled);
+  els.cmAudioBtn.innerHTML = svgIcon(on ? 'speaker' : 'mute', 16);
+}
+
+function getConsoleNavItems() {
+  const resumeIdx = getResumeSlotIndex();
+  const hasSave = resumeIdx >= 0;
+  const items = [];
+  if (hasSave) {
+    const slot = saveStore.slots[resumeIdx];
+    items.push({
+      id: 'resume',
+      label: 'Reprendre',
+      primary: true,
+      meta: `Empl. ${resumeIdx + 1} • ${slot.recoveryPercent ?? 18}%`,
+    });
+    items.push({ id: 'new', label: 'Nouvelle partie' });
+  } else {
+    items.push({ id: 'start', label: 'Commencer', primary: true });
+  }
+  items.push({ id: 'load', label: 'Charger' });
+  items.push({ id: 'chapters', label: 'Chapitres' });
+  items.push({ id: 'options', label: 'Options' });
+  items.push({ id: 'credits', label: 'Crédits' });
+  return items;
+}
+
+function renderConsoleMenuNav() {
+  if (!els.cmNavList) return;
+  const items = getConsoleNavItems();
+  if (cmFocusedIdx >= items.length) cmFocusedIdx = 0;
+
+  els.cmNavList.innerHTML = items
+    .map(
+      (it, i) => `
+      <button type="button" class="cm-nav-btn ${it.primary ? 'primary' : ''} ${i === cmFocusedIdx ? 'focused' : ''}" data-cm-action="${it.id}" data-cm-idx="${i}">
+        <span>${it.label}</span>
+        ${it.meta ? `<span class="cm-nav-meta">${it.meta}</span>` : ''}
+      </button>
+    `
+    )
+    .join('');
+
+  const resumeIdx = getResumeSlotIndex();
+  if (els.cmFootSlot) {
+    if (resumeIdx >= 0) {
+      const s = saveStore.slots[resumeIdx];
+      els.cmFootSlot.textContent = `Emplacement ${resumeIdx + 1} • ${s.choicesCount || 0} choix • ${formatSaveDate(s.updatedAt)}`;
+    } else {
+      els.cmFootSlot.textContent = 'Aucune sauvegarde enregistrée';
+    }
+  }
+
+  els.cmNavList.querySelectorAll('[data-cm-action]').forEach((btn) => {
+    const idx = parseInt(btn.dataset.cmIdx, 10);
+    btn.addEventListener('mouseenter', () => {
+      if (cmFocusedIdx !== idx) {
+        cmFocusedIdx = idx;
+        syncConsoleNavFocus();
+        sound.playMenuHover();
+      }
+    });
+    btn.addEventListener('click', () => {
+      cmFocusedIdx = idx;
+      syncConsoleNavFocus();
+      handleConsoleNavAction(btn.dataset.cmAction);
+    });
+  });
+}
+
+function syncConsoleNavFocus() {
+  if (!els.cmNavList) return;
+  els.cmNavList.querySelectorAll('[data-cm-idx]').forEach((b) => {
+    b.classList.toggle('focused', parseInt(b.dataset.cmIdx, 10) === cmFocusedIdx);
+  });
+}
+
+function closeConsoleSubpanel(playSound = false) {
+  cmSubpanelTab = null;
+  if (playSound) sound.playMenuBack();
+  els.cmSubpanel?.classList.add('hidden');
+  els.cmShowcase?.classList.remove('dimmed');
+}
+
+function launchGameIntoPhone(triggerFaceId = true) {
+  cmMenuOpen = false;
+  closeConsoleSubpanel(false);
+  stopConsoleMenuBg();
+  sound.stopMenuAmbience();
+  els.consoleMenu?.classList.add('is-closing');
+  setTimeout(() => {
+    els.consoleMenu?.classList.add('hidden');
+    els.consoleMenu?.classList.remove('is-closing');
+    if (triggerFaceId && !state.unlocked) {
+      setTimeout(triggerFaceIdAttempt, 320);
+    }
+  }, 460);
+}
+
+function startFreshSlotGame(targetSlotIdx = null) {
+  let idx = targetSlotIdx;
+  if (idx === null || idx === undefined) {
+    const emptyIdx = saveStore.slots.findIndex((s) => !s);
+    idx = emptyIdx >= 0 ? emptyIdx : saveStore.activeSlot;
+  }
+  saveStore.activeSlot = idx;
+  resetGame(false);
+  commitSaveToActiveSlot(false);
+  launchGameIntoPhone(true);
+}
+
+function handleConsoleNavAction(action) {
+  sound.ensureContext();
+  if (action === 'start') {
+    sound.playMenuConfirm();
+    startFreshSlotGame(0);
+    return;
+  }
+  if (action === 'resume') {
+    sound.playMenuConfirm();
+    const idx = getResumeSlotIndex();
+    if (idx >= 0 && applySavedSlotToGame(idx)) {
+      launchGameIntoPhone(!state.unlocked);
+    } else {
+      startFreshSlotGame(0);
+    }
+    return;
+  }
+  if (action === 'new') {
+    sound.playMenuConfirm();
+    const emptyIdx = saveStore.slots.findIndex((s) => !s);
+    if (emptyIdx >= 0) {
+      startFreshSlotGame(emptyIdx);
+    } else {
+      openConsoleSubpanel('load');
+    }
+    return;
+  }
+  if (action === 'load' || action === 'chapters' || action === 'options' || action === 'credits') {
+    sound.playMenuConfirm();
+    openConsoleSubpanel(action);
+  }
+}
+
+function openConsoleSubpanel(tab) {
+  cmSubpanelTab = tab;
+  if (!els.cmSubpanel) return;
+  els.cmSubpanel.classList.remove('hidden');
+  els.cmShowcase?.classList.add('dimmed');
+
+  if (tab === 'load') {
+    els.cmSubpanel.innerHTML = `
+      <div class="cm-sub-head">
+        <h2 class="cm-sub-title">Charger une partie</h2>
+        <button type="button" class="cm-sub-close" id="cm-sub-close">Retour</button>
+      </div>
+      <div class="cm-slot-list">
+        ${saveStore.slots
+          .map((slot, i) => `
+            <div class="cm-slot-card ${i === saveStore.activeSlot && slot ? 'active-slot' : ''}">
+              <div class="cm-slot-top">
+                <span class="cm-slot-name">Emplacement ${i + 1}${i === saveStore.activeSlot && slot ? ' • Actif' : ''}</span>
+                <span class="cm-slot-date">${slot ? formatSaveDate(slot.updatedAt) : 'Vide'}</span>
+              </div>
+              ${
+                slot
+                  ? `
+                    <div class="cm-slot-meta">
+                      <span>${slot.chapter || 'Chapitre 1'}</span>
+                      <span>•</span>
+                      <span>Récupération ${slot.recoveryPercent ?? 18}%</span>
+                      <span>•</span>
+                      <span>${slot.choicesCount || 0} choix</span>
+                      <span>•</span>
+                      <span>${slot.cluesCount || 0} indices</span>
+                    </div>
+                    <div class="cm-slot-actions">
+                      <button type="button" class="cm-btn accent" data-slot-load="${i}">Charger</button>
+                      <button type="button" class="cm-btn" data-slot-new="${i}">Recommencer ici</button>
+                      <button type="button" class="cm-btn danger" data-slot-del="${i}">Supprimer</button>
+                    </div>
+                  `
+                  : `
+                    <div class="cm-slot-empty">Emplacement libre — aucune sauvegarde enregistrée.</div>
+                    <div class="cm-slot-actions">
+                      <button type="button" class="cm-btn accent" data-slot-new="${i}">Nouvelle partie ici</button>
+                    </div>
+                  `
+              }
+            </div>
+          `)
+          .join('')}
+      </div>
+    `;
+
+    els.cmSubpanel.querySelectorAll('[data-slot-load]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sound.playMenuConfirm();
+        const i = parseInt(b.dataset.slotLoad, 10);
+        if (applySavedSlotToGame(i)) launchGameIntoPhone(!state.unlocked);
+      });
+    });
+    els.cmSubpanel.querySelectorAll('[data-slot-new]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = parseInt(b.dataset.slotNew, 10);
+        if (saveStore.slots[i] && !confirm(`Écraser la sauvegarde de l’Emplacement ${i + 1} ?`)) return;
+        sound.playMenuConfirm();
+        startFreshSlotGame(i);
+      });
+    });
+    els.cmSubpanel.querySelectorAll('[data-slot-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = parseInt(b.dataset.slotDel, 10);
+        if (!confirm(`Supprimer définitivement la sauvegarde de l’Emplacement ${i + 1} ?`)) return;
+        sound.playMenuBack();
+        saveStore.slots[i] = null;
+        writeSaveStore(saveStore);
+        renderConsoleMenuNav();
+        openConsoleSubpanel('load');
+      });
+    });
+  } else if (tab === 'chapters') {
+    els.cmSubpanel.innerHTML = `
+      <div class="cm-sub-head">
+        <h2 class="cm-sub-title">Chapitres</h2>
+        <button type="button" class="cm-sub-close" id="cm-sub-close">Retour</button>
+      </div>
+      <div class="cm-chapter-card">
+        <div class="cm-ch-eyebrow">CHAPITRE 1 • DISPONIBLE</div>
+        <div class="cm-ch-title">Un téléphone perdu</div>
+        <p class="cm-ch-desc">
+          Un dimanche sur un campus désert, vous trouvez le téléphone endommagé de Rose. Entre suppression interrompue, appels manqués et messages urgents, chaque réponse compte.
+        </p>
+        <button type="button" class="cm-btn accent" id="cm-play-ch1">${hasAnySave() ? 'Reprendre le Chapitre 1' : 'Lancer le Chapitre 1'}</button>
+      </div>
+      <div class="cm-chapter-card locked">
+        <div class="cm-ch-eyebrow">CHAPITRE 2 • EN PRODUCTION</div>
+        <div class="cm-ch-title">Signal fantôme</div>
+        <p class="cm-ch-desc">À venir — Araknide Studios.</p>
+      </div>
+      <div class="cm-chapter-card locked">
+        <div class="cm-ch-eyebrow">CHAPITRE 3 • EN PRODUCTION</div>
+        <div class="cm-ch-title">L’autre rive</div>
+        <p class="cm-ch-desc">À venir — Araknide Studios.</p>
+      </div>
+    `;
+    els.cmSubpanel.querySelector('#cm-play-ch1')?.addEventListener('click', () => {
+      handleConsoleNavAction(hasAnySave() ? 'resume' : 'start');
+    });
+  } else if (tab === 'options') {
+    const gs = getGameSettings();
+    const isLight = state.theme === 'light';
+    els.cmSubpanel.innerHTML = `
+      <div class="cm-sub-head">
+        <h2 class="cm-sub-title">Options</h2>
+        <button type="button" class="cm-sub-close" id="cm-sub-close">Retour</button>
+      </div>
+      <div class="cm-opt-list">
+        <div class="cm-opt-row col">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="cm-opt-label">Volume général</span>
+            <span class="cm-foot-slot" id="cm-opt-vol-val">${Math.round((gs.volume ?? 0.85) * 100)}%</span>
+          </div>
+          <input type="range" id="cm-opt-vol" min="0" max="100" value="${Math.round((gs.volume ?? 0.85) * 100)}" style="width:100%;accent-color:#38bdf8;cursor:pointer;" />
+        </div>
+        <div class="cm-opt-row">
+          <div>
+            <div class="cm-opt-label">Musique d’ambiance du menu</div>
+            <div class="cm-opt-sub">Ambiance sonore sur l’écran titre</div>
+          </div>
+          <button type="button" class="ios-switch ${gs.menuMusic ? 'on' : ''}" id="cm-opt-music"></button>
+        </div>
+        <div class="cm-opt-row">
+          <div>
+            <div class="cm-opt-label">Sons & bruitages</div>
+            <div class="cm-opt-sub">Interface, notifications et appels</div>
+          </div>
+          <button type="button" class="ios-switch ${gs.sfx ? 'on' : ''}" id="cm-opt-sfx"></button>
+        </div>
+        <div class="cm-opt-row">
+          <div>
+            <div class="cm-opt-label">Mélodie de tension</div>
+            <div class="cm-opt-sub">Ambiance dramatique lors des choix majeurs</div>
+          </div>
+          <button type="button" class="ios-switch ${gs.tensionMelody ? 'on' : ''}" id="cm-opt-tension"></button>
+        </div>
+        <div class="cm-opt-row col">
+          <div class="cm-opt-label">Effets visuels de bug (glitchs)</div>
+          <div class="cm-seg">
+            <button type="button" class="${gs.glitchLevel === 'high' ? 'active' : ''}" data-cm-glitch="high">Intense</button>
+            <button type="button" class="${gs.glitchLevel === 'medium' ? 'active' : ''}" data-cm-glitch="medium">Modéré</button>
+            <button type="button" class="${gs.glitchLevel === 'off' ? 'active' : ''}" data-cm-glitch="off">Désactivé</button>
+          </div>
+        </div>
+        <div class="cm-opt-row col">
+          <div class="cm-opt-label">Vitesse des réponses SMS</div>
+          <div class="cm-seg">
+            <button type="button" class="${gs.msgSpeed === 'normal' ? 'active' : ''}" data-cm-speed="normal">Normale</button>
+            <button type="button" class="${gs.msgSpeed === 'fast' ? 'active' : ''}" data-cm-speed="fast">Rapide</button>
+            <button type="button" class="${gs.msgSpeed === 'instant' ? 'active' : ''}" data-cm-speed="instant">Instantanée</button>
+          </div>
+        </div>
+        <div class="cm-opt-row">
+          <div>
+            <div class="cm-opt-label">Apparence du téléphone</div>
+            <div class="cm-opt-sub">${isLight ? 'Mode Clair' : 'Mode Sombre'}</div>
+          </div>
+          <button type="button" class="ios-switch ${isLight ? 'on' : ''}" id="cm-opt-theme"></button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
+          <button type="button" class="cm-btn accent" id="cm-replay-intro">Revoir l’introduction</button>
+        </div>
+      </div>
+    `;
+
+    els.cmSubpanel.querySelector('#cm-opt-vol')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10) / 100;
+      const lbl = els.cmSubpanel.querySelector('#cm-opt-vol-val');
+      if (lbl) lbl.textContent = `${Math.round(v * 100)}%`;
+      updateGameSettings({ volume: v, sfx: v > 0.02 });
+      sound.setVolume(v);
+      updateConsoleMenuAudioIcon();
+    });
+    els.cmSubpanel.querySelector('#cm-opt-music')?.addEventListener('click', () => {
+      sound.playMenuHover();
+      const next = !getGameSettings().menuMusic;
+      updateGameSettings({ menuMusic: next });
+      if (next && cmMenuOpen) sound.startMenuAmbience();
+      else sound.stopMenuAmbience();
+      updateConsoleMenuAudioIcon();
+      openConsoleSubpanel('options');
+    });
+    els.cmSubpanel.querySelector('#cm-opt-sfx')?.addEventListener('click', () => {
+      const next = !getGameSettings().sfx;
+      updateGameSettings({ sfx: next });
+      if (next) sound.playMenuHover();
+      updateConsoleMenuAudioIcon();
+      openConsoleSubpanel('options');
+    });
+    els.cmSubpanel.querySelector('#cm-opt-tension')?.addEventListener('click', () => {
+      sound.playMenuHover();
+      updateGameSettings({ tensionMelody: !getGameSettings().tensionMelody });
+      openConsoleSubpanel('options');
+    });
+    els.cmSubpanel.querySelectorAll('[data-cm-glitch]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sound.playMenuHover();
+        updateGameSettings({ glitchLevel: b.dataset.cmGlitch });
+        openConsoleSubpanel('options');
+      });
+    });
+    els.cmSubpanel.querySelectorAll('[data-cm-speed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sound.playMenuHover();
+        updateGameSettings({ msgSpeed: b.dataset.cmSpeed });
+        openConsoleSubpanel('options');
+      });
+    });
+    els.cmSubpanel.querySelector('#cm-opt-theme')?.addEventListener('click', () => {
+      sound.playMenuHover();
+      toggleTheme();
+      openConsoleSubpanel('options');
+    });
+    els.cmSubpanel.querySelector('#cm-replay-intro')?.addEventListener('click', () => {
+      sound.playMenuConfirm();
+      cmMenuOpen = false;
+      closeConsoleSubpanel(false);
+      startBootSequence();
+    });
+  } else if (tab === 'credits') {
+    els.cmSubpanel.innerHTML = `
+      <div class="cm-sub-head">
+        <h2 class="cm-sub-title">Crédits</h2>
+        <button type="button" class="cm-sub-close" id="cm-sub-close">Retour</button>
+      </div>
+      <div class="cm-credits-box">
+        <div class="cm-cred-studio">ARAKNIDE STUDIOS</div>
+        <div class="cm-cred-row"><small>Création & Scénario</small><strong>Araknide Studios</strong></div>
+        <div class="cm-cred-row"><small>Expérience Narrative</small><strong>Rose is Alive — Chapitre 1</strong></div>
+        <div class="cm-cred-row"><small>Moteur & Design Sonore</small><strong>pOS Interactive Engine</strong></div>
+        <div style="font-size:11.5px;color:rgba(148,163,184,0.75);line-height:1.5;margin-top:4px;">
+          Merci de jouer à Rose is Alive. Chaque message, chaque silence et chaque choix tisse votre propre vérité.
+        </div>
+      </div>
+    `;
+  }
+
+  els.cmSubpanel.querySelector('#cm-sub-close')?.addEventListener('click', () => closeConsoleSubpanel(true));
+}
+
+function openConsoleMenu(saveFirst = false) {
+  if (saveFirst) {
+    commitSaveToActiveSlot(false);
+  }
+  sound.stopRingback();
+  sound.stopMusic();
+  sound.stopMemoAudio();
+  sound.stopCustomAudio();
+  sound.stopMajorChoiceLoop();
+
+  saveStore = readSaveStore();
+  cmMenuOpen = true;
+  cmFocusedIdx = 0;
+  closeConsoleSubpanel(false);
+  els.consoleMenu?.classList.remove('hidden', 'is-closing');
+  renderConsoleMenuNav();
+  updateConsoleMenuAudioIcon();
+  startConsoleMenuBg();
+  try {
+    sound.startMenuAmbience();
+  } catch (_) {}
+}
+
+els.consoleMenu?.addEventListener('pointerdown', () => {
+  if (!cmMenuOpen) return;
+  try {
+    sound.ensureContext();
+    if (sound.enabled && sound.menuMusicEnabled && !sound._menuAmb) {
+      sound.startMenuAmbience();
+    }
+  } catch (_) {}
+});
+
+els.cmAudioBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const next = !getGameSettings().menuMusic;
+  updateGameSettings({ menuMusic: next });
+  if (next) {
+    sound.ensureContext();
+    sound.startMenuAmbience();
+    sound.playMenuHover();
+  } else {
+    sound.stopMenuAmbience();
+  }
+  updateConsoleMenuAudioIcon();
+});
 
 window.addEventListener('keydown', (e) => {
+  if (bootActive) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+      e.preventDefault();
+      advanceBootStage();
+    }
+    return;
+  }
+  if (cmMenuOpen) {
+    if (e.key === 'Escape') {
+      if (cmSubpanelTab) {
+        e.preventDefault();
+        closeConsoleSubpanel(true);
+      }
+      return;
+    }
+    if (cmSubpanelTab) return;
+    const items = getConsoleNavItems();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      cmFocusedIdx = (cmFocusedIdx + 1) % items.length;
+      syncConsoleNavFocus();
+      sound.playMenuHover();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      cmFocusedIdx = (cmFocusedIdx - 1 + items.length) % items.length;
+      syncConsoleNavFocus();
+      sound.playMenuHover();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const target = items[cmFocusedIdx];
+      if (target) handleConsoleNavAction(target.id);
+    }
+    return;
+  }
   if (state.passcodeOpen && !state.unlocked && !state.emergencyOpen) {
     if (/^[0-9]$/.test(e.key)) handlePhonePasscodeDigit(e.key);
     if (e.key === 'Backspace' && phonePasscodeInput.length > 0) {
@@ -11784,6 +13054,7 @@ syncFoldableState(false);
 updateNotifHandleCount();
 renderHomeGrid();
 updateCompanionPanel();
+startBootSequence();
 
 
 })();
