@@ -876,9 +876,17 @@
         collectFromConseqs(p.consequencesRekef);
         (p.choixCommentaires || []).forEach((c) => collectFromConseqs(c.consequences));
       });
+      (appData.apps.kefa.choixPublications || []).forEach((cp) => {
+        if (cp.souvenir) set.add(cp.souvenir);
+        if (cp.siSouvenir) set.add(cp.siSouvenir);
+        collectFromConseqs(cp.consequences);
+      });
       ['notes', 'photos', 'fichiers', 'dictaphone'].forEach((k) => {
         (appData.apps[k] || []).forEach((it) => collectFromConseqs(it.consequences));
       });
+      (appData.apps.surfari || []).forEach((t) => (t.resultats || []).forEach((r) => collectFromConseqs(r.consequences)));
+      ((appData.apps.banque && appData.apps.banque.transactions) || []).forEach((tx) => collectFromConseqs(tx.consequences));
+      ((appData.apps.amazoof && appData.apps.amazoof.commandes) || []).forEach((o) => collectFromConseqs(o.consequences));
       return Array.from(set).sort();
     }
 
@@ -887,11 +895,12 @@
       const arr = Array.isArray(list) ? list : [];
       const others = (appData.messages || []).filter((x) => !excludeConvId || x.id !== excludeConvId);
       const allConvs = others.length ? others : (appData.messages || []);
+      const allCalls = appData.appels || [];
       return `
         <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:7px;margin-top:4px;display:flex;flex-direction:column;gap:5px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <span style="font-size:10px;font-weight:800;color:#7dd3fc;letter-spacing:0.3px;">⚡ ${esc(title)} (${arr.length})</span>
-            <button type="button" class="btn btn-sm btn-blue" data-uc-add="${esc(scopeKey)}">+ Conséquence</button>
+            <button type="button" class="btn btn-sm btn-blue" data-uc-add="${esc(scopeKey)}">+ Déclencher un événement</button>
           </div>
           ${arr.map((tr, ti) => {
             const targetConv = (appData.messages || []).find((x) => x.id === tr.cibleConvId) || allConvs[0];
@@ -901,8 +910,10 @@
               <div style="background:rgba(0,0,0,0.42);border:1px solid rgba(56,189,248,0.22);padding:7px;border-radius:9px;display:flex;flex-direction:column;gap:5px;">
                 <div style="display:flex;gap:5px;align-items:center;">
                   <select data-uc-f="type" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
-                    <option value="notif_sms" ${type === 'notif_sms' ? 'selected' : ''}>Envoyer SMS + notif d’un contact</option>
-                    <option value="debloquer_discussion" ${type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer une discussion</option>
+                    <option value="notif_sms" ${type === 'notif_sms' ? 'selected' : ''}>SMS + notif d’un contact</option>
+                    <option value="debloquer_discussion" ${type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer une discussion (contact)</option>
+                    <option value="appel_entrant" ${type === 'appel_entrant' ? 'selected' : ''}>Déclencher un appel entrant (Appels 5s)</option>
+                    <option value="publier_kefa" ${type === 'publier_kefa' ? 'selected' : ''}>Faire apparaître un post Kefa + notif</option>
                     <option value="souvenir" ${type === 'souvenir' ? 'selected' : ''}>Enregistrer mémoire (débloque choix ailleurs)</option>
                     <option value="notif_consequence" ${type === 'notif_consequence' ? 'selected' : ''}>Bannière « Conséquence »</option>
                   </select>
@@ -929,11 +940,24 @@
                       ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.etape === sk ? 'selected' : ''}>Étape : ${esc(getStageLabel(targetConv, sk))}</option>`).join('')}
                     </select>
                   </div>
-                  <input placeholder="Notif optionnelle (ex : Nouvelle réponse disponible)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  <input placeholder="Notif optionnelle (ex : Nouvelle discussion disponible)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                ` : type === 'appel_entrant' ? `
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    <select data-uc-f="appelContactId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
+                      ${allCalls.length ? allCalls.map((ac) => `<option value="${esc(ac.contactId || ac.id)}" ${(tr.appelContactId || '') === (ac.contactId || ac.id) ? 'selected' : ''}>Appel de : ${esc(ac.nom)}</option>`).join('') : `<option value="">Créez un appel dans Appels 5s</option>`}
+                    </select>
+                    <label style="font-size:10.5px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:#86efac;"><input type="checkbox" ${tr.lancerDirect ? 'checked' : ''} data-uc-chk="lancerDirect" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" /> Sonner direct</label>
+                  </div>
+                  <input placeholder="Texte de la notification d’appel (optionnel)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                ` : type === 'publier_kefa' ? `
+                  <div style="display:flex;gap:5px;">
+                    <input list="kefa-pseudos-list" placeholder="@Pseudo qui publie" value="${esc(tr.pseudo || '')}" data-uc-f="pseudo" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:140px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;" />
+                    <input placeholder="Contenu du nouveau kef…" value="${esc(tr.contenu || '')}" data-uc-f="contenu" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  </div>
                 ` : type === 'souvenir' ? `
-                  <input placeholder="Nom de la mémoire (ex : a_like_post_rose)" value="${esc(tr.souvenir || '')}" data-uc-f="souvenir" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  <input placeholder="Nom de la mémoire (ex : a_poste_sur_kefa)" value="${esc(tr.souvenir || '')}" data-uc-f="souvenir" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
                 ` : `
-                  <input placeholder="Texte de la bannière (ex : Cette action aura des conséquences…)" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  <input placeholder="Texte de la bannière (ex : Clémence s’en souviendra…)" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
                 `}
               </div>
             `;
@@ -948,16 +972,21 @@
           const arr = getArrayForScope(b.dataset.ucAdd, true);
           if (!arr) return;
           const firstConv = appData.messages[0];
+          const firstCall = (appData.appels || [])[0];
           arr.push({
             type: 'notif_sms',
             cibleConvId: firstConv ? firstConv.id : '',
+            appelContactId: firstCall ? (firstCall.contactId || firstCall.id || '') : '',
+            lancerDirect: false,
+            pseudo: '',
+            contenu: '',
             texte: '',
             heure: '',
             debloquerEtape: '',
             etape: firstConv ? (firstConv.etapeDepart || 'debut') : 'debut',
             messageNotif: '',
             souvenir: '',
-            delaiMs: 1400,
+            delaiMs: 1600,
           });
           markDirty(dirtyTarget);
           onRerender();
@@ -979,6 +1008,15 @@
           item[el.dataset.ucF] = el.value;
           markDirty(dirtyTarget);
           if (el.tagName === 'SELECT') onRerender();
+        };
+      });
+      container.querySelectorAll('[data-uc-chk]').forEach((cb) => {
+        cb.onchange = () => {
+          const arr = getArrayForScope(cb.dataset.ucS, false);
+          const item = arr && arr[parseInt(cb.dataset.ucI, 10)];
+          if (!item) return;
+          item[cb.dataset.ucChk] = cb.checked;
+          markDirty(dirtyTarget);
         };
       });
     }
@@ -1829,6 +1867,16 @@
               <div class="mini-field" style="justify-content:flex-end;">
                 <button type="button" class="btn btn-sm btn-danger" id="ps-del">Supprimer contact</button>
               </div>
+              <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+                <label style="font-size:11px;display:flex;align-items:center;gap:6px;color:#7dd3fc;cursor:pointer;">
+                  <input type="checkbox" id="ps-wait-trig" ${m.attendreDeclencheur ? 'checked' : ''} />
+                  En attente d’un déclencheur (pas de choix au début, se débloque via un autre événement)
+                </label>
+                <label style="font-size:11px;display:flex;align-items:center;gap:6px;color:#d8b4fe;cursor:pointer;">
+                  <input type="checkbox" id="ps-hidden-start" ${m.cacheAuDepart ? 'checked' : ''} />
+                  Masquer cette conversation au début (apparaît seulement quand elle est débloquée)
+                </label>
+              </div>
               <div class="swatches">
                 ${COLORS.map((c) => `<button type="button" class="sw ${m.avatarCouleur === c ? 'active' : ''}" style="background:${c}" data-sw="${c}"></button>`).join('')}
               </div>
@@ -1873,6 +1921,8 @@
       $('ps-heure').oninput = (e) => { m.heure = e.target.value; markDirty(m); };
       $('ps-unread').oninput = (e) => { m.nonLus = parseInt(e.target.value, 10) || 0; markDirty(m); };
       $('ps-sms').onchange = (e) => { m.estSms = e.target.value === '1'; markDirty(m); renderStage(); };
+      $('ps-wait-trig').onchange = (e) => { m.attendreDeclencheur = e.target.checked; markDirty(m); };
+      $('ps-hidden-start').onchange = (e) => { m.cacheAuDepart = e.target.checked; markDirty(m); };
       stage.querySelectorAll('[data-sw]').forEach((b) => {
         b.onclick = () => { m.avatarCouleur = b.dataset.sw; markDirty(m); renderStage(); };
       });
@@ -2288,20 +2338,46 @@
       }
     }
 
-    /* ==================== RENDER: KEFA TAB (Publications + Commentaires + Choix joueur) ==================== */
+    /* ==================== RENDER: KEFA TAB (Publications + Commentaires + Publications joueur) ==================== */
     function renderKefaStage() {
       const stage = $('stage');
       stage.classList.add('scroll-stage');
       ensureAppsShape();
       refreshKefaPseudosDatalist();
       const k = appData.apps.kefa;
+      if (!Array.isArray(k.choixPublications)) k.choixPublications = [];
 
       stage.innerHTML = `
-        <div class="panel-card">
-          <div class="panel-head">
-            <h2>Kefa — Publications & Commentaires</h2>
-            <button type="button" class="btn btn-blue" id="k-add-post">+ Nouvelle publication</button>
+        <div style="display:flex;flex-direction:column;gap:14px;width:820px;max-width:100%;">
+          <div class="panel-card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <h2>Publications que le joueur peut poster (+ Keffer)</h2>
+              <button type="button" class="btn btn-purple" id="k-add-player-post">+ Choix de post joueur</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              Le joueur verra un bouton <strong>+ Keffer</strong> dans Kefa pour publier un de ces messages. Ajoutez-y un déclencheur (ex : un contact lui envoie un SMS dès qu’il publie !).
+            </div>
+            ${!k.choixPublications.length ? `<div style="color:var(--muted);font-size:12.5px;">Aucune publication joueur configurée.</div>` : ''}
+            ${k.choixPublications.map((cp, cpi) => `
+              <div class="item-box">
+                <div style="display:flex;gap:6px;align-items:flex-start;">
+                  <textarea rows="2" placeholder="Texte que le joueur peut publier sur Kefa…" data-kpp="texte" data-cpi="${cpi}" style="flex:1;">${esc(cp.texte || '')}</textarea>
+                  <button type="button" class="btn btn-sm btn-danger" data-kpp-del="${cpi}">×</button>
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label>Enregistrer mémoire (optionnel)</label><input value="${esc(cp.souvenir || '')}" placeholder="Ex : a_poste_alerte" data-kpp="souvenir" data-cpi="${cpi}" /></div>
+                  <div class="field"><label>Visible uniquement si mémoire (optionnel)</label><input value="${esc(cp.siSouvenir || '')}" placeholder="Ex : code_trouve" data-kpp="siSouvenir" data-cpi="${cpi}" /></div>
+                </div>
+                ${renderConseqBlockHtml(cp.consequences, `kpp:${cpi}`, 'Si le joueur publie ce kef')}
+              </div>
+            `).join('')}
           </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Kefa — Publications & Commentaires</h2>
+              <button type="button" class="btn btn-blue" id="k-add-post">+ Nouvelle publication</button>
+            </div>
           ${!k.publications.length ? `<div style="color:var(--muted);font-size:13px;">Aucune publication Kefa. Cliquez sur « + Nouvelle publication ».</div>` : ''}
           ${k.publications.map((pub, pi) => `
             <div class="item-box">
@@ -2364,8 +2440,20 @@
               ${renderConseqBlockHtml(pub.consequencesRekef, `krk:${pi}`, 'Si le joueur REKEF cette publication')}
             </div>
           `).join('')}
+          </div>
         </div>
       `;
+
+      $('k-add-player-post').onclick = () => {
+        k.choixPublications.push({ id: `kpp_${Date.now().toString(36)}`, texte: '', souvenir: '', siSouvenir: '', consequences: [] });
+        markDirty(); renderKefaStage();
+      };
+      stage.querySelectorAll('[data-kpp-del]').forEach((b) => {
+        b.onclick = () => { k.choixPublications.splice(parseInt(b.dataset.kppDel, 10), 1); markDirty(); renderKefaStage(); };
+      });
+      stage.querySelectorAll('[data-kpp]').forEach((el) => {
+        el.oninput = () => { k.choixPublications[parseInt(el.dataset.cpi, 10)][el.dataset.kpp] = el.value; markDirty(); };
+      });
 
       $('k-add-post').onclick = () => {
         k.publications.unshift({ id: `kp_${Date.now().toString(36)}`, pseudo: '', date: 'Aujourd’hui', contenu: '', likes: 0, rekefs: 0, reponses: [], choixCommentaires: [] });
@@ -2424,8 +2512,14 @@
         stage,
         (scopeKey, create) => {
           const parts = scopeKey.split(':');
-          const pi = parseInt(parts[1], 10);
-          const pub = k.publications[pi];
+          const idx = parseInt(parts[1], 10);
+          if (parts[0] === 'kpp') {
+            const cp = k.choixPublications[idx];
+            if (!cp) return null;
+            if (create && !Array.isArray(cp.consequences)) cp.consequences = [];
+            return cp.consequences;
+          }
+          const pub = k.publications[idx];
           if (!pub) return null;
           if (parts[0] === 'klike') { if (create && !Array.isArray(pub.consequencesLike)) pub.consequencesLike = []; return pub.consequencesLike; }
           if (parts[0] === 'krk') { if (create && !Array.isArray(pub.consequencesRekef)) pub.consequencesRekef = []; return pub.consequencesRekef; }
@@ -2745,6 +2839,7 @@
                     </div>
                   </div>
                   <div class="field"><label>Contenu complet de la page</label><textarea rows="3" data-sr="contenu" data-ti="${ti}" data-ri="${ri}">${esc(r.contenu || '')}</textarea></div>
+                  ${renderConseqBlockHtml(r.consequences, `surf:${ti}:${ri}`, 'Si le joueur ouvre cette page web')}
                 </div>
               `).join('')}
             </div>
@@ -2776,6 +2871,13 @@
       stage.querySelectorAll('[data-sr]').forEach((el) => {
         el.oninput = () => { tabs[parseInt(el.dataset.ti, 10)].resultats[parseInt(el.dataset.ri, 10)][el.dataset.sr] = el.value; markDirty(); };
       });
+      wireConseqBlocks(stage, (sk, c) => {
+        const [, ti, ri] = sk.split(':');
+        const r = tabs[parseInt(ti, 10)] && tabs[parseInt(ti, 10)].resultats && tabs[parseInt(ti, 10)].resultats[parseInt(ri, 10)];
+        if (!r) return null;
+        if (c && !Array.isArray(r.consequences)) r.consequences = [];
+        return r.consequences;
+      }, renderSurfariStage);
     }
 
     /* ==================== RENDER: NÉOBANQUE TAB ==================== */
@@ -2809,6 +2911,7 @@
                   <button type="button" class="btn btn-sm btn-danger" data-tx-del="${i}">×</button>
                 </div>
               </div>
+              ${renderConseqBlockHtml(tx.consequences, `tx:${i}`, 'Si le joueur consulte ce paiement')}
             </div>
           `).join('')}
         </div>
@@ -2830,6 +2933,12 @@
       stage.querySelectorAll('[data-tx-del]').forEach((b) => {
         b.onclick = () => { bk.transactions.splice(parseInt(b.dataset.txDel, 10), 1); markDirty(); renderBanqueStage(); };
       });
+      wireConseqBlocks(stage, (sk, c) => {
+        const tx = bk.transactions[parseInt(sk.split(':')[1], 10)];
+        if (!tx) return null;
+        if (c && !Array.isArray(tx.consequences)) tx.consequences = [];
+        return tx.consequences;
+      }, renderBanqueStage);
     }
 
     /* ==================== RENDER: AMAZOOF TAB ==================== */
@@ -2867,6 +2976,7 @@
                   <button type="button" class="btn btn-sm btn-danger" data-az-del-it="${oi}:${ii}">×</button>
                 </div>
               `).join('')}
+              ${renderConseqBlockHtml(ord.consequences, `az:${oi}`, 'Si le joueur consulte cette commande')}
             </div>
           `).join('')}
         </div>
@@ -2903,6 +3013,12 @@
           markDirty();
         };
       });
+      wireConseqBlocks(stage, (sk, c) => {
+        const ord = az.commandes[parseInt(sk.split(':')[1], 10)];
+        if (!ord) return null;
+        if (c && !Array.isArray(ord.consequences)) ord.consequences = [];
+        return ord.consequences;
+      }, renderAmazoofStage);
     }
 
     /* ==================== RENDER: AUDIO & MUSIQUE TAB ==================== */
