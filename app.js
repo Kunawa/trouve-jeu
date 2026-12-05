@@ -1076,6 +1076,306 @@ const USER_MEDIA = {
             "qui": "date",
             "texte": "mardi 1 septembre",
             "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Yooo Lyzaa j'suis avec Clem devant l'amphi vous êtes où vous ?",
+            "heure": "8:22"
+          },
+          {
+            "qui": "autre",
+            "texte": "Wesh t'es à l'heure ! On arrive avec des croissants",
+            "heure": "8:23"
+          },
+          {
+            "qui": "moi",
+            "texte": "Mais nooon 😍😭",
+            "heure": "8:23"
+          },
+          {
+            "qui": "autre",
+            "texte": "Bah non effectivement",
+            "heure": "8:24"
+          },
+          {
+            "qui": "moi",
+            "texte": "Ok",
+            "heure": "8:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je rigoule on les amène !",
+            "heure": "8:24"
+          },
+          {
+            "qui": "date",
+            "texte": "Vendredi 18 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "C'est quoi ce message chelou que t'as envoyé à Clem ?",
+            "heure": "7:59"
+          },
+          {
+            "qui": "moi",
+            "texte": "Rien c'était pas pour elle",
+            "heure": "8:07"
+          },
+          {
+            "qui": "autre",
+            "texte": "C'est bizarre quand même, on t'attend",
+            "heure": "8:07"
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose c'est quoi ces messages que t'envoies à Clem ?? Elle m'a envoyé les screens, il se passe quoi ?",
+            "heure": "21:14"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je suis sérieuse, tu peux pas faire le coup du \"c'était pas pour elle\" là",
+            "heure": "21:14"
+          },
+          {
+            "qui": "autre",
+            "texte": "Tu lui en veux d'un truc ? Tu peux m'en parler tu sais",
+            "heure": "21:15"
+          },
+          {
+            "qui": "autre",
+            "texte": "Et si t'as des emmerdes dans la vie, tu peux aussi m'en parler. On se connaît depuis le collège, tu peux toujours compter sur moi",
+            "heure": "21:15"
+          },
+          {
+            "qui": "moi",
+            "texte": "Omg elle compte t'envoyer tout nos échanges ?",
+            "heure": "22:51"
+          },
+          {
+            "qui": "autre",
+            "texte": "Répond",
+            "heure": "22:52"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je lui faisais juste une blague, je le pensais pas !",
+            "heure": "22:52"
+          },
+          {
+            "qui": "autre",
+            "texte": "Tu me caches la vérité, c'est pas ton genre d'envoyer ce genre de message. Si t'es en danger, poste une publication Kefa qui parle de banane",
+            "heure": "22:52"
+          },
+          {
+            "qui": "moi",
+            "texte": "Mdr",
+            "heure": "22:52"
+          },
+          {
+            "qui": "autre",
+            "texte": "Je rigole pas",
+            "heure": "22:52"
+          },
+          {
+            "qui": "moi",
+            "texte": "Je vais bien Lyza, mais merci de t'inquiéter pour moi. Ma blague était juste stupide",
+            "heure": "22:53"
+          },
+          {
+            "qui": "autre",
+            "texte": "😕 Si tu le dis",
+            "heure": "22:55"
+          },
+          {
+            "qui": "date",
+            "texte": "Dimanche 20 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Slt, hier j'étais avec Clémence à la BU on a révisé le cours pour les partiels d'octobre.",
+            "heure": "14:16"
+          },
+          {
+            "qui": "moi",
+            "texte": "Elle m'a raconté que t'étais énervé contre moi pour les messages",
+            "heure": "14:16"
+          },
+          {
+            "qui": "moi",
+            "texte": "Enfin pas énervé, mais que tu comprenais pas pourquoi j'avais envoyé ça",
+            "heure": "14:16"
+          },
+          {
+            "qui": "moi",
+            "texte": "Et stp, arrête de m'en vouloir ou de chercher à comprendre. Je t'assure que c'était seulement une blague.",
+            "heure": "14:17"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ok Rose, désolé de l'avoir mal pris. Je pensais qu'il t'arrivait quelque chose",
+            "heure": "14:20"
+          },
+          {
+            "qui": "autre",
+            "texte": "Si tu insistes que tout va bien alors je t'embêtes plus",
+            "heure": "14:20"
+          },
+          {
+            "qui": "moi",
+            "texte": "Merci Lyzaounette",
+            "heure": "14:20"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ah ça non par contre !",
+            "heure": "14:21"
+          },
+          {
+            "qui": "moi",
+            "texte": "🤪",
+            "heure": ""
+          },
+          {
+            "qui": "date",
+            "texte": "Mardi 22 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "moi",
+            "texte": "Je suis devant, sors",
+            "heure": "20:58"
+          },
+          {
+            "qui": "autre",
+            "texte": "Ok",
+            "heure": "20:59"
+          },
+          {
+            "qui": "date",
+            "texte": "Mercredi 23 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "autre",
+            "texte": "Rose t'es où ? Pourquoi tu réponds pas ??",
+            "heure": "11:24"
+          },
+          {
+            "qui": "autre",
+            "texte": "Clem m'a appelé en sanglot. Stp reviens, ne fais pas de bêtises",
+            "heure": "11:26"
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "date",
+            "texte": "Jeudi 24 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "date",
+            "texte": "vendredi 25 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "date",
+            "texte": "samedi 26 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
+          },
+          {
+            "qui": "date",
+            "texte": "Dimanche 27 septembre",
+            "heure": ""
+          },
+          {
+            "qui": "appel_manque",
+            "texte": "Appel vocal manqué",
+            "heure": ""
           }
         ],
         "etapeDepart": "debut",
@@ -1088,6 +1388,66 @@ const USER_MEDIA = {
         "messagesCommunsNeg": {},
         "etapeNoms": {},
         "_fileKey": "contact_2"
+      },
+      {
+        "id": "contact_3",
+        "nom": "Laura 🤓",
+        "avatarLettre": "L",
+        "avatarCouleur": "linear-gradient(135deg, #a855f7, #6366f1)",
+        "nonLus": 1,
+        "heure": "Maintenant",
+        "estSms": false,
+        "messagesInitiaux": [],
+        "etapeDepart": "debut",
+        "etapes": {
+          "debut": []
+        },
+        "suitesCommunes": [],
+        "messagesCommuns": {},
+        "messagesCommunsPos": {},
+        "messagesCommunsNeg": {},
+        "etapeNoms": {},
+        "_fileKey": "contact_3"
+      },
+      {
+        "id": "contact_4",
+        "nom": "Clem",
+        "avatarLettre": "C",
+        "avatarCouleur": "linear-gradient(135deg, #10b981, #059669)",
+        "nonLus": 1,
+        "heure": "Maintenant",
+        "estSms": false,
+        "messagesInitiaux": [],
+        "etapeDepart": "debut",
+        "etapes": {
+          "debut": []
+        },
+        "suitesCommunes": [],
+        "messagesCommuns": {},
+        "messagesCommunsPos": {},
+        "messagesCommunsNeg": {},
+        "etapeNoms": {},
+        "_fileKey": "contact_4"
+      },
+      {
+        "id": "contact_5",
+        "nom": "Pauline",
+        "avatarLettre": "P",
+        "avatarCouleur": "linear-gradient(135deg, #38bdf8, #2563eb)",
+        "nonLus": 1,
+        "heure": "Maintenant",
+        "estSms": false,
+        "messagesInitiaux": [],
+        "etapeDepart": "debut",
+        "etapes": {
+          "debut": []
+        },
+        "suitesCommunes": [],
+        "messagesCommuns": {},
+        "messagesCommunsPos": {},
+        "messagesCommunsNeg": {},
+        "etapeNoms": {},
+        "_fileKey": "contact_5"
       }
     ],
     "appels": [

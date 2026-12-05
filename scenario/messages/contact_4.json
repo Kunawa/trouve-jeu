@@ -1,0 +1,19 @@
+{
+  "id": "contact_4",
+  "nom": "Clem",
+  "avatarLettre": "C",
+  "avatarCouleur": "linear-gradient(135deg, #10b981, #059669)",
+  "nonLus": 1,
+  "heure": "Maintenant",
+  "estSms": false,
+  "messagesInitiaux": [],
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": []
+  },
+  "suitesCommunes": [],
+  "messagesCommuns": {},
+  "messagesCommunsPos": {},
+  "messagesCommunsNeg": {},
+  "etapeNoms": {}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "contact_3",
+  "nom": "Laura 🤓",
+  "avatarLettre": "L",
+  "avatarCouleur": "linear-gradient(135deg, #a855f7, #6366f1)",
+  "nonLus": 1,
+  "heure": "Maintenant",
+  "estSms": false,
+  "messagesInitiaux": [],
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": []
+  },
+  "suitesCommunes": [],
+  "messagesCommuns": {},
+  "messagesCommunsPos": {},
+  "messagesCommunsNeg": {},
+  "etapeNoms": {}
+}

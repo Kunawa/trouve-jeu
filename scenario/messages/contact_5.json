@@ -1,0 +1,19 @@
+{
+  "id": "contact_5",
+  "nom": "Pauline",
+  "avatarLettre": "P",
+  "avatarCouleur": "linear-gradient(135deg, #38bdf8, #2563eb)",
+  "nonLus": 1,
+  "heure": "Maintenant",
+  "estSms": false,
+  "messagesInitiaux": [],
+  "etapeDepart": "debut",
+  "etapes": {
+    "debut": []
+  },
+  "suitesCommunes": [],
+  "messagesCommuns": {},
+  "messagesCommunsPos": {},
+  "messagesCommunsNeg": {},
+  "etapeNoms": {}
+}
