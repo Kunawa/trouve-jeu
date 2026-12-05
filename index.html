@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#000000" />
-  <title>Rose is Alive</title>
+  <title>Every Thorn</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -14,7 +14,7 @@
 </head>
 <body>
   <!-- ==================== CINEMATIC BOOT SEQUENCE (ARAKNIDE STUDIOS -> DISCLAIMER -> SYMBOLS) ==================== -->
-  <div class="game-boot-layer" id="game-boot-layer" role="dialog" aria-label="Introduction Rose is Alive">
+  <div class="game-boot-layer" id="game-boot-layer" role="dialog" aria-label="Introduction Every Thorn">
     <div class="boot-ambient-bg"></div>
 
     <!-- Stage 1: Araknide Studios Ident -->
@@ -97,7 +97,7 @@
         <div class="boot-eyebrow">AVERTISSEMENT</div>
         <h2 class="boot-heading">Œuvre de fiction</h2>
         <p class="boot-lead">
-          <strong>Rose is Alive</strong> est une œuvre entièrement fictive. Tous les personnages, prénoms, lieux, applications, conversations, numéros et événements présentés dans ce jeu sont le fruit de l’imagination de ses créateurs.
+          <strong>Every Thorn</strong> est une œuvre entièrement fictive. Tous les personnages, prénoms, lieux, applications, conversations, numéros et événements présentés dans ce jeu sont le fruit de l’imagination de ses créateurs.
         </p>
         <p class="boot-note">
           Toute ressemblance avec des personnes réelles, vivantes ou décédées, ou avec des situations existantes serait purement fortuite.
@@ -109,66 +109,77 @@
       </div>
     </section>
 
-    <!-- Stage 3: Symbols Legend & Auto-Save Guide -->
+    <!-- Stage 3: Animated Symbols Legend & Auto-Save Guide (Frameless Console Cinema Layout) -->
     <section class="boot-stage" id="boot-symbols">
       <div class="boot-symbols-wrap">
-        <div class="boot-eyebrow">REPÈRES DU JEU</div>
-        <h2 class="boot-heading">Comprendre les symboles</h2>
-
-        <div class="boot-sym-grid">
-          <div class="boot-sym-card">
-            <div class="boot-sym-ico ico-prism">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 12c-2.8-4.2-7.5-5.6-8.5-2.5-.8 2.5 1.8 4.8 4.4 4.5-2.4 1.3-3.1 4.2-1.2 5.4 2.1 1.3 4.8-1 5.3-4.4"/>
-                <path d="M12 12c2.8-4.2 7.5-5.6 8.5-2.5.8 2.5-1.8 4.8-4.4 4.5 2.4 1.3 3.1 4.2 1.2 5.4-2.1 1.3-4.8-1-5.3-4.4"/>
-                <line x1="12" y1="7" x2="12" y2="18"/>
+        <div class="boot-sym-list">
+          <div class="boot-sym-row">
+            <div class="boot-sym-anim sym-butterfly" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none">
+                <defs>
+                  <linearGradient id="bfPrism" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="50%" stop-color="#c084fc"/>
+                    <stop offset="100%" stop-color="#f472b6"/>
+                  </linearGradient>
+                </defs>
+                <g class="bf-wing-l" stroke="url(#bfPrism)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="url(#bfPrism)" fill-opacity="0.16">
+                  <path d="M28 28 C21 17 10 14 8 22 C6 28 13 33 19 32 C13 35 12 42 17 45 C22 48 27 42 28 34"/>
+                </g>
+                <g class="bf-wing-r" stroke="url(#bfPrism)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="url(#bfPrism)" fill-opacity="0.16">
+                  <path d="M28 28 C35 17 46 14 48 22 C50 28 43 33 37 32 C43 35 44 42 39 45 C34 48 29 42 28 34"/>
+                </g>
+                <line x1="28" y1="18" x2="28" y2="41" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </div>
-            <div class="boot-sym-title">Choix & Conséquences</div>
-            <div class="boot-sym-sample">« Ce personnage s’en souviendra… »</div>
-            <p class="boot-sym-desc">Les bulles irisées et cette bannière indiquent une décision majeure : elle transforme durablement l’histoire, les dialogues et la fin.</p>
+            <div class="boot-sym-text">
+              <div class="boot-sym-title">Choix & Conséquences <span class="boot-sym-quote">« Ce personnage s’en souviendra… »</span></div>
+              <p class="boot-sym-desc">Vos décisions majeures et certaines actions modifient durablement l’histoire, les dialogues et la fin.</p>
+            </div>
           </div>
 
-          <div class="boot-sym-card">
-            <div class="boot-sym-ico ico-rel">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          <div class="boot-sym-row">
+            <div class="boot-sym-anim sym-heart" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none">
+                <circle cx="28" cy="28" r="20" stroke="rgba(251,113,133,0.22)" stroke-width="1.2" class="heart-ripple"/>
+                <path class="heart-shape" d="M28 40.5 L26.3 38.9 C19.5 32.8 15 28.7 15 23.6 C15 19.5 18.2 16.3 22.3 16.3 C24.6 16.3 26.8 17.4 28 19.1 C29.2 17.4 31.4 16.3 33.7 16.3 C37.8 16.3 41 19.5 41 23.6 C41 28.7 36.5 32.8 29.7 38.9 Z" stroke="#fb7185" stroke-width="2" fill="rgba(251,113,133,0.18)" stroke-linejoin="round"/>
               </svg>
             </div>
-            <div class="boot-sym-title">Réactions & Relations</div>
-            <div class="boot-sym-sample">Confiance • Tension</div>
-            <p class="boot-sym-desc">Vos réponses provoquent des réactions chez vos interlocuteurs. Un proche en confiance se livrera davantage ; contrarié, il se fermera.</p>
+            <div class="boot-sym-text">
+              <div class="boot-sym-title">Réactions & Relations</div>
+              <p class="boot-sym-desc">Vos réponses façonnent la confiance de chaque personnage et changent la façon dont ils vous parlent.</p>
+            </div>
           </div>
 
-          <div class="boot-sym-card">
-            <div class="boot-sym-ico ico-clue">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 8v4l2.8 2.8"/>
-                <path d="M5 5l14 14" stroke-opacity="0.35"/>
+          <div class="boot-sym-row">
+            <div class="boot-sym-anim sym-signal" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none">
+                <circle cx="28" cy="28" r="10" stroke="#38bdf8" stroke-width="1.6" class="sig-r1"/>
+                <circle cx="28" cy="28" r="18" stroke="#c084fc" stroke-width="1.2" stroke-opacity="0.7" class="sig-r2"/>
+                <polygon points="28,21 34,28 28,35 22,28" fill="#7dd3fc"/>
               </svg>
             </div>
-            <div class="boot-sym-title">Fragments & Mémoires</div>
-            <div class="boot-sym-sample">Applications interconnectées</div>
-            <p class="boot-sym-desc">Fouiller Notes, Photos, Kefa, Fichiers ou les Appels restaure des souvenirs et débloque de nouveaux choix dans d’autres conversations.</p>
+            <div class="boot-sym-text">
+              <div class="boot-sym-title">Fragments & Événements</div>
+              <p class="boot-sym-desc">Chaque indice consulté ou action dans une application peut déclencher un événement ailleurs dans le téléphone.</p>
+            </div>
           </div>
-        </div>
 
-        <!-- Auto-save animated spotlight -->
-        <div class="boot-autosave-strip">
-          <div class="autosave-spinner" aria-hidden="true">
-            <svg class="as-ring-outer" viewBox="0 0 44 44" fill="none">
-              <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
-              <path d="M22 4 A18 18 0 0 1 40 22" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M22 40 A18 18 0 0 1 4 22" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round"/>
-            </svg>
-            <svg class="as-ring-inner" viewBox="0 0 44 44" fill="none">
-              <polygon points="22,12 29,22 22,32 15,22" stroke="#f8fafc" stroke-width="1.6" fill="rgba(56,189,248,0.22)"/>
-            </svg>
-          </div>
-          <div class="boot-as-copy">
-            <div class="boot-as-title">SAUVEGARDE AUTOMATIQUE</div>
-            <p>Ce jeu dispose d’un système de sauvegarde automatique. Lorsque cette icône apparaît à l’écran, votre partie est en cours d’enregistrement — ne fermez pas le jeu.</p>
+          <div class="boot-sym-row boot-sym-autosave">
+            <div class="autosave-spinner" aria-hidden="true">
+              <svg class="as-ring-outer" viewBox="0 0 44 44" fill="none">
+                <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+                <path d="M22 4 A18 18 0 0 1 40 22" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M22 40 A18 18 0 0 1 4 22" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <svg class="as-ring-inner" viewBox="0 0 44 44" fill="none">
+                <polygon points="22,12 29,22 22,32 15,22" stroke="#f8fafc" stroke-width="1.6" fill="rgba(56,189,248,0.22)"/>
+              </svg>
+            </div>
+            <div class="boot-sym-text">
+              <div class="boot-sym-title as-accent">Sauvegarde automatique</div>
+              <p class="boot-sym-desc">Votre progression s’enregistre automatiquement. Lorsque ce symbole tourne à l’écran, ne fermez pas le jeu.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -188,7 +199,7 @@
   </div>
 
   <!-- ==================== AAA CONSOLE MAIN MENU ==================== -->
-  <div class="console-menu hidden" id="console-menu" role="dialog" aria-label="Menu principal Rose is Alive">
+  <div class="console-menu hidden" id="console-menu" role="dialog" aria-label="Menu principal Every Thorn">
     <canvas class="cm-bg-canvas" id="cm-bg-canvas" aria-hidden="true"></canvas>
     <div class="cm-vignette" aria-hidden="true"></div>
     <div class="cm-light-shaft" aria-hidden="true"></div>
@@ -196,13 +207,11 @@
     <div class="cm-shell">
       <div class="cm-main-col">
         <div class="cm-brand-row">
-          <span class="cm-studio-tag">ARAKNIDE STUDIOS</span>
-          <span class="cm-sep">•</span>
           <span class="cm-ep-tag">CHAPITRE 1</span>
         </div>
 
         <div class="cm-title-lockup">
-          <h1 class="cm-game-title" data-text="ROSE IS ALIVE">ROSE IS ALIVE</h1>
+          <h1 class="cm-game-title" data-text="EVERY THORN">EVERY THORN</h1>
           <div class="cm-game-subtitle">UN TÉLÉPHONE PERDU</div>
         </div>
 
@@ -235,12 +244,8 @@
     <footer class="cm-footer">
       <div class="cm-foot-left">
         <span class="cm-foot-mark">ARAKNIDE STUDIOS</span>
-        <span class="cm-foot-slot" id="cm-foot-slot">Aucune sauvegarde active</span>
       </div>
       <div class="cm-foot-right">
-        <span class="cm-key-hint"><kbd>↑</kbd><kbd>↓</kbd> Naviguer</span>
-        <span class="cm-key-hint"><kbd>↵</kbd> Valider</span>
-        <span class="cm-key-hint"><kbd>Échap</kbd> Retour</span>
         <button type="button" class="cm-audio-btn" id="cm-audio-btn" title="Activer / Couper la musique du menu" aria-label="Son du menu">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
         </button>
@@ -733,7 +738,7 @@
     <aside class="companion-panel liquid-glass" id="companion-panel">
       <div class="cp-header">
         <div>
-          <div class="cp-eyebrow">ROSE IS ALIVE • CHAPITRE 1</div>
+          <div class="cp-eyebrow">EVERY THORN • CHAPITRE 1</div>
           <h2 class="cp-title">Un téléphone perdu</h2>
         </div>
         <button type="button" class="cp-sound-btn" id="cp-sound-btn" title="Activer / Couper le son" aria-label="Son">
