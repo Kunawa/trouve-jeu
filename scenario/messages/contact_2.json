@@ -625,7 +625,40 @@
   ],
   "etapeDepart": "debut",
   "etapes": {
-    "debut": []
+    "debut": [
+      {
+        "texte": "Oui",
+        "heure": "",
+        "majeur": true,
+        "notificationConsequence": "Cette action aura des conséquences…",
+        "noteConsequenceEditeur": "",
+        "souvenir": "",
+        "siSouvenir": "",
+        "delaiLecture": 2200,
+        "finConversation": false,
+        "enAttente": false,
+        "declencheurs": [],
+        "reponses": [],
+        "suivant": "debut_1"
+      },
+      {
+        "texte": "Non",
+        "heure": "",
+        "majeur": true,
+        "notificationConsequence": "Cette action aura des conséquences…",
+        "noteConsequenceEditeur": "",
+        "souvenir": "",
+        "siSouvenir": "",
+        "delaiLecture": 2200,
+        "finConversation": false,
+        "enAttente": false,
+        "declencheurs": [],
+        "reponses": [],
+        "suivant": "debut_2"
+      }
+    ],
+    "debut_1": [],
+    "debut_2": []
   },
   "suitesCommunes": [],
   "messagesCommuns": {},

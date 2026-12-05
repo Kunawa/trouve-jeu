@@ -622,8 +622,8 @@
             "contenu": "",
             "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
             "heure": "19:16",
-            "debloquerEtape": "",
-            "etape": "debut",
+            "debloquerEtape": "debut_1_1_1",
+            "etape": "debut_1_2",
             "messageNotif": "",
             "souvenir": "",
             "delaiMs": 1600

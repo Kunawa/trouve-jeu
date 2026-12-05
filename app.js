@@ -730,8 +730,8 @@ const USER_MEDIA = {
                   "contenu": "",
                   "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
                   "heure": "19:16",
-                  "debloquerEtape": "",
-                  "etape": "debut",
+                  "debloquerEtape": "debut_1_1_1",
+                  "etape": "debut_1_2",
                   "messageNotif": "",
                   "souvenir": "",
                   "delaiMs": 1600
@@ -1413,7 +1413,40 @@ const USER_MEDIA = {
         ],
         "etapeDepart": "debut",
         "etapes": {
-          "debut": []
+          "debut": [
+            {
+              "texte": "Oui",
+              "heure": "",
+              "majeur": true,
+              "notificationConsequence": "Cette action aura des conséquences…",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": false,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_1"
+            },
+            {
+              "texte": "Non",
+              "heure": "",
+              "majeur": true,
+              "notificationConsequence": "Cette action aura des conséquences…",
+              "noteConsequenceEditeur": "",
+              "souvenir": "",
+              "siSouvenir": "",
+              "delaiLecture": 2200,
+              "finConversation": false,
+              "enAttente": false,
+              "declencheurs": [],
+              "reponses": [],
+              "suivant": "debut_2"
+            }
+          ],
+          "debut_1": [],
+          "debut_2": []
         },
         "suitesCommunes": [],
         "messagesCommuns": {},
