@@ -595,7 +595,8 @@
             "tempsEcriture": 1900
           }
         ],
-        "suivant": "debut_1"
+        "suivant": "debut_1",
+        "reaction": "enerve"
       }
     ],
     "debut_2_1": [],
@@ -611,7 +612,23 @@
         "delaiLecture": 2200,
         "finConversation": false,
         "enAttente": true,
-        "declencheurs": [],
+        "declencheurs": [
+          {
+            "type": "notif_sms",
+            "cibleConvId": "clemence",
+            "appelContactId": "lyza",
+            "lancerDirect": false,
+            "pseudo": "",
+            "contenu": "",
+            "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
+            "heure": "19:16",
+            "debloquerEtape": "",
+            "etape": "debut",
+            "messageNotif": "",
+            "souvenir": "",
+            "delaiMs": 1600
+          }
+        ],
         "reponses": [],
         "suivant": "debut_1_1_2_1",
         "reaction": "coeur"
@@ -627,7 +644,23 @@
         "delaiLecture": 2200,
         "finConversation": false,
         "enAttente": true,
-        "declencheurs": [],
+        "declencheurs": [
+          {
+            "type": "notif_sms",
+            "cibleConvId": "clemence",
+            "appelContactId": "lyza",
+            "lancerDirect": false,
+            "pseudo": "",
+            "contenu": "",
+            "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
+            "heure": "19:16",
+            "debloquerEtape": "",
+            "etape": "debut",
+            "messageNotif": "",
+            "souvenir": "",
+            "delaiMs": 1600
+          }
+        ],
         "reponses": [],
         "suivant": "debut_1_1_2_2"
       }

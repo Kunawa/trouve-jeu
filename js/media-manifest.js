@@ -625,7 +625,8 @@ export const USER_MEDIA = {
                   "tempsEcriture": 1900
                 }
               ],
-              "suivant": "debut_1"
+              "suivant": "debut_1",
+              "reaction": "enerve"
             }
           ],
           "debut_2_1": [],
@@ -641,7 +642,23 @@ export const USER_MEDIA = {
               "delaiLecture": 2200,
               "finConversation": false,
               "enAttente": true,
-              "declencheurs": [],
+              "declencheurs": [
+                {
+                  "type": "notif_sms",
+                  "cibleConvId": "clemence",
+                  "appelContactId": "lyza",
+                  "lancerDirect": false,
+                  "pseudo": "",
+                  "contenu": "",
+                  "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
+                  "heure": "19:16",
+                  "debloquerEtape": "",
+                  "etape": "debut",
+                  "messageNotif": "",
+                  "souvenir": "",
+                  "delaiMs": 1600
+                }
+              ],
               "reponses": [],
               "suivant": "debut_1_1_2_1",
               "reaction": "coeur"
@@ -657,7 +674,23 @@ export const USER_MEDIA = {
               "delaiLecture": 2200,
               "finConversation": false,
               "enAttente": true,
-              "declencheurs": [],
+              "declencheurs": [
+                {
+                  "type": "notif_sms",
+                  "cibleConvId": "clemence",
+                  "appelContactId": "lyza",
+                  "lancerDirect": false,
+                  "pseudo": "",
+                  "contenu": "",
+                  "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
+                  "heure": "19:16",
+                  "debloquerEtape": "",
+                  "etape": "debut",
+                  "messageNotif": "",
+                  "souvenir": "",
+                  "delaiMs": 1600
+                }
+              ],
               "reponses": [],
               "suivant": "debut_1_1_2_2"
             }
@@ -1366,7 +1399,8 @@ export const USER_MEDIA = {
         ],
         "etapeDepart": "debut",
         "etapes": {
-          "debut": []
+          "debut": [],
+          "debut_1": []
         },
         "suitesCommunes": [],
         "messagesCommuns": {},

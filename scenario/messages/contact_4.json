@@ -25,7 +25,8 @@
   ],
   "etapeDepart": "debut",
   "etapes": {
-    "debut": []
+    "debut": [],
+    "debut_1": []
   },
   "suitesCommunes": [],
   "messagesCommuns": {},
