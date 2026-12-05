@@ -631,5 +631,7 @@
   "messagesCommuns": {},
   "messagesCommunsPos": {},
   "messagesCommunsNeg": {},
-  "etapeNoms": {}
+  "etapeNoms": {
+    "debut": "Début"
+  }
 }
