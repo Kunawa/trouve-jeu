@@ -2994,7 +2994,7 @@ const batteryMonitor = new BatteryMonitor();
 
 
 /* ===== story.js ===== */
-// Rose is Alive — 100% Author-Driven Story Data Loader (zero hardcoded fake scenarios!)
+// Every Thorn — 100% Author-Driven Story Data Loader (zero hardcoded fake scenarios!)
 
 const _cfg = (typeof USER_MEDIA !== 'undefined' && USER_MEDIA.config) || {};
 const _apps = (typeof USER_MEDIA !== 'undefined' && USER_MEDIA.apps) || {};
@@ -8980,7 +8980,7 @@ function renderSettingsApp(container, ctx) {
           </div>
         </div>
 
-        <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">PARTIE — ROSE IS ALIVE</div>
+        <div style="padding:12px 16px 6px;font-size:11.5px;font-weight:700;opacity:0.6;letter-spacing:0.6px;">PARTIE — EVERY THORN</div>
         <div class="settings-group">
           <div class="settings-row">
             <span style="display:inline-flex;align-items:center;gap:8px;">${svgIcon('gamepad', 17)} Retour au menu principal</span>
@@ -9115,7 +9115,7 @@ function renderSettingsApp(container, ctx) {
           <span style="display:inline-flex;align-items:center;gap:9px;font-weight:700;">
             ${svgIcon('gamepad', 18)} Réglages du jeu
           </span>
-          <span style="opacity:0.65;display:inline-flex;align-items:center;gap:4px;">Rose is Alive ${svgIcon('chevronRight', 15)}</span>
+          <span style="opacity:0.65;display:inline-flex;align-items:center;gap:4px;">Every Thorn ${svgIcon('chevronRight', 15)}</span>
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-// Rose is Alive — 100% Author-Driven Story Data Loader (zero hardcoded fake scenarios!)
+// Every Thorn — 100% Author-Driven Story Data Loader (zero hardcoded fake scenarios!)
 import { USER_MEDIA } from './media-manifest.js';
 
 const _cfg = (typeof USER_MEDIA !== 'undefined' && USER_MEDIA.config) || {};

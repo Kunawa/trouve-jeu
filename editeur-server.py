@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Serveur local pour l'Éditeur Visuel — Rose is Alive.
+Serveur local pour l'Éditeur Visuel — Every Thorn.
 Gère Messages, Appels 5s, Kefa, Photos, Notes, Dictaphone, Surfari, NéoBanque,
 Amazoof, Messagerie vocale, Musique, Plans, Médias (upload direct) et publication GitHub.
 """
@@ -365,7 +365,7 @@ class EditorHandler(http.server.BaseHTTPRequestHandler):
                 return
             subprocess.run(["git", "add", "-A"], cwd=str(ROOT), capture_output=True, text=True)
             subprocess.run(
-                ["git", "commit", "-m", "Mise a jour Rose is Alive depuis Editeur Visuel"],
+                ["git", "commit", "-m", "Mise a jour Every Thorn depuis Editeur Visuel"],
                 cwd=str(ROOT),
                 capture_output=True,
                 text=True,
@@ -397,6 +397,6 @@ class ReusableServer(socketserver.ThreadingTCPServer):
 
 
 if __name__ == "__main__":
-    print(f"Éditeur Visuel — Rose is Alive lancé sur http://localhost:{PORT}")
+    print(f"Éditeur Visuel — Every Thorn lancé sur http://localhost:{PORT}")
     with ReusableServer(("127.0.0.1", PORT), EditorHandler) as httpd:
         httpd.serve_forever()

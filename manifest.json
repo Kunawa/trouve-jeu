@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Rose is Alive",
-  "short_name": "Rose is Alive",
+  "name": "Every Thorn",
+  "short_name": "Every Thorn",
   "description": "Jeu mobile d'enquête et d'histoire à choix dans un téléphone perdu.",
   "start_url": "./index.html",
   "scope": "./",
