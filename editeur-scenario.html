@@ -1850,9 +1850,12 @@
           if (!ch) return;
           const isCurrentBranch = si === gamePath.length - 1;
           const reactBadge = ch.reaction === 'coeur' ? `<span class="bub-react">❤️</span>` : ch.reaction === 'enerve' ? `<span class="bub-react">😠</span>` : '';
+          const displaySent = (ch.texteEnvoye && ch.texteEnvoye.trim()) ? ch.texteEnvoye.trim() : ch.texte;
+          const hasCustomSent = Boolean(ch.texteEnvoye && ch.texteEnvoye.trim() && ch.texteEnvoye.trim() !== (ch.texte || '').trim());
           trailBubbles.push(`
             <div class="msg-row moi ${m.estSms ? 'sms' : ''}" style="${isCurrentBranch ? '' : 'opacity:0.65;'}${reactBadge ? 'margin-top:8px;' : ''}">
-              <div class="bub" ${isCurrentBranch ? `data-edit-choice-text="true" title="Cliquer pour modifier ce choix"` : 'style="cursor:default;"'}>${esc(ch.texte)}${reactBadge}</div>
+              ${hasCustomSent ? `<span class="bub-time" style="color:#7dd3fc;">Choix : « ${esc(ch.texte)} »</span>` : ''}
+              <div class="bub" ${isCurrentBranch ? `data-edit-choice-text="true" title="Cliquer pour modifier ce choix"` : 'style="cursor:default;"'}>${esc(displaySent)}${reactBadge}</div>
               ${ch.heure ? `<span class="bub-time">${esc(ch.heure)}</span>` : ''}
             </div>
           `);
@@ -1987,6 +1990,7 @@
                     </button>
                     <button type="button" class="p-icon-btn" data-del-choice="${ci}" title="Supprimer" style="width:24px;height:24px;color:#fca5a5;">×</button>
                   </div>
+                  ${ch.texteEnvoye && ch.texteEnvoye.trim() ? `<div style="font-size:10.5px;color:#7dd3fc;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">↳ Envoie : « ${esc(ch.texteEnvoye)} »</div>` : ''}
                   <div class="choice-mini-tags">
                     <span class="choice-tag">${(ch.reponses || []).length} rép.</span>
                     ${ch.reaction === 'coeur' ? `<span class="choice-tag" style="background:rgba(244,63,94,0.24);color:#fda4af;">❤️ +1</span>` : ch.reaction === 'enerve' ? `<span class="choice-tag end">😠 -1</span>` : ''}
@@ -2000,7 +2004,8 @@
                   </div>
                   ${isOpen ? `
                     <div class="choice-opts">
-                      <input style="grid-column:span 2;" placeholder="Texte du choix" value="${esc(ch.texte || '')}" data-ch-f="texte" data-ci="${ci}" />
+                      <input style="grid-column:span 2;" placeholder="Texte du choix affiché (ex : Accepter)" value="${esc(ch.texte || '')}" data-ch-f="texte" data-ci="${ci}" />
+                      <input style="grid-column:span 2;border-color:rgba(56,189,248,0.45);" placeholder="Message réellement envoyé (optionnel — vide = envoie le texte du choix)" value="${esc(ch.texteEnvoye || '')}" data-ch-f="texteEnvoye" data-ci="${ci}" />
                       <label class="maj-opt-banner ${ch.majeur ? 'on' : ''}">
                         <span>✦ Choix important (bulle irisée + mélodie + glitchs)</span>
                         <input type="checkbox" ${ch.majeur ? 'checked' : ''} data-ch-chk="majeur" data-ci="${ci}" style="width:auto;" />
@@ -2424,6 +2429,7 @@
           if (!m.etapes[nextKey]) m.etapes[nextKey] = [];
           curChoices.push({
             texte: txt,
+            texteEnvoye: '',
             heure: $('choice-time')?.value.trim() || '',
             majeur: false,
             notificationConsequence: '',

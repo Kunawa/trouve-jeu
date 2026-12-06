@@ -206,6 +206,7 @@ export function ensureKefaProfile(rawHandle, displayName = '') {
         DIALOGUE_CHOICES[stagePrefix + stageName] = choices.map((ch, ci) => ({
           id: ch.id || `${stagePrefix}${stageName}_${ci}`,
           text: ch.texte || ch.text || '...',
+          sentText: ch.texteEnvoye || ch.sentText || '',
           time: ch.heure || ch.time || '',
           major: Boolean(ch.majeur || ch.major),
           reaction: ch.reaction || '', // '' | 'coeur' | 'enerve'
