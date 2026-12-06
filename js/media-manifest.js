@@ -645,18 +645,19 @@ export const USER_MEDIA = {
               "declencheurs": [
                 {
                   "type": "notif_sms",
-                  "cibleConvId": "clemence",
+                  "cibleConvId": "contact_2",
                   "appelContactId": "lyza",
                   "lancerDirect": false,
                   "pseudo": "",
                   "contenu": "",
                   "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
                   "heure": "19:16",
-                  "debloquerEtape": "debut_1_1_1",
+                  "debloquerEtape": "evt_lyza_nouvelle",
                   "etape": "debut_1_2",
                   "messageNotif": "",
                   "souvenir": "",
-                  "delaiMs": 1600
+                  "delaiMs": 5000,
+                  "delaiSec": 5
                 }
               ],
               "reponses": [],
@@ -677,18 +678,19 @@ export const USER_MEDIA = {
               "declencheurs": [
                 {
                   "type": "notif_sms",
-                  "cibleConvId": "clemence",
+                  "cibleConvId": "contact_2",
                   "appelContactId": "lyza",
                   "lancerDirect": false,
                   "pseudo": "",
                   "contenu": "",
                   "texte": "J'ai appris la nouvelle. Tu veux vraiment nous aider ?",
                   "heure": "19:16",
-                  "debloquerEtape": "",
+                  "debloquerEtape": "evt_lyza_nouvelle",
                   "etape": "debut",
                   "messageNotif": "",
                   "souvenir": "",
-                  "delaiMs": 1600
+                  "delaiMs": 5000,
+                  "delaiSec": 5
                 }
               ],
               "reponses": [],
@@ -1368,7 +1370,8 @@ export const USER_MEDIA = {
             }
           ],
           "debut_1": [],
-          "debut_2": []
+          "debut_2": [],
+          "evt_lyza_nouvelle": []
         },
         "suitesCommunes": [],
         "messagesCommuns": {},

@@ -2712,7 +2712,13 @@ function executeCrossConversationTriggers(triggers) {
       return;
     }
 
-    const delay = Math.max(180, Math.round((Number(tr.delaiMs) || 1600) * speedMult));
+    const rawDelayMs =
+      typeof tr.delaiSec === 'number' && !Number.isNaN(tr.delaiSec)
+        ? tr.delaiSec * 1000
+        : Number(tr.delaiMs) > 0
+          ? Number(tr.delaiMs)
+          : 5000;
+    const delay = Math.max(250, Math.round(rawDelayMs * speedMult));
 
     // Trigger a live incoming 5s phone call from ANY contact!
     if (tr.type === 'appel_entrant') {
@@ -2804,6 +2810,7 @@ function executeCrossConversationTriggers(triggers) {
           targetConv.choiceStage = tr.debloquerEtape.startsWith(prefix) ? tr.debloquerEtape : prefix + tr.debloquerEtape;
           targetConv.hasNewChoice = true;
         }
+        sound.playNotification();
         if (state.activeApp === 'messages' && state.activeConversationId === targetConv.id) {
           appendChatMessageDom(els.appContainer, targetConv, newMsg, true);
           renderChatBottomBarDom(els.appContainer, targetConv, appContext, true);
@@ -2919,6 +2926,10 @@ function selectDialogueChoice(convId, choiceId) {
     showConsequenceBanner(choice.consequenceNotif || 'Cette action aura des conséquences…');
   }
   advanceRecovery(8);
+  // Fire cross-contact / cross-app triggers (e.g., Lyza texts 5s after you send this reply!)
+  if (choice.triggers && choice.triggers.length) {
+    executeCrossConversationTriggers(choice.triggers);
+  }
 
   const speedMult = gameSettings.msgSpeed === 'instant' ? 0.08 : gameSettings.msgSpeed === 'fast' ? 0.45 : 1;
   const mood = getRelationshipMood(convId);
@@ -2979,7 +2990,6 @@ function selectDialogueChoice(convId, choiceId) {
     } else if (state.activeApp === 'messages' && !state.activeConversationId) {
       renderApp('messages', els.appContainer, appContext);
     }
-    executeCrossConversationTriggers(choice.triggers);
     triggerAutoSave(true);
   };
 

@@ -891,7 +891,118 @@
     }
 
     /* ==================== UNIVERSAL ACTION-CONSEQUENCE BUILDER (ALL APPS!) ==================== */
-    function renderConseqBlockHtml(list, scopeKey, title = 'Conséquences de cette action', excludeConvId = null) {
+    function getAllProjectTriggers() {
+      const out = [];
+      const pushList = (arr, sourceLabel) => {
+        (arr || []).forEach((tr) => {
+          if (tr && typeof tr === 'object') out.push({ tr, sourceLabel });
+        });
+      };
+      (appData.messages || []).forEach((conv) => {
+        Object.values(conv.etapes || {}).forEach((choices) => {
+          (choices || []).forEach((ch) => pushList(ch.declencheurs, conv.nom || conv.id));
+        });
+      });
+      (appData.appels || []).forEach((c) => {
+        Object.values(c.etapes || {}).forEach((n) => {
+          (n.choix || []).forEach((ch) => pushList(ch.consequences, `Appel ${c.nom || c.contactId}`));
+        });
+      });
+      ensureAppsShape();
+      (appData.apps.kefa.choixPublications || []).forEach((cp) => pushList(cp.consequences, 'Post Kefa'));
+      (appData.apps.kefa.publications || []).forEach((p) => {
+        pushList(p.consequencesLike, `Like Kefa @${p.pseudo || ''}`);
+        pushList(p.consequencesRekef, `Rekef @${p.pseudo || ''}`);
+        (p.choixCommentaires || []).forEach((c) => pushList(c.consequences, `Com. Kefa @${p.pseudo || ''}`));
+      });
+      (appData.apps.notes || []).forEach((n) => pushList(n.consequences, `Note : ${n.titre || ''}`));
+      (appData.apps.photos || []).forEach((p) => pushList(p.consequences, `Photo : ${p.titre || ''}`));
+      (appData.apps.fichiers || []).forEach((f) => pushList(f.consequences, `Cours : ${f.titre || ''}`));
+      (appData.apps.dictaphone || []).forEach((d) => pushList(d.consequences, `Audio : ${d.titre || ''}`));
+      (appData.apps.surfari || []).forEach((t) => (t.resultats || []).forEach((r) => pushList(r.consequences, `Surfari : ${r.titre || ''}`)));
+      ((appData.apps.banque && appData.apps.banque.transactions) || []).forEach((tx) => pushList(tx.consequences, `NéoBanque : ${tx.commercant || ''}`));
+      ((appData.apps.amazoof && appData.apps.amazoof.commandes) || []).forEach((o) => pushList(o.consequences, `Amazoof ${o.id || ''}`));
+      return out;
+    }
+
+    function ensureTriggerStageForSms(tr) {
+      if (!tr || tr.type !== 'notif_sms' || !tr.cibleConvId) return null;
+      const targetConv = (appData.messages || []).find((x) => x.id === tr.cibleConvId);
+      if (!targetConv) return null;
+      ensureMsgShape(targetConv);
+      const normTxt = String(tr.texte || '').trim();
+      // If another trigger targeting the same contact has the exact same SMS text and a valid evt_ stage, share it so replies are written only once!
+      if (normTxt) {
+        const all = getAllProjectTriggers();
+        const twin = all.find(
+          ({ tr: o }) =>
+            o !== tr &&
+            o.type === 'notif_sms' &&
+            o.cibleConvId === tr.cibleConvId &&
+            String(o.texte || '').trim() === normTxt &&
+            o.debloquerEtape &&
+            o.debloquerEtape.startsWith('evt_')
+        );
+        if (twin) {
+          tr.debloquerEtape = twin.tr.debloquerEtape;
+        }
+      }
+      if (!tr.debloquerEtape || !tr.debloquerEtape.startsWith('evt_')) {
+        tr.debloquerEtape = `evt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+      }
+      if (!targetConv.etapes[tr.debloquerEtape]) {
+        targetConv.etapes[tr.debloquerEtape] = [];
+      }
+      return tr.debloquerEtape;
+    }
+
+    function getIncomingTriggeredSmsForContact(convId) {
+      const targetConv = (appData.messages || []).find((x) => x.id === convId);
+      if (!targetConv) return [];
+      ensureMsgShape(targetConv);
+      const byStage = new Map();
+      getAllProjectTriggers().forEach(({ tr, sourceLabel }) => {
+        if (tr.type !== 'notif_sms' || tr.cibleConvId !== convId) return;
+        const stageKey = ensureTriggerStageForSms(tr);
+        if (!stageKey) return;
+        if (!byStage.has(stageKey)) {
+          byStage.set(stageKey, {
+            stageKey,
+            text: tr.texte || 'Nouveau message',
+            time: tr.heure || '',
+            sources: [sourceLabel],
+            tr,
+          });
+        } else {
+          const entry = byStage.get(stageKey);
+          if (!entry.sources.includes(sourceLabel)) entry.sources.push(sourceLabel);
+          if (!entry.text && tr.texte) entry.text = tr.texte;
+          if (!entry.time && tr.heure) entry.time = tr.heure;
+        }
+      });
+      return Array.from(byStage.values());
+    }
+
+    function jumpToTriggeredSmsInTarget(targetConvId, stageKey) {
+      const idx = (appData.messages || []).findIndex((x) => x.id === targetConvId);
+      if (idx < 0) return;
+      const targetConv = appData.messages[idx];
+      ensureMsgShape(targetConv);
+      if (stageKey && !targetConv.etapes[stageKey]) targetConv.etapes[stageKey] = [];
+      activeTab = 'messages';
+      selectedMsgIdx = idx;
+      msgMode = 'game';
+      openChoiceOpts = null;
+      editingBubble = null;
+      showHeaderSettings = false;
+      gamePath = stageKey ? [{ directStage: stageKey, label: '⚡ SMS déclenché' }] : [];
+      $('nav-tabs').querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'messages'));
+      saveDraft();
+      renderSidebarList();
+      renderStage();
+    }
+
+    function renderConseqBlockHtml(list, scopeKey, title = 'Conséquences / événements liés', excludeConvId = null) {
       const arr = Array.isArray(list) ? list : [];
       const others = (appData.messages || []).filter((x) => !excludeConvId || x.id !== excludeConvId);
       const allConvs = others.length ? others : (appData.messages || []);
@@ -903,42 +1014,55 @@
             <button type="button" class="btn btn-sm btn-blue" data-uc-add="${esc(scopeKey)}">+ Déclencher un événement</button>
           </div>
           ${arr.map((tr, ti) => {
-            const targetConv = (appData.messages || []).find((x) => x.id === tr.cibleConvId) || allConvs[0];
-            const targetStages = targetConv ? Object.keys(targetConv.etapes || {}) : [];
             const type = tr.type || 'notif_sms';
+            // Always guarantee saved cibleConvId matches a real option in the dropdown (never stale!)
+            if ((type === 'notif_sms' || type === 'debloquer_discussion') && allConvs.length) {
+              if (!allConvs.some((x) => x.id === tr.cibleConvId)) {
+                tr.cibleConvId = allConvs[0].id;
+              }
+            }
+            const targetConv = allConvs.find((x) => x.id === tr.cibleConvId) || allConvs[0];
+            if (type === 'notif_sms' && targetConv) {
+              ensureTriggerStageForSms(tr);
+            }
+            const delaySecVal = typeof tr.delaiSec === 'number' && !Number.isNaN(tr.delaiSec)
+              ? tr.delaiSec
+              : Math.max(1, Math.round((Number(tr.delaiMs) || 5000) / 1000));
             return `
               <div style="background:rgba(0,0,0,0.42);border:1px solid rgba(56,189,248,0.22);padding:7px;border-radius:9px;display:flex;flex-direction:column;gap:5px;">
                 <div style="display:flex;gap:5px;align-items:center;">
                   <select data-uc-f="type" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
-                    <option value="notif_sms" ${type === 'notif_sms' ? 'selected' : ''}>SMS + notif d’un contact</option>
-                    <option value="debloquer_discussion" ${type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer une discussion (contact)</option>
+                    <option value="notif_sms" ${type === 'notif_sms' ? 'selected' : ''}>Un contact envoie un SMS (+ notif)</option>
+                    <option value="debloquer_discussion" ${type === 'debloquer_discussion' ? 'selected' : ''}>Débloquer la discussion d’un contact</option>
                     <option value="appel_entrant" ${type === 'appel_entrant' ? 'selected' : ''}>Déclencher un appel entrant (Appels 5s)</option>
-                    <option value="publier_kefa" ${type === 'publier_kefa' ? 'selected' : ''}>Faire apparaître un post Kefa + notif</option>
-                    <option value="souvenir" ${type === 'souvenir' ? 'selected' : ''}>Enregistrer mémoire (débloque choix ailleurs)</option>
+                    <option value="publier_kefa" ${type === 'publier_kefa' ? 'selected' : ''}>Faire apparaître un post Kefa (+ notif)</option>
+                    <option value="souvenir" ${type === 'souvenir' ? 'selected' : ''}>Enregistrer une mémoire</option>
                     <option value="notif_consequence" ${type === 'notif_consequence' ? 'selected' : ''}>Bannière « Conséquence »</option>
                   </select>
                   <button type="button" class="btn btn-sm btn-danger" data-uc-del="${esc(scopeKey)}::${ti}">×</button>
                 </div>
                 ${type === 'notif_sms' ? `
-                  <div style="display:flex;gap:5px;">
+                  <div style="display:flex;gap:5px;align-items:center;">
                     <select data-uc-f="cibleConvId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
                       ${allConvs.length ? allConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un contact</option>`}
                     </select>
-                    <input placeholder="Heure" value="${esc(tr.heure || '')}" data-uc-f="heure" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:68px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;" />
+                    <input type="number" min="1" max="120" title="Délai en secondes après l’action" value="${delaySecVal}" data-uc-num="delaiSec" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:52px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 6px;color:#7dd3fc;font-size:11px;text-align:center;" />
+                    <span style="font-size:10px;color:var(--muted);">sec</span>
+                    <input placeholder="19:16" value="${esc(tr.heure || '')}" data-uc-f="heure" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:58px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 6px;color:#fff;font-size:11px;" />
                   </div>
-                  <input placeholder="Message envoyé par ce contact…" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
-                  <select data-uc-f="debloquerEtape" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
-                    <option value="">Ne pas changer les choix du contact</option>
-                    ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.debloquerEtape === sk ? 'selected' : ''}>Débloquer étape : ${esc(getStageLabel(targetConv, sk))}</option>`).join('')}
-                  </select>
+                  <input placeholder="Message envoyé par ${esc(targetConv ? targetConv.nom : 'ce contact')}…" value="${esc(tr.texte || '')}" data-uc-f="texte" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
+                  ${targetConv ? `
+                    <button type="button" class="btn btn-sm btn-purple" data-uc-jump-conv="${esc(targetConv.id)}" data-uc-jump-stage="${esc(tr.debloquerEtape || '')}" style="justify-content:center;width:100%;">
+                      ✎ Écrire les réponses possibles dans ${esc(targetConv.nom)} →
+                    </button>
+                  ` : ''}
                 ` : type === 'debloquer_discussion' ? `
-                  <div style="display:flex;gap:5px;">
+                  <div style="display:flex;gap:5px;align-items:center;">
                     <select data-uc-f="cibleConvId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
-                      ${allConvs.length ? allConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un contact</option>`}
+                      ${allConvs.length ? allConvs.map((oc) => `<option value="${esc(oc.id)}" ${tr.cibleConvId === oc.id ? 'selected' : ''}>Débloquer : ${esc(oc.nom)}</option>`).join('') : `<option value="">Créez un contact</option>`}
                     </select>
-                    <select data-uc-f="etape" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
-                      ${targetStages.map((sk) => `<option value="${esc(sk)}" ${tr.etape === sk ? 'selected' : ''}>Étape : ${esc(getStageLabel(targetConv, sk))}</option>`).join('')}
-                    </select>
+                    <input type="number" min="1" max="120" title="Délai en secondes" value="${delaySecVal}" data-uc-num="delaiSec" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:52px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 6px;color:#7dd3fc;font-size:11px;text-align:center;" />
+                    <span style="font-size:10px;color:var(--muted);">sec</span>
                   </div>
                   <input placeholder="Notif optionnelle (ex : Nouvelle discussion disponible)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
                 ` : type === 'appel_entrant' ? `
@@ -946,7 +1070,9 @@
                     <select data-uc-f="appelContactId" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11px;">
                       ${allCalls.length ? allCalls.map((ac) => `<option value="${esc(ac.contactId || ac.id)}" ${(tr.appelContactId || '') === (ac.contactId || ac.id) ? 'selected' : ''}>Appel de : ${esc(ac.nom)}</option>`).join('') : `<option value="">Créez un appel dans Appels 5s</option>`}
                     </select>
-                    <label style="font-size:10.5px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:#86efac;"><input type="checkbox" ${tr.lancerDirect ? 'checked' : ''} data-uc-chk="lancerDirect" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" /> Sonner direct</label>
+                    <input type="number" min="1" max="120" value="${delaySecVal}" data-uc-num="delaiSec" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:50px;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 6px;color:#7dd3fc;font-size:11px;text-align:center;" />
+                    <span style="font-size:10px;color:var(--muted);">s</span>
+                    <label style="font-size:10.5px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:#86efac;"><input type="checkbox" ${tr.lancerDirect ? 'checked' : ''} data-uc-chk="lancerDirect" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" /> Direct</label>
                   </div>
                   <input placeholder="Texte de la notification d’appel (optionnel)" value="${esc(tr.messageNotif || '')}" data-uc-f="messageNotif" data-uc-s="${esc(scopeKey)}" data-uc-i="${ti}" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:7px;padding:5px 7px;color:#fff;font-size:11.5px;" />
                 ` : type === 'publier_kefa' ? `
@@ -966,14 +1092,15 @@
       `;
     }
 
-    function wireConseqBlocks(container, getArrayForScope, onRerender, dirtyTarget = null) {
+    function wireConseqBlocks(container, getArrayForScope, onRerender, dirtyTarget = null, excludeConvId = null) {
       container.querySelectorAll('[data-uc-add]').forEach((b) => {
         b.onclick = () => {
           const arr = getArrayForScope(b.dataset.ucAdd, true);
           if (!arr) return;
-          const firstConv = appData.messages[0];
+          const others = (appData.messages || []).filter((x) => !excludeConvId || x.id !== excludeConvId);
+          const firstConv = others[0] || appData.messages[0];
           const firstCall = (appData.appels || [])[0];
-          arr.push({
+          const newTr = {
             type: 'notif_sms',
             cibleConvId: firstConv ? firstConv.id : '',
             appelContactId: firstCall ? (firstCall.contactId || firstCall.id || '') : '',
@@ -983,11 +1110,14 @@
             texte: '',
             heure: '',
             debloquerEtape: '',
-            etape: firstConv ? (firstConv.etapeDepart || 'debut') : 'debut',
+            etape: 'debut',
             messageNotif: '',
             souvenir: '',
-            delaiMs: 1600,
-          });
+            delaiSec: 5,
+            delaiMs: 5000,
+          };
+          arr.push(newTr);
+          ensureTriggerStageForSms(newTr);
           markDirty(dirtyTarget);
           onRerender();
         };
@@ -1005,9 +1135,27 @@
           const arr = getArrayForScope(el.dataset.ucS, false);
           const item = arr && arr[parseInt(el.dataset.ucI, 10)];
           if (!item) return;
-          item[el.dataset.ucF] = el.value;
+          const field = el.dataset.ucF;
+          item[field] = el.value;
+          if (field === 'cibleConvId' && item.type === 'notif_sms') {
+            item.debloquerEtape = '';
+            ensureTriggerStageForSms(item);
+          } else if (field === 'texte' && item.type === 'notif_sms') {
+            ensureTriggerStageForSms(item);
+          }
           markDirty(dirtyTarget);
           if (el.tagName === 'SELECT') onRerender();
+        };
+      });
+      container.querySelectorAll('[data-uc-num]').forEach((el) => {
+        el.oninput = () => {
+          const arr = getArrayForScope(el.dataset.ucS, false);
+          const item = arr && arr[parseInt(el.dataset.ucI, 10)];
+          if (!item) return;
+          const sec = Math.max(1, parseInt(el.value, 10) || 5);
+          item.delaiSec = sec;
+          item.delaiMs = sec * 1000;
+          markDirty(dirtyTarget);
         };
       });
       container.querySelectorAll('[data-uc-chk]').forEach((cb) => {
@@ -1017,6 +1165,13 @@
           if (!item) return;
           item[cb.dataset.ucChk] = cb.checked;
           markDirty(dirtyTarget);
+        };
+      });
+      container.querySelectorAll('[data-uc-jump-conv]').forEach((b) => {
+        b.onclick = () => {
+          const cid = b.dataset.ucJumpConv;
+          const sk = b.dataset.ucJumpStage;
+          jumpToTriggeredSmsInTarget(cid, sk);
         };
       });
     }
@@ -1167,6 +1322,7 @@
       const suite = (m.suitesCommunes || []).find((s) => s.id === stageKey);
       if (suite) return suite.nom;
       if (m.etapeNoms && m.etapeNoms[stageKey]) return m.etapeNoms[stageKey];
+      if (String(stageKey).startsWith('evt_')) return '⚡ SMS déclenché';
       const entries = getAllChoiceEntries(m);
       const owner = entries.find((e) => e.choice.suivant === stageKey);
       if (owner) return `Suite du Choix ${owner.num}`;
@@ -1548,6 +1704,30 @@
           `;
         });
       }
+
+      // Triggered SMS received from other contacts / apps!
+      const incomingSms = getIncomingTriggeredSmsForContact(activeM.id);
+      if (incomingSms.length) {
+        html += `<div style="font-size:10.5px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.6px;margin-top:12px;">⚡ SMS déclenchés (autres contacts / applis)</div>`;
+        incomingSms.forEach((ev) => {
+          const isCur = curStage === ev.stageKey && !isConnecting;
+          const subHtml = buildBranch(ev.stageKey, 0);
+          html += `
+            <div class="t-node-wrap">
+              <div class="t-node-head">
+                <button type="button" class="t-node ${isCur ? 'active' : ''} ${isConnecting ? 'connect-target' : ''}" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.1);" ${isConnecting ? `data-tree-connect-to="${esc(ev.stageKey)}"` : `data-tree-goto-stage="${esc(ev.stageKey)}"`}>
+                  <div class="t-top">
+                    <span style="color:#7dd3fc;">⚡ Après ${esc(ev.sources.join(', '))}</span>
+                    <span class="t-tag">${(activeM.etapes[ev.stageKey] || []).length} choix</span>
+                  </div>
+                  <div class="t-txt" style="margin-top:2px;color:#e2e8f0;font-weight:500;">« ${esc(ev.text || '…')} »</div>
+                </button>
+              </div>
+              ${subHtml ? `<div class="t-branch">${subHtml}</div>` : ''}
+            </div>
+          `;
+        });
+      }
       return html;
     }
 
@@ -1644,6 +1824,7 @@
         `;
       } else {
         // PLAYABLE GAME MODE
+        const incomingSmsList = getIncomingTriggeredSmsForContact(m.id);
         const trailBubbles = [];
         m.messagesInitiaux.slice(-2).forEach((it) => {
           trailBubbles.push(`<div class="msg-row ${it.qui} ${m.estSms ? 'sms' : ''}" style="opacity:0.42;"><div class="bub" style="cursor:default;">${esc(it.texte)}</div></div>`);
@@ -1651,7 +1832,18 @@
 
         gamePath.forEach((step, si) => {
           if (step.directStage) {
-            trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:#d8b4fe;cursor:default;">↳ ${esc(step.label)}</div></div>`);
+            const evSms = incomingSmsList.find((ev) => ev.stageKey === step.directStage);
+            if (evSms) {
+              trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:#7dd3fc;cursor:default;">⚡ Reçu après ${esc(evSms.sources.join(', '))}</div></div>`);
+              trailBubbles.push(`
+                <div class="msg-row autre ${m.estSms ? 'sms' : ''}">
+                  <div class="bub" style="cursor:default;border:1px solid rgba(56,189,248,0.45);">${esc(evSms.text || '…')}</div>
+                  ${evSms.time ? `<span class="bub-time">${esc(evSms.time)}</span>` : ''}
+                </div>
+              `);
+            } else {
+              trailBubbles.push(`<div class="msg-row date"><div class="bub" style="color:#d8b4fe;cursor:default;">↳ ${esc(step.label)}</div></div>`);
+            }
             return;
           }
           const ch = (m.etapes[step.stage] || [])[step.choiceIdx];
@@ -1717,6 +1909,15 @@
 
         phoneBody = `
           ${activeConseqNotes.length ? `<div class="ed-conseq-ribbon">★ Conséquence (éditeur) : ${activeConseqNotes.map((n) => `<span>${esc(n)}</span>`).join(' • ')}</div>` : ''}
+          ${incomingSmsList.length ? `
+            <div style="display:flex;align-items:center;gap:5px;padding:6px 10px;background:rgba(14,165,233,0.12);border-bottom:1px solid rgba(56,189,248,0.28);overflow-x:auto;flex-shrink:0;">
+              <button type="button" class="crumb ${!gamePath.length || !incomingSmsList.some((ev) => ev.stageKey === (gamePath[0] && gamePath[0].directStage)) ? 'cur' : ''}" data-crumb="-1" style="flex-shrink:0;">Début normal</button>
+              ${incomingSmsList.map((ev) => {
+                const isEvActive = gamePath.length && gamePath[0].directStage === ev.stageKey;
+                return `<button type="button" class="crumb ${isEvActive ? 'cur' : ''}" data-open-evt-sms="${esc(ev.stageKey)}" style="flex-shrink:0;${isEvActive ? '' : 'background:rgba(56,189,248,0.18);color:#bae6fd;'}" title="SMS déclenché après ${esc(ev.sources.join(', '))} : ${esc(ev.text)}">⚡ ${esc(ev.sources[0])} : « ${esc((ev.text || '…').slice(0, 20))} »</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
           <div class="crumb-bar">
             <button type="button" class="crumb ${gamePath.length === 0 ? 'cur' : ''}" data-crumb="-1">Départ</button>
             ${gamePath.map((st, idx) => `<span class="crumb-sep">›</span><button type="button" class="crumb ${idx === gamePath.length - 1 ? 'cur' : ''}" data-crumb="${idx}">${esc(st.label)}</button>`).join('')}
@@ -2143,6 +2344,15 @@
             renderStage();
           };
         });
+        stage.querySelectorAll('[data-open-evt-sms]').forEach((b) => {
+          b.onclick = () => {
+            const sk = b.dataset.openEvtSms;
+            gamePath = [{ directStage: sk, label: '⚡ SMS déclenché' }];
+            openChoiceOpts = null;
+            editingBubble = null;
+            renderStage();
+          };
+        });
         stage.querySelector('[data-edit-choice-text]')?.addEventListener('click', () => {
           if (!activeChoiceObj) return;
           const next = prompt('Modifier le texte de ce choix :', activeChoiceObj.texte || '');
@@ -2333,7 +2543,8 @@
             return ch.declencheurs;
           },
           renderStage,
-          m
+          m,
+          m.id
         );
       }
     }
