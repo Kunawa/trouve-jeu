@@ -625,47 +625,51 @@
   ],
   "etapeDepart": "debut",
   "etapes": {
-    "debut": [
-      {
-        "texte": "Oui",
-        "heure": "",
-        "majeur": true,
-        "notificationConsequence": "Cette action aura des conséquences…",
-        "noteConsequenceEditeur": "",
-        "souvenir": "",
-        "siSouvenir": "",
-        "delaiLecture": 2200,
-        "finConversation": false,
-        "enAttente": false,
-        "declencheurs": [],
-        "reponses": [],
-        "suivant": "debut_1"
-      },
-      {
-        "texte": "Non",
-        "heure": "",
-        "majeur": true,
-        "notificationConsequence": "Cette action aura des conséquences…",
-        "noteConsequenceEditeur": "",
-        "souvenir": "",
-        "siSouvenir": "",
-        "delaiLecture": 2200,
-        "finConversation": false,
-        "enAttente": false,
-        "declencheurs": [],
-        "reponses": [],
-        "suivant": "debut_2"
-      }
-    ],
+    "debut": [],
     "debut_1": [],
     "debut_2": [],
-    "evt_lyza_nouvelle": []
+    "evt_lyza_nouvelle": [
+      {
+        "texte": "Accepter",
+        "heure": "",
+        "majeur": true,
+        "notificationConsequence": "Ce choix aura nécessairement des répercussions…",
+        "noteConsequenceEditeur": "",
+        "souvenir": "",
+        "siSouvenir": "",
+        "delaiLecture": 2200,
+        "finConversation": false,
+        "enAttente": false,
+        "declencheurs": [],
+        "reponses": [],
+        "suivant": "evt_lyza_nouvelle_1",
+        "reaction": "coeur",
+        "texteEnvoye": "Maintenant que j'ai déverrouillé ce téléphone, je me sentirai irresponsable de refuser de vous aider."
+      },
+      {
+        "texte": "Refuser",
+        "heure": "",
+        "majeur": true,
+        "notificationConsequence": "Ce choix aura nécessairement des répercussions…",
+        "noteConsequenceEditeur": "",
+        "souvenir": "",
+        "siSouvenir": "",
+        "delaiLecture": 2200,
+        "finConversation": false,
+        "enAttente": false,
+        "declencheurs": [],
+        "reponses": [],
+        "suivant": "evt_lyza_nouvelle_2",
+        "reaction": "enerve",
+        "texteEnvoye": "Non désolé, je vais continuer ma vie comme si de rien n'était."
+      }
+    ],
+    "evt_lyza_nouvelle_1": [],
+    "evt_lyza_nouvelle_2": []
   },
   "suitesCommunes": [],
   "messagesCommuns": {},
   "messagesCommunsPos": {},
   "messagesCommunsNeg": {},
-  "etapeNoms": {
-    "debut": "Début"
-  }
+  "etapeNoms": {}
 }
